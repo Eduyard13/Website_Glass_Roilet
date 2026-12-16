@@ -309,7 +309,7 @@ export function start(ask) {
     $("input[type=range]").value = val;
   }
   const world = new T.Scene(),
-    camera = new T.PerspectiveCamera(full ? 20 : 36, 1, 0.05, 100);
+    camera = new T.PerspectiveCamera(part ? 36 : 17, 1, 0.05, 100);
   let renderer, env;
   try {
     const canvas = document.createElement("canvas"),
@@ -332,7 +332,9 @@ export function start(ask) {
     renderer = null;
   }
   const sun = new T.DirectionalLight(0xffefd6, part ? 2.4 : 1.75);
-  sun.position.set(4, 8, 5);
+  sun.position.set(4, 5, 6);
+  sun.shadow.normalBias = 0.018;
+  sun.shadow.bias = -0.0002;
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   world.add(sun, new T.HemisphereLight(0xfffdf2, 0xb3a38c, 1.3));
@@ -348,8 +350,8 @@ export function start(ask) {
     dirty = true;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function reset() {
-    goalYaw = part ? (cut ? 0.65 : 0.24) : 0.72;
-    goalPitch = plan ? 1.569 : part ? 0.2 : 0.065;
+    goalYaw = part ? (cut ? 0.65 : 0.24) : 0.86;
+    goalPitch = plan ? 1.569 : part ? 0.2 : 0.052;
     zoom = 1;
     dirty = true;
   }
@@ -374,6 +376,12 @@ export function start(ask) {
         depthWrite: alpha === 1,
       }),
     );
+    if (alpha < 1 && !part) {
+      obj.material.envMap = reflection;
+      obj.material.envMapIntensity = 1.6;
+      obj.material.metalness = 0.53;
+      obj.material.roughness = 0.1;
+    }
     obj.castShadow = alpha === 1;
     obj.receiveShadow = true;
     obj.position.set(x, y, z);
@@ -416,10 +424,10 @@ export function start(ask) {
         box(
           parent,
           0.115,
-          part ? 2.55 : 2.8,
+          part ? 2.55 : 2.9,
           0.032,
           (s * w) / 2,
-          part ? 1.275 : 1.4,
+          part ? 1.275 : 1.45,
           z,
           color(4),
           0.009,
@@ -428,8 +436,8 @@ export function start(ask) {
       box(parent, 0.085, 2.55, 0.008, (s * w) / 2, 1.275, 0.025, dark);
     }
     if (!part) {
-      housing.scale.y = 0.74;
-      housing.position.y = 2.96;
+      housing.scale.y = 0.55;
+      housing.position.y = 3.04;
     }
     const axle = group3(housing, 0, 0, 0);
     cylinder(axle, 0.135, w + 0.06, 0, 0, 0, color(1));
@@ -457,22 +465,33 @@ export function start(ask) {
         focus === 2 ? accent : "#567e87",
       );
     const bar = box(parent, w, 0.1, 0.047, 0, 0, 0, color(5), 0.01);
-    const slats = Array.from({ length: 32 }, () => {
+    const slats = Array.from({ length: 32 }, (_, idx) => {
       const piece = group3(parent, 0, 0, 0);
       box(
         piece,
         w - 0.02,
-        0.088,
+        part ? 0.088 : 0.099,
         0.012,
         0,
         0,
         0,
         type ? metal : ["#afe3ec", "#8c5122", "#495567"][tone],
         0,
-        type ? 1 : [0.28, 0.6, 0.54][tone],
+        type ? 1 : [0.15, 0.55, 0.5][tone],
       );
-      box(piece, w - 0.01, 0.012, 0.02, 0, 0.044, 0, color(3));
-      box(piece, w - 0.04, 0.003, 0.022, 0, 0.037, 0, "#e2dbcc");
+      if (part || idx % 2 === 0)
+        box(
+          piece,
+          w - 0.01,
+          0.016,
+          0.02,
+          0,
+          0.044,
+          0,
+          part || type ? color(3) : "#9d998e",
+        );
+      if (part || idx % 2 === 0)
+        box(piece, w - 0.04, 0.003, 0.022, 0, 0.037, 0, "#e2dbcc");
       return piece;
     });
     // Arc length s = r0*a + k*a²/2. Wind from the tangent toward the hub.
@@ -525,6 +544,51 @@ export function start(ask) {
     picked = [];
     systems = [];
   }
+
+  const garden =
+    renderer && !part
+      ? new T.TextureLoader().load("garden.webp", () => {
+          reflection.needsUpdate = true;
+          dirty = true;
+        })
+      : null;
+  const reflection = garden?.clone();
+  if (reflection) {
+    reflection.mapping = T.EquirectangularReflectionMapping;
+    reflection.colorSpace = T.SRGBColorSpace;
+  }
+  if (garden) {
+    garden.colorSpace = T.SRGBColorSpace;
+    garden.anisotropy = 4;
+  }
+  const contact = document.createElement("canvas");
+  contact.width = contact.height = 128;
+  const pen = contact.getContext("2d"),
+    gradient = pen.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gradient.addColorStop(0, "#261602b0");
+  gradient.addColorStop(0.64, "#26160255");
+  gradient.addColorStop(1, "#26160200");
+  pen.fillStyle = gradient;
+  pen.fillRect(0, 0, 128, 128);
+  const shadowTex = new T.CanvasTexture(contact);
+  const grain = document.createElement("canvas");
+  grain.width = 512;
+  grain.height = 128;
+  const ctx = grain.getContext("2d");
+  ctx.fillStyle = "#efd9bf";
+  ctx.fillRect(0, 0, 512, 128);
+  for (let i = 0; i < 1800; i++) {
+    ctx.fillStyle = i % 2 ? "#72351124" : "#ffffff35";
+    ctx.fillRect(
+      Math.random() * 580 - 110,
+      Math.random() * 128,
+      Math.random() * 180,
+      0.6,
+    );
+  }
+  const oak = new T.CanvasTexture(grain);
+  oak.colorSpace = T.SRGBColorSpace;
+  oak.anisotropy = 4;
   function rebuild() {
     dispose();
     root = group3(world, 0, 0, 0);
@@ -556,7 +620,7 @@ export function start(ask) {
       return;
     }
     const timber = wood ? "#373e40" : "#97582d",
-      depth = building === 1 ? 3.7 : 3;
+      depth = building === 1 ? 4.2 : 4.7;
     box(root, 7, 0.14, depth + 1, 0, -0.12, 0, "#665044", 0.04);
     for (let i = 0; i < 32; i++)
       box(
@@ -567,78 +631,203 @@ export function start(ask) {
         (i - 15.5) * 0.216,
         -0.04,
         0,
-        wood ? "#777270" : i % 3 ? "#af8059" : "#bb926f",
-      );
+        wood ? "#777270" : i % 3 ? "#d9af88" : "#dfb78f",
+      ).material.map = oak;
     for (let x of [-3, 0, 3])
       for (let s of [-1, 1])
         box(root, 0.17, 3.25, 0.17, x, 1.62, (s * depth) / 2, timber, 0.02);
-    if (shape !== 3) {
-      box(root, 6.65, 3.5, 0.18, 0, 1.75, -depth / 2 - 0.17, "#e6d9c4");
-      for (const x of [-1.6, 1.6]) {
-        box(root, 2.1, 2.42, 0.09, x, 1.21, -depth / 2, "#445654");
-        box(root, 0.07, 2.42, 0.1, x, 1.21, -depth / 2 + 0.05, timber);
+
+    const graphite = "#343639";
+    for (const x of [-3, 3])
+      for (const z of [-depth / 2, depth / 2]) {
+        box(root, 0.31, 3.28, 0.31, x, 1.64, z, graphite, 0.015);
+        for (let n = 0; n < 22; n++)
+          box(
+            root,
+            0.34,
+            0.142,
+            0.34,
+            x,
+            0.074 + n * 0.147,
+            z,
+            wood ? graphite : "#d69358",
+            0.004,
+          ).material.map = oak;
       }
+    if (!plan) {
+      for (const [w, x, z, r] of [
+        [6, 0, -depth / 2 - 0.2, 0],
+        [6, 0, depth / 2 + 0.2, Math.PI],
+        [depth, -3.2, 0, Math.PI / 2],
+        [depth, 3.2, 0, -Math.PI / 2],
+      ]) {
+        const pane = new T.Mesh(
+          new T.PlaneGeometry(w + 0.4, 3.22),
+          new T.MeshBasicMaterial({ map: garden, color: 0xbdb9a0 }),
+        );
+        pane.position.set(x, 1.6, z);
+        pane.rotation.y = r;
+        root.add(pane);
+      }
+      for (let n = 0; n < 24; n++)
+        box(
+          root,
+          6.6,
+          0.04,
+          (depth + 0.5) / 24 - 0.005,
+          0,
+          3.224,
+          ((n - 11.5) * (depth + 0.5)) / 24,
+          "#b17743",
+        ).material.map = oak;
+      box(root, 6.82, 0.05, depth + 0.78, 0, 3.4, 0, "#202326");
     }
+    const shade = new T.Mesh(
+      new T.PlaneGeometry(7.7, depth + 1.6),
+      new T.ShadowMaterial({ opacity: 0.18 }),
+    );
+    shade.rotation.x = -Math.PI / 2;
+    shade.position.y = -0.2;
+    shade.receiveShadow = true;
+    root.add(shade);
     if (!plan) {
       box(root, 6.65, 0.16, depth + 0.65, 0, 3.32, 0, timber, 0.03);
       if (building === 2) {
         const roof = mesh(
           root,
-          new T.ConeGeometry(1, 1.35, 4),
+          new T.ConeGeometry(1, 0.78, 4),
           0,
-          4.05,
+          3.8,
           0,
           "#344042",
         );
-        roof.rotation.y = Math.PI / 4;
-        roof.scale.set(4.85, 1, 2.8);
+        roof.geometry.rotateY(Math.PI / 4);
+        roof.scale.set(4.82, 1, (depth + 0.8) / Math.SQRT2);
       } else if (building === 1) {
         for (let s of [-1, 1])
           box(
             root,
-            3.66,
+            3.65,
             0.16,
             depth + 0.8,
             s * 1.72,
-            3.94,
+            3.93,
             0,
             "#43494a",
           ).rotation.z = -s * 0.32;
       } else box(root, 6.85, 0.13, depth + 0.8, 0, 3.46, 0, "#333b40", 0.04);
     }
-    box(root, 2.3, 0.14, 0.95, 0, 0.9, 0, "#c38e56", 0.04);
-    for (const s of [-1, 1]) {
-      for (const z of [-0.34, 0.34])
-        box(root, 0.06, 0.85, 0.06, s * 0.98, 0.43, z, "#302723");
-      for (const x of [-1.12, 1.12])
-        for (const z of [-0.22, 0.22])
-          box(root, 0.06, 0.36, 0.06, x, 0.18, s * 0.94 + z, "#34302b");
-      box(root, 2.7, 0.12, 0.62, 0, 0.4, s * 0.94, "#654633", 0.02);
-      if (s < 0)
-        for (let x of [-0.9, 0, 0.9])
-          box(
-            root,
-            0.89,
-            0.54,
-            0.18,
-            x,
-            0.78,
-            -1.23,
-            "#eddfc9",
-            0.08,
-          ).rotation.x = -0.14;
-      box(root, 2.7, 0.15, 0.65, 0, 0.54, s * 0.94, "#f1dfbf", 0.06);
-    }
-    cylinder(root, 0.2, 0.4, 0, 1.15, 0, "#9c6741").rotation.z = 0;
-    for (let j = -2; j <= 2; j++)
-      mesh(
-        root,
-        new T.DodecahedronGeometry(0.135, 1),
-        j * 0.13,
-        1.48 - 0.05 * Math.abs(j),
-        0,
-        j % 2 ? "#fff1c8" : "#789146",
+
+    for (const [x, y, z, w, d] of [
+      [0, -0.196, 0, 10, depth + 4],
+      [-1.22, 0.004, 0.52, 3.8, 3.3],
+      [1.18, 0.004, -1.18, 4, 1.9],
+    ]) {
+      const patch = new T.Mesh(
+        new T.PlaneGeometry(w, d),
+        new T.MeshBasicMaterial({
+          map: shadowTex,
+          transparent: true,
+          depthWrite: false,
+        }),
       );
+      patch.position.set(x, y, z);
+      patch.rotation.x = -Math.PI / 2;
+      root.add(patch);
+    }
+    const iron = "#292422",
+      linen = "#e0c9ab";
+    const table = group3(root, -1.22, 0, 0.52);
+    cylinder(table, 0.83, 0.075, 0, 0.79, 0, "#c18a51").rotation.z = 0;
+    for (let i = 0; i < 4; i++) {
+      let a = (i * Math.PI) / 2 + 0.45;
+      const chair = group3(table, 1.04 * Math.sin(a), 0, 1.04 * Math.cos(a));
+      chair.rotation.y = a;
+      for (const x of [-0.235, 0.235])
+        for (const z of [-0.2, 0.2]) {
+          box(chair, 0.032, 0.48, 0.032, x, 0.24, z, iron).rotation.z =
+            x * 0.33;
+        }
+      box(chair, 0.57, 0.105, 0.52, 0, 0.49, 0, linen, 0.048);
+      box(
+        chair,
+        0.595,
+        0.39,
+        0.095,
+        0,
+        0.72,
+        0.23,
+        "#aa815c",
+        0.045,
+      ).rotation.x = 0.12;
+      for (let j = -9; j <= 9; j++)
+        box(
+          chair,
+          0.012,
+          0.33,
+          0.018,
+          j * 0.029,
+          0.72,
+          0.282,
+          "#714c31",
+        ).rotation.x = 0.12;
+      box(
+        table,
+        0.045,
+        0.77,
+        0.045,
+        0.48 * Math.cos(a),
+        0.38,
+        0.48 * Math.sin(a),
+        iron,
+      );
+    }
+    const sofa = group3(root, 1.18, 0, -1.18);
+    box(sofa, 2.84, 0.17, 1.04, 0, 0.26, 0, "#67442c", 0.045);
+    for (let x of [-1.34, 1.34]) {
+      box(sofa, 0.16, 0.51, 1.02, x, 0.49, 0, "#b39172", 0.065);
+      for (let z of [-0.38, 0.38])
+        box(sofa, 0.06, 0.22, 0.06, x, 0.11, z, iron);
+    }
+    for (let x of [-0.84, 0, 0.84]) {
+      box(sofa, 0.837, 0.2, 0.9, x, 0.43, 0.045, linen, 0.085);
+      box(sofa, 0.832, 0.65, 0.23, x, 0.78, -0.356, linen, 0.11).rotation.x =
+        -0.16;
+    }
+    for (let x of [-1, 1])
+      box(sofa, 0.42, 0.45, 0.16, x, 0.74, -0.08, "#8a7656", 0.078).rotation.z =
+        x * 0.23;
+    cylinder(table, 0.13, 0.24, 0, 0.94, 0, "#617133").rotation.z = 0;
+    for (let i = 0; i < 23; i++) {
+      let a = i * 2.4,
+        r = Math.sqrt(i) * 0.055;
+      mesh(
+        table,
+        new T.IcosahedronGeometry(0.088, 1),
+        r * Math.sin(a),
+        1.27 - r * 0.6,
+        r * Math.cos(a),
+        i % 4 ? "#fff0c1" : "#71833b",
+      );
+    }
+    for (let x of [-2.56, 2.56]) {
+      cylinder(root, 0.24, 0.55, x, 0.29, -1.84, "#60564b").rotation.z = 0;
+      for (let j = 0; j < 20; j++) {
+        let a = j * 2.4;
+        let leaf = mesh(
+          root,
+          new T.SphereGeometry(1, 8, 6),
+          x + 0.19 * Math.sin(a),
+          0.81 + 0.022 * j,
+          -1.84 + 0.19 * Math.cos(a),
+          ["#4a6026", "#718739", "#364b1b"][j % 3],
+        );
+        leaf.scale.set(0.095, 0.46, 0.046);
+        leaf.rotation.order = "YXZ";
+        leaf.rotation.y = a;
+        leaf.rotation.x = 0.92 - j * 0.04;
+      }
+    }
     for (const i of active()) {
       const s = side(i),
         w = s === 1 || s === 2 ? depth : 3;
@@ -728,8 +917,11 @@ export function start(ask) {
     if (!renderer) return fallback();
     systems.forEach((fn) => fn());
     const dist =
-      ((part ? 6.7 : full ? (plan ? 22 : 14.8) : 11.7) *
-        Math.max(1, (part ? 1.12 : full ? 1.72 : 1.28) / camera.aspect)) /
+      ((part ? 6.7 : plan ? 24 : [19.4, 23.5, 21.6][building]) *
+        Math.max(
+          1,
+          (part ? 1.12 : [1.88, 1.68, 1.76][building]) / camera.aspect,
+        )) /
       zoom;
     const target = new T.Vector3(
       part && focus === 2 ? 0.55 : 0,
@@ -739,7 +931,9 @@ export function start(ask) {
           : focus === 5
             ? 0.78 + openings[0].pos * 1.7
             : 1.68
-        : 1.75,
+        : plan
+          ? 1.7
+          : [1.61, 2.0, 1.85][building],
       0,
     );
     camera.position
@@ -1028,6 +1222,10 @@ export function start(ask) {
       running = false;
       dispose();
       renderer?.dispose();
+      reflection?.dispose();
+      garden?.dispose();
+      oak.dispose();
+      shadowTex.dispose();
       env?.dispose();
     }
   });

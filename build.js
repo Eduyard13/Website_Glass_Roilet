@@ -274,3 +274,4 @@ page(
     link("index.html", "На главную") +
     "</section>",
 );
+fs.copyFileSync("garden.webp", "dist/garden.webp");

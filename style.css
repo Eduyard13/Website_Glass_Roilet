@@ -1511,3 +1511,5 @@ header nav .social{display:none}
 footer .brand{color:#fffaf3}
 footer .brand path[fill]{fill:#efa97f}
 @media(max-width:780px){header nav.open .social{display:flex}}
+.project.card:is(:hover,:focus-visible) span{color:white}
+.social button img{width:32px;height:32px;display:block}

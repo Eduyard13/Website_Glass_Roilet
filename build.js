@@ -136,7 +136,11 @@ page(
     `<div class="tabs">${link("shutters.html", "Прозрачные")}${link("standard.html", "Обычные", "btn line")}</div>` +
     facts +
     uses() +
-    scene("mini") +
+    scene("full").replace(
+      "<h2>Визуализация</h2>",
+      "<h2>Рольставни в 3D</h2><p>Соберите свою конструкцию, настройте размеры, стороны и управление</p>",
+    ) +
+    '<section id="options"></section>' +
     `<section><h2>Наши проекты</h2><div class="two">${card(p[0], 0) + card(p[2], 2)}</div>${link("projects.html", "Все проекты")}</section><section class="two">${img(42, "Соединительные профили")}<div><h2>Конструкция</h2><p>Полосы монолитного поликарбоната соединены горизонтальными профилями. При подъёме полотно наматывается на вал внутри короба.</p>${link("shutters.html#scene", "Открыть разрез")}</div></section>` +
     videos
       .replace('<div class="grid">', '<div class="grid short">')
@@ -176,6 +180,40 @@ page(
     "<h1>Рольставни в 3D</h1><p>Соберите свою конструкцию, настройте размеры, стороны и управление.</p>",
   ) + '<section id="options"></section>',
 );
+function collages() {
+  const groups = [
+    ["Терраса кирпичного дома", 9, 10, 11, 12],
+    ["Панорамные проёмы", 17, 18, 37, 41],
+    ["Деревянная веранда", 5, 6, 7, 8],
+    ["Остекление в саду", 25, 26, 31, 34],
+    ["Террасы и балконы", 30, 38, 39],
+    ["Вид изнутри", 16, 13, 40, 15],
+    ["Зимние объекты", 3, 4],
+    ["Коммерческие помещения", 2, 1],
+    ["Угловые конструкции", 28, 27, 29, 24],
+    ["Свет и отражения", 20, 19, 14, 32],
+    ["Детали монтажа", 22, 21, 23, 33],
+    ["Вид на сад", 35, 36],
+  ];
+  const ids = groups.flatMap(([, ...a]) => a);
+  if (
+    new Set(ids).size !== g.length ||
+    ids.length !== g.length ||
+    ids.some((i) => !g[i - 1])
+  )
+    throw Error("gallery");
+  return `<div class="album" role="region" aria-label="Коллажи объектов"><button aria-label="Предыдущий коллаж">←</button><div class="gallery" tabindex="0">${groups
+    .map(
+      ([name, ...list]) =>
+        `<div class="spread count${list.length}" aria-label="${name}" role="group">${photos(
+          list.map((i) => g[i - 1]),
+          name,
+        )}</div>`,
+    )
+    .join(
+      "",
+    )}</div><button aria-label="Следующий коллаж">→</button><div id="caption" aria-live="polite"></div></div>`;
+}
 const photos = (arr, a) =>
   arr
     .map(
@@ -187,7 +225,7 @@ page(
   "projects",
   "Реализованные проекты",
   "Объекты в Москве и Московской области. Сроки, характеристики и фотографии.",
-  `<section><h1>Реализованные проекты</h1><p>Москва и Московская область</p><div id="filters"><button>Все</button><button class="line">Прозрачные</button><button class="line">Бронза</button></div><div class="two portfolio">${p.map(card).join("")}${link(cfg, "Рассчитать мой проект →")}</div></section><section><h2>Фотографии установленных систем</h2><div class="four gallery">${photos(g, "Установленная роллетная система")}</div><button id="more">Показать ещё</button></section><div id="video">${videos}</div>`,
+  `<section><h1>Реализованные проекты</h1><p>Москва и Московская область</p><div id="filters"><button>Все</button><button class="line">Прозрачные</button><button class="line">Бронза</button></div><div class="two portfolio">${p.map(card).join("")}${link(cfg, "Рассчитать мой проект →")}</div></section><section><h2>Фотографии установленных систем</h2>${collages()}</section><div id="video">${videos}</div>`,
 );
 p.forEach((x, i) =>
   page(

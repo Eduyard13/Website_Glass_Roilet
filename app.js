@@ -50,7 +50,9 @@ document.addEventListener("click", (e) => {
       t.dataset.id +
       '"></iframe>';
   if (t.matches(".photo")) {
-    const pics = [...t.parentNode.querySelectorAll("img")];
+    const pics = [
+      ...(t.closest(".gallery") || t.parentNode).querySelectorAll("img"),
+    ];
     let n = pics.indexOf(t.firstChild),
       x;
     function slide(d) {
@@ -85,14 +87,45 @@ document.addEventListener("click", (e) => {
     };
   }
 });
-if ($("#more")) {
-  let count = 0;
-  $("#more").onclick = () => {
-    count += 12;
-    all(".gallery button").forEach((b, i) => (b.hidden = i >= count));
-    $("#more").hidden = count >= 41;
+if ($(".gallery")) {
+  const track = $(".gallery"),
+    slides = all(".spread"),
+    arrows = all(".album > button");
+  let current = 0;
+  function caption() {
+    const slide = slides[current];
+    $("#caption").textContent =
+      String(current + 1).padStart(2, "0") +
+      " / " +
+      slides.length +
+      "　·　" +
+      slide.getAttribute("aria-label");
+  }
+  function move(step) {
+    current = (current + step + slides.length) % slides.length;
+    track.scrollTo({
+      left: slides[current].offsetLeft,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+    caption();
+  }
+  arrows.forEach((b, i) => (b.onclick = () => move(i ? 1 : -1)));
+  track.onscroll = () => {
+    const index = Math.round(track.scrollLeft / track.clientWidth);
+    if (slides[index] && index !== current) {
+      current = index;
+      caption();
+    }
   };
-  $("#more").click();
+  track.onkeydown = (e) => {
+    if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+      move(e.key === "ArrowLeft" ? -1 : 1);
+    }
+  };
+  caption();
   all("#filters button").forEach(
     (b, i) =>
       (b.onclick = () => {

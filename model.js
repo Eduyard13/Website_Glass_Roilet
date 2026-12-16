@@ -31,7 +31,7 @@ export function start(ask) {
     drive = num("drive", 3, 2),
     wood = num("wood", 2),
     term = num("term", 3),
-    unknown = num("unknown", 2, 1),
+    unknown = num("unknown", 2, 0),
     cut = true,
     plan = false,
     focus = -1,
@@ -42,9 +42,9 @@ export function start(ask) {
   const side = (i) => [0, 0, 1, 2, 3, 3][i],
     label = (i) => sides[side(i)] + " " + [1, 2, 1, 1, 1, 2][i];
   const openings = Array.from({ length: 6 }, (_, i) => ({
-    pos: part ? 0.1 : i % 2 ? 1 : 0.32,
-    w: "",
-    h: "",
+    pos: part ? 0.1 : 0.46,
+    w: "3,00",
+    h: "2,40",
     n: "1",
     on: true,
   }));
@@ -153,7 +153,9 @@ export function start(ask) {
                 '">Открыть 3D-обзор →</a>',
             ));
     if (full) {
+      const choices = (items, key, val) => group(items, key, val);
       $("#options").innerHTML =
+        '<div class="sides">' +
         "<h2>Выберите стороны</h2>" +
         row(
           sides
@@ -169,7 +171,9 @@ export function start(ask) {
             })
             .join(""),
         ) +
-        '<p>Отметьте отдельные пролёты. Количество включает выбранный проём. Не отмечайте его копии повторно.</p><label><input id="unknown" type="checkbox" ' +
+        '<p>Выберите проёмы для расчёта. Каждый отмеченный проём учитывается отдельно.</p></div><div class="tones"><h2>Оттенок полотна</h2>' +
+        (type ? "Непрозрачное полотно" : choices(tones, "tone", tone)) +
+        '</div><div class="sizes"><h2>Размеры проёмов</h2><p>Размеры приведены для примера. Укажите свои значения.</p><label><input id="unknown" type="checkbox" ' +
         (unknown ? "checked" : "") +
         "> Не знаю размеры</label>" +
         ids()
@@ -206,15 +210,29 @@ export function start(ask) {
             );
           })
           .join("") +
-        '<div class="fields">' +
+        '</div><div class="drives"><h2>Управление</h2>' +
         (type
-          ? "Каркас и управление — уточнить у специалиста"
-          : select("Оттенок", "tone", tones, tone) +
-            select("Каркас", "frame", frames, frame) +
-            select("Управление", "drive", drives, drive)) +
+          ? "Комплектация по согласованию"
+          : choices(drives, "drive", drive) +
+            select("Каркас", "frame", frames, frame)) +
         select("Срок", "term", terms, term) +
-        '</div><pre id="summary"></pre>' +
-        button("Получить расчёт", "ask", true);
+        '</div><div class="estimate"><details><summary>Ваша конфигурация</summary><pre id="summary"></pre></details>' +
+        button("Получить расчёт", "ask", true) +
+        "</div>";
+      const tools = $("#tools"),
+        controls = $("#controls");
+      tools.prepend(tools.children[1]);
+      tools.lastElementChild.classList.add("advanced");
+      $(".drives").append(tools.lastElementChild);
+      const [viewRow, picks, motion] = controls.children;
+      if (renderer)
+        viewRow.insertAdjacentHTML(
+          "afterbegin",
+          '<button data-action="spin" class="line">↻ Вращать 360°</button>',
+        );
+      controls.append(picks);
+      motion.classList.add("motion");
+      viewRow.classList.add("camera");
       summary();
     }
     sync();
@@ -280,11 +298,18 @@ export function start(ask) {
   }
   function sync() {
     let val = Math.round(100 * openings[targets()[0] ?? 0].pos);
+    for (const key of ["up", "down", "stop"]) {
+      const b = $('[data-action="' + key + '"]');
+      b.classList.toggle(
+        "line",
+        key !== (dir > 0 ? "up" : dir < 0 ? "down" : "stop"),
+      );
+    }
     $("output").value = val + "%";
     $("input[type=range]").value = val;
   }
   const world = new T.Scene(),
-    camera = new T.PerspectiveCamera(36, 1, 0.05, 100);
+    camera = new T.PerspectiveCamera(full ? 20 : 36, 1, 0.05, 100);
   let renderer, env;
   try {
     const canvas = document.createElement("canvas"),
@@ -299,13 +324,14 @@ export function start(ask) {
         room = new RoomEnvironment();
       env = pm.fromScene(room);
       world.environment = env.texture;
+      world.environmentIntensity = part ? 1 : 0.36;
       room.dispose();
       pm.dispose();
     }
   } catch {
     renderer = null;
   }
-  const sun = new T.DirectionalLight(0xffefd6, 2.4);
+  const sun = new T.DirectionalLight(0xffefd6, part ? 2.4 : 1.75);
   sun.position.set(4, 8, 5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -322,8 +348,8 @@ export function start(ask) {
     dirty = true;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function reset() {
-    goalYaw = part ? (cut ? 0.65 : 0.24) : 0.53;
-    goalPitch = plan ? 1.569 : part ? 0.2 : 0.31;
+    goalYaw = part ? (cut ? 0.65 : 0.24) : 0.72;
+    goalPitch = plan ? 1.569 : part ? 0.2 : 0.065;
     zoom = 1;
     dirty = true;
   }
@@ -387,9 +413,23 @@ export function start(ask) {
     for (const s of [-1, 1]) {
       box(housing, 0.05, 0.67, 0.63, s * (w / 2 + 0.04), 0, 0, color(0), 0.018);
       for (const z of [-0.045, 0.045])
-        box(parent, 0.115, 2.55, 0.032, (s * w) / 2, 1.275, z, color(4), 0.009);
+        box(
+          parent,
+          0.115,
+          part ? 2.55 : 2.8,
+          0.032,
+          (s * w) / 2,
+          part ? 1.275 : 1.4,
+          z,
+          color(4),
+          0.009,
+        );
       box(parent, 0.024, 2.55, 0.12, s * (w / 2 + 0.05), 1.275, 0, dark);
       box(parent, 0.085, 2.55, 0.008, (s * w) / 2, 1.275, 0.025, dark);
+    }
+    if (!part) {
+      housing.scale.y = 0.74;
+      housing.position.y = 2.96;
     }
     const axle = group3(housing, 0, 0, 0);
     cylinder(axle, 0.135, w + 0.06, 0, 0, 0, color(1));
@@ -568,19 +608,36 @@ export function start(ask) {
     }
     box(root, 2.3, 0.14, 0.95, 0, 0.9, 0, "#c38e56", 0.04);
     for (const s of [-1, 1]) {
-      box(root, 0.14, 0.85, 0.7, s * 0.98, 0.43, 0, timber);
-      box(root, 2.7, 0.45, 0.62, 0, 0.25, s * 0.94, "#9b7955", 0.06);
+      for (const z of [-0.34, 0.34])
+        box(root, 0.06, 0.85, 0.06, s * 0.98, 0.43, z, "#302723");
+      for (const x of [-1.12, 1.12])
+        for (const z of [-0.22, 0.22])
+          box(root, 0.06, 0.36, 0.06, x, 0.18, s * 0.94 + z, "#34302b");
+      box(root, 2.7, 0.12, 0.62, 0, 0.4, s * 0.94, "#654633", 0.02);
+      if (s < 0)
+        for (let x of [-0.9, 0, 0.9])
+          box(
+            root,
+            0.89,
+            0.54,
+            0.18,
+            x,
+            0.78,
+            -1.23,
+            "#eddfc9",
+            0.08,
+          ).rotation.x = -0.14;
       box(root, 2.7, 0.15, 0.65, 0, 0.54, s * 0.94, "#f1dfbf", 0.06);
     }
     cylinder(root, 0.2, 0.4, 0, 1.15, 0, "#9c6741").rotation.z = 0;
     for (let j = -2; j <= 2; j++)
       mesh(
         root,
-        new T.SphereGeometry(0.18),
+        new T.DodecahedronGeometry(0.135, 1),
         j * 0.13,
         1.48 - 0.05 * Math.abs(j),
         0,
-        "#486637",
+        j % 2 ? "#fff1c8" : "#789146",
       );
     for (const i of active()) {
       const s = side(i),
@@ -671,8 +728,8 @@ export function start(ask) {
     if (!renderer) return fallback();
     systems.forEach((fn) => fn());
     const dist =
-      ((part ? 6.7 : 11.7) *
-        Math.max(1, (part ? 1.12 : 1.28) / camera.aspect)) /
+      ((part ? 6.7 : full ? (plan ? 22 : 14.8) : 11.7) *
+        Math.max(1, (part ? 1.12 : full ? 1.72 : 1.28) / camera.aspect)) /
       zoom;
     const target = new T.Vector3(
       part && focus === 2 ? 0.55 : 0,
@@ -777,6 +834,17 @@ export function start(ask) {
         return;
       }
       dir = a === "up" ? 1 : a === "down" ? -1 : 0;
+      sync();
+      return;
+    }
+    if (a === "spin") {
+      if (plan) {
+        plan = false;
+        reset();
+        change();
+      }
+      goalYaw = yaw + Math.PI * 2;
+      dirty = true;
       return;
     }
     if (a === "in" || a === "out") {
@@ -816,6 +884,14 @@ export function start(ask) {
   if (full)
     $("#options").onclick = (e) => {
       const a = e.target.dataset.action;
+      if (a?.startsWith("tone")) {
+        tone = Number(a.slice(-1));
+        change();
+      }
+      if (a?.startsWith("drive")) {
+        drive = Number(a.slice(-1));
+        change();
+      }
       if (a === "ask") ask($("#summary").textContent);
       if (a?.startsWith("side")) {
         const group = ids().filter((i) => side(i) === Number(a.slice(-1))),
@@ -928,7 +1004,9 @@ export function start(ask) {
       sync();
     }
     if (dirty) {
-      const f = reduced ? 1 : 0.23;
+      const f = reduced
+        ? 1
+        : Math.min(0.23, (dt * 1.7) / Math.max(0.001, Math.abs(goalYaw - yaw)));
       yaw += (goalYaw - yaw) * f;
       pitch += (goalPitch - pitch) * f;
       dirty = Math.abs(yaw - goalYaw) + Math.abs(pitch - goalPitch) > 0.001;

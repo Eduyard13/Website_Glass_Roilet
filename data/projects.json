@@ -1,0 +1,103 @@
+[
+  {
+    "name": "Ленино",
+    "area": "Истринский район",
+    "photos": [
+      "40519381.jpg",
+      "33721816.jpg",
+      "33721819.jpg",
+      "33721823.jpg"
+    ],
+    "quantity": 9,
+    "tint": "бронза",
+    "control": "пульт",
+    "productionDays": 14,
+    "installation": "1 световой день",
+    "sideGables": false,
+    "archiveOnlyRubPerM2": 13500
+  },
+  {
+    "name": "СНТ Нефтехимик",
+    "area": "Солнечногорский район",
+    "photos": [
+      "33777152.jpg",
+      "33722085.jpg",
+      "33722087.jpg",
+      "33722089.jpg"
+    ],
+    "quantity": 3,
+    "tint": "бронза",
+    "control": "пульт",
+    "productionDays": 10,
+    "installation": "1 световой день",
+    "sideGables": true,
+    "archiveOnlyRubPerM2": 12500
+  },
+  {
+    "name": "КП Ламанш",
+    "area": "Истринский район",
+    "photos": [
+      "33722009.jpg",
+      "33724913.jpg",
+      "33722010.jpg",
+      "33722006.jpg"
+    ],
+    "quantity": 5,
+    "tint": "прозрачный",
+    "control": "пульт",
+    "productionDays": 11,
+    "installation": "1 световой день",
+    "sideGables": true,
+    "archiveOnlyRubPerM2": 12200
+  },
+  {
+    "name": "Барыбино, СНТ Кузьминский лес",
+    "area": "Домодедово",
+    "photos": [
+      "33722024.jpg",
+      "33722021.jpg",
+      "33722023.jpg",
+      "40535568.jpg"
+    ],
+    "quantity": 3,
+    "tint": "прозрачный",
+    "control": "ручное с замком",
+    "productionDays": 12,
+    "installation": "1 световой день",
+    "sideGables": false,
+    "archiveOnlyRubPerM2": 11800
+  },
+  {
+    "name": "КП Дубрава-3",
+    "area": "Павловский Посад",
+    "photos": [
+      "33721957.jpg",
+      "33721968.jpg",
+      "33721959.jpg"
+    ],
+    "quantity": 6,
+    "tint": "бронза",
+    "control": "пульт",
+    "productionDays": 10,
+    "installation": "1 световой день",
+    "sideGables": false,
+    "archiveOnlyRubPerM2": 12400
+  },
+  {
+    "name": "КП Истра-Кантри-Клаб-3",
+    "area": "Истринский район",
+    "photos": [
+      "33722066.jpg",
+      "40535874.jpg",
+      "40535878.jpg",
+      "33722065.jpg"
+    ],
+    "quantity": 4,
+    "tint": "прозрачный",
+    "control": "пульт",
+    "productionDays": 10,
+    "installation": "1 световой день",
+    "sideGables": true,
+    "archiveOnlyRubPerM2": 11800
+  }
+]

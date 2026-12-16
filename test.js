@@ -1,0 +1,49 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+import sharp from "sharp";
+const read = (n) => fs.readFileSync(n, "utf8");
+const data = (n) => JSON.parse(read("data/" + n + ".json"));
+const pages = fs.readdirSync("dist").filter((n) => n.endsWith(".html"));
+assert.equal(pages.length, 14);
+const titles = new Set();
+for (const file of pages) {
+  const html = read("dist/" + file);
+  assert.equal(html.match(/<h1>/g)?.length, 1);
+  titles.add(html.match(/<title>(.*?)</)[1]);
+  assert(
+    html.includes("noindex") &&
+      html.includes('base href="/Website_Glass_Roilet/"'),
+  );
+  assert(!/archiveOnly|8990|13500|12500|12400|12200|11800|₽/.test(html));
+  for (const [, url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    if (url === "/Website_Glass_Roilet/" || url.includes(":")) continue;
+    const [path, id] = url.split("#"),
+      target = "dist/" + path.split("?")[0];
+    assert(fs.existsSync(target), target);
+    if (id) assert(read(target).includes('id="' + id + '"'), url);
+  }
+}
+assert.equal(titles.size, pages.length);
+let photos = 0;
+for (const [i, p] of data("projects").entries()) {
+  const html = read("dist/project-" + i + ".html");
+  assert.equal(html.match(/class="photo"/g).length, p.photos.length);
+  for (const f of p.photos) {
+    assert(
+      html.includes(
+        'src="' + data("manifest").findIndex((x) => x.file === f) + "-",
+      ),
+    );
+    photos++;
+  }
+}
+assert.equal(photos, 23);
+const index = read("dist/projects.html");
+assert.equal(index.match(/class="photo"/g).length, 41);
+assert.equal(index.match(/class="video"/g).length, 12);
+for (const v of data("videos")) assert(index.includes(v.url));
+for (const f of fs.readdirSync("dist").filter((f) => f.endsWith(".webp")))
+  await sharp("dist/" + f)
+    .resize(32)
+    .toBuffer();
+console.log("14 pages, local links, photos, metadata and video pairs verified");

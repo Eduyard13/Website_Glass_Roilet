@@ -1125,3 +1125,289 @@ button:disabled {
     font-size: 12px !important;
   }
 }
+/* Architectural viewer */
+#scene:not([data-mode="part"]) .studio {
+  display: grid;
+  grid-template-columns: 88px 1fr 112px;
+  align-items: center;
+  gap: 0;
+  position: relative;
+}
+#scene:not([data-mode="part"]) #view {
+  grid-column: 2;
+  grid-row: 1;
+  height: clamp(340px, 34vw, 520px);
+}
+#scene:not([data-mode="part"]) #parts {
+  display: none;
+}
+#scene:not([data-mode="part"]) canvas {
+  cursor: grab;
+  touch-action: none;
+}
+#scene:not([data-mode="part"]) canvas:active {
+  cursor: grabbing;
+}
+#scene[data-mode="full"] {
+  max-width: 1300px;
+  padding-top: 22px;
+}
+#scene[data-mode="full"] :is(h1, h2) {
+  font-size: clamp(32px, 3.8vw, 52px);
+}
+#scene[data-mode="full"] > p {
+  margin: 8px 0 15px;
+  font-size: clamp(14px, 1.35vw, 19px);
+}
+#scene[data-mode="full"] #tools .row {
+  padding: 0;
+}
+#scene[data-mode="full"] #tools {
+  gap: 28px;
+}
+#tools button.line + button.line {
+  border-left: 0;
+}
+#scene .camera {
+  margin: 0;
+  padding: 4px 0 18px;
+}
+#options {
+  max-width: 1300px;
+}
+#options .sizes {
+  grid-row: span 2;
+}
+.progress {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--sage);
+  font-weight: 500;
+}
+.remote,
+.samples,
+.lift {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.remote {
+  grid-column: 1;
+  grid-row: 1;
+}
+.samples {
+  grid-column: 3;
+  grid-row: 1;
+  gap: 12px;
+}
+.lift,
+.stick,
+.samples button {
+  border: 1px solid #103d4066;
+  border-radius: 8px;
+  background: #ffffff61;
+  color: var(--pine);
+}
+.lift button,
+.samples button,
+.stick {
+  padding: 0;
+  margin: 0 !important;
+}
+.lift button {
+  background: none;
+  color: var(--pine);
+  border: 0;
+  font: 24px/1 Inter;
+  min-height: 44px;
+  width: 48px;
+}
+.lift input {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  height: 82px;
+  width: 44px;
+  padding: 0;
+  accent-color: var(--pine);
+}
+.remote * {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.remote output {
+  font-size: 13px;
+  margin: 6px 0 14px;
+}
+.remote .stick {
+  height: 80px;
+  width: 80px;
+  border-radius: 50%;
+  position: relative;
+  background: radial-gradient(circle, #103d401c, #ffffff75);
+  cursor: move;
+}
+.stick:before,
+.stick:after {
+  content: "";
+  position: absolute;
+  background: var(--pine);
+  opacity: 0.48;
+  width: 64px;
+  height: 7px;
+  clip-path: polygon(
+    0 50%,
+    10% 0,
+    10% 100%,
+    0 50%,
+    100% 50%,
+    90% 0,
+    90% 100%,
+    100% 50%
+  );
+}
+.stick:after {
+  transform: rotate(90deg);
+}
+.stick i {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: 0 3px 7px #103d4050;
+  background: radial-gradient(at 38% 26%, #427275, #103d40 70%);
+  z-index: 1;
+}
+.samples button,
+.solid {
+  display: block;
+  width: 106px;
+  padding: 4px;
+  font-size: 13px;
+  text-align: center;
+}
+.samples button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--pine);
+  background: white;
+}
+.samples i,
+.solid:before {
+  display: block;
+  content: "";
+  height: 54px;
+  margin-bottom: 6px;
+  background:
+    repeating-linear-gradient(
+      169deg,
+      transparent 0 12px,
+      #edece3 13px,
+      #434841 14px,
+      transparent 16px
+    ),
+    linear-gradient(
+      115deg,
+      #c7e1e556,
+      transparent 44%,
+      #fff6 48%,
+      transparent 72%
+    ),
+    url("v3.1/swatch.webp") center/cover;
+}
+.samples button:nth-child(2) i {
+  filter: sepia(0.94) brightness(0.77) saturate(1.7);
+}
+.samples button:nth-child(3) i {
+  filter: grayscale(1) brightness(0.68);
+}
+.solid:before {
+  background: repeating-linear-gradient(#686e71, #313638 10px, #1f2526 12px);
+}
+.lift button:active,
+.samples button:hover {
+  color: white;
+  background: var(--pine);
+}
+@media (max-width: 900px) {
+  #scene[data-mode="full"] #tools {
+    gap: 8px;
+  }
+  #scene:not([data-mode="part"]) .studio {
+    grid-template-columns: 74px 1fr 92px;
+  }
+  .samples button,
+  .solid {
+    width: 88px;
+    font-size: 11px;
+  }
+  .remote .stick {
+    width: 70px;
+    height: 70px;
+  }
+}
+@media (max-width: 700px) {
+  #scene:not([data-mode="part"]) .studio {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  #scene:not([data-mode="part"]) #view {
+    grid-column: 1/-1;
+    height: clamp(190px, 52vw, 325px);
+  }
+  .remote,
+  .samples {
+    grid-column: 1/-1;
+    flex-direction: row;
+    justify-content: center;
+    gap: 22px;
+  }
+  .remote {
+    grid-row: 2;
+  }
+  .samples {
+    grid-row: 3;
+    gap: 10px;
+  }
+  .lift input {
+    height: 54px;
+  }
+  .remote output {
+    margin: 0;
+    width: 54px;
+  }
+  .samples i,
+  .solid:before {
+    height: 34px;
+  }
+  .samples button {
+    width: 30%;
+  }
+  #scene .camera {
+    padding-bottom: 10px;
+    gap: 4px;
+  }
+  #scene .camera button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  #scene[data-mode="full"] #tools button {
+    font-size: 14px;
+  }
+  #scene[data-mode="full"] #tools {
+    grid-template-columns: 1fr;
+  }
+  #options .sizes {
+    grid-row: auto;
+  }
+}
+#scene .camera button {
+  min-width: 44px;
+}
+@media (max-width: 440px) {
+  #scene[data-mode="full"] #controls .camera button {
+    padding: 5px;
+    font-size: 12px;
+  }
+}

@@ -47,3 +47,33 @@ for (const f of fs.readdirSync("dist").filter((f) => f.endsWith(".webp")))
     .resize(32)
     .toBuffer();
 console.log("14 pages, local links, photos, metadata and video pairs verified");
+
+import { NodeIO } from "@gltf-transform/core";
+import { EXTMeshoptCompression } from "@gltf-transform/extensions";
+import { MeshoptDecoder } from "meshoptimizer";
+await MeshoptDecoder.ready;
+const io = new NodeIO()
+  .registerExtensions([EXTMeshoptCompression])
+  .registerDependencies({ "meshopt.decoder": MeshoptDecoder });
+for (const name of ["house0", "house1", "house2", "garden"]) {
+  const doc = await io.read("dist/v3.1/" + name + ".glb");
+  const nodes = doc.getRoot().listNodes();
+  assert(nodes.length > 4, name);
+  if (name !== "garden")
+    assert(
+      nodes.some((n) => n.getName().startsWith("roof")),
+      name,
+    );
+  for (const mesh of doc.getRoot().listMeshes()) {
+    for (const prim of mesh.listPrimitives()) {
+      assert(prim.getAttribute("POSITION").getArray().every(Number.isFinite));
+      assert(prim.getAttribute("NORMAL") && prim.getMaterial());
+    }
+  }
+}
+for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
+  await sharp("dist/v3.1/" + file)
+    .resize(32)
+    .toBuffer();
+assert(read("dist/index.html").includes("app.js?v=3.1"));
+console.log("Decoded four GLBs, verified geometry and local maps");

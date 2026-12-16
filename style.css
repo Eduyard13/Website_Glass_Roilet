@@ -404,15 +404,6 @@ iframe {
   width: 100%;
   border: none;
 }
-.video:after {
-  content: "▷";
-  position: absolute;
-  background: #103d40ca;
-  border: 1px solid;
-  border-radius: 50%;
-  padding: 12px 16px;
-  font-size: 24px;
-}
 .strip .photo:first-child {
   grid-column: 1/-1;
 }
@@ -1452,10 +1443,6 @@ header nav>a:hover,header summary:hover{text-decoration:none;color:#98542e}
 .project.card h3{margin:6px 0 10px;font-size:clamp(22px,2vw,34px)}
 .project i{position:absolute;right:18px;top:24px;width:44px;height:44px;border:1px solid #ae8157;display:grid;place-items:center;border-radius:100%;font:24px Inter;transition:.3s}
 .project:hover i{background:#eab98c;color:#103d40;transform:rotate(12deg)}
-.film a{width:100%;justify-content:space-between;padding:15px 19px;font-size:14px}
-.film span{font-weight:700}
-.film .video{margin:0;display:block}
-.film:hover .video:after{background:var(--pine)}
 .steps,.bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .steps img{aspect-ratio:1.5;width:100%;height:auto;object-fit:cover}
 .steps :is(small,h3,p){display:block;margin:18px}
@@ -1513,3 +1500,14 @@ footer .brand path[fill]{fill:#efa97f}
 @media(max-width:780px){header nav.open .social{display:flex}}
 .project.card:is(:hover,:focus-visible) span{color:white}
 .social button img{width:32px;height:32px;display:block}
+.film a{display:flex;align-items:center;justify-content:space-between;padding:15px 19px;font-size:14px;text-decoration:none}
+.film span{font-weight:700}
+.film:is(:hover,:focus-within) a,.film:is(:hover,:focus-within) span{color:white}
+.film .video,.film iframe{display:block;aspect-ratio:16/9;height:auto;overflow:hidden}
+.film .video img{display:block;height:100%;object-fit:cover;transition:transform .45s}
+.video::before,.video::after{content:"";position:absolute;inset:0;margin:auto;pointer-events:none;z-index:1}
+.video::before{width:clamp(50px,4vw,66px);aspect-ratio:1;height:auto;border-radius:50%;border:1px solid #ffffffce;background:#103d40dc;box-shadow:0 4px 20px #0003;backdrop-filter:blur(6px);transition:.25s}
+.video::after{width:17px;height:20px;background:white;clip-path:polygon(10% 0,100% 50%,10% 100%);transform:translateX(1px)}
+.film:is(:hover,:focus-within) .video::before{background:var(--pine);transform:scale(1.08)}
+.film:is(:hover,:focus-within) .video img{transform:scale(1.04)}
+.film :focus-visible{outline:3px solid #efb78c;outline-offset:-4px}

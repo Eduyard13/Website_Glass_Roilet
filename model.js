@@ -1,3 +1,4 @@
+import { pavilion } from "./pavilion.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -42,7 +43,7 @@ export function start(ask) {
   const side = (i) => [0, 0, 1, 2, 3, 3][i],
     label = (i) => sides[side(i)] + " " + [1, 2, 1, 1, 1, 2][i];
   const openings = Array.from({ length: 6 }, (_, i) => ({
-    pos: part ? 0.1 : 0.46,
+    pos: part ? 0.1 : 0.535,
     w: "3,00",
     h: "2,40",
     n: "1",
@@ -137,12 +138,14 @@ export function start(ask) {
                 .join(""),
           )
         : "") +
-      row(
-        button("↑ Поднять", "up") +
-          button("Стоп", "stop", true) +
-          button("↓ Опустить", "down") +
-          '<label>Открытие <output></output><input type="range" min="0" max="100" aria-label="Открытие"></label>',
-      ) +
+      (part
+        ? row(
+            button("↑ Поднять", "up") +
+              button("Стоп", "stop", true) +
+              button("↓ Опустить", "down") +
+              '<label>Открытие <output></output><input type="range" min="0" max="100" aria-label="Открытие"></label>',
+          )
+        : "") +
       (part
         ? row(select("Управление", "drive", drives, drive))
         : full
@@ -171,9 +174,7 @@ export function start(ask) {
             })
             .join(""),
         ) +
-        '<p>Выберите проёмы для расчёта. Каждый отмеченный проём учитывается отдельно.</p></div><div class="tones"><h2>Оттенок полотна</h2>' +
-        (type ? "Непрозрачное полотно" : choices(tones, "tone", tone)) +
-        '</div><div class="sizes"><h2>Размеры проёмов</h2><p>Размеры приведены для примера. Укажите свои значения.</p><label><input id="unknown" type="checkbox" ' +
+        '<p>Каждый отмеченный проём учитывается отдельно.</p></div><div class="sizes"><h2>Размеры проёмов</h2><p>Размеры нужны для расчёта. Пропорции 3D-модели остаются примерными.</p><label><input id="unknown" type="checkbox" ' +
         (unknown ? "checked" : "") +
         "> Не знаю размеры</label>" +
         ids()
@@ -224,18 +225,99 @@ export function start(ask) {
       tools.prepend(tools.children[1]);
       tools.lastElementChild.classList.add("advanced");
       $(".drives").append(tools.lastElementChild);
-      const [viewRow, picks, motion] = controls.children;
-      if (renderer)
-        viewRow.insertAdjacentHTML(
-          "afterbegin",
-          '<button data-action="spin" class="line">↻ Вращать 360°</button>',
-        );
-      controls.append(picks);
-      motion.classList.add("motion");
-      viewRow.classList.add("camera");
       summary();
     }
+    if (!part) installPanel();
     sync();
+  }
+  let stickX = 0,
+    stickY = 0,
+    heldAt = 0;
+  function stopMotion() {
+    if (part) return;
+    if (dir && heldAt)
+      travel(Math.min(0.25, (performance.now() - heldAt) / 1000));
+    if (stickX || stickY || dir) dirty = true;
+    dir = stickX = stickY = heldAt = 0;
+    const knob = $(".stick i");
+    if (knob) knob.style.transform = "";
+  }
+  window.addEventListener("blur", stopMotion);
+  function installPanel() {
+    for (const el of document.querySelectorAll(
+      "#scene [data-action],#options [data-action]",
+    )) {
+      if (
+        /^(type|building|side|drive|pick|all|plan|3d)/.test(el.dataset.action)
+      )
+        el.setAttribute("aria-pressed", String(!el.classList.contains("line")));
+    }
+    stopMotion();
+    const studio = view.closest(".studio");
+    studio.querySelectorAll(".remote,.samples").forEach((n) => n.remove());
+    const cameraRow = $("#controls").firstElementChild;
+    cameraRow.classList.add("camera");
+    for (const [key, text] of [
+      ["out", "Отдалить"],
+      ["in", "Приблизить"],
+    ])
+      cameraRow.querySelector("[data-action=" + key + "]").ariaLabel = text;
+
+    studio.insertAdjacentHTML(
+      "beforeend",
+      `<div class="remote"><div class="lift"><button aria-label="Удерживайте для подъёма" data-hold="1">⌃</button><input type="range" min="0" max="100" aria-label="Открытие рольставней"><button aria-label="Удерживайте для опускания" data-hold="-1">⌄</button></div><output></output>${renderer ? '<button class="stick" aria-label="Вращение камеры, используйте стрелки"><i></i></button>' : ""}</div>
+    <div class="samples">${type ? '<div class="solid">Обычные<br>Без тонировки</div>' : tones.map((t, i) => '<button data-action="tone' + i + '" aria-pressed="' + (tone === i) + '"><i></i>' + t + "</button>").join("")}</div>`,
+    );
+    const noActive = !targets().length;
+    document
+      .querySelectorAll(".lift button,.lift input")
+      .forEach((b) => (b.disabled = noActive));
+    for (const b of studio.querySelectorAll("[data-hold],.stick")) {
+      const hold = Number(b.dataset.hold);
+      const move = (e) => {
+        if (hold) {
+          if (!dir) heldAt = performance.now();
+          dir = hold;
+          return;
+        }
+        const r = b.getBoundingClientRect();
+        const x = e.clientX - r.left - r.width / 2,
+          y = e.clientY - r.top - r.height / 2,
+          d = Math.hypot(x, y);
+        const scale = d < 5 ? 0 : 1 / Math.max(25, d);
+        stickX = x * scale;
+        stickY = y * scale;
+        b.firstChild.style.transform =
+          "translate(" + stickX * 19 + "px," + stickY * 19 + "px)";
+      };
+      b.onpointerdown = (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        b.setPointerCapture(e.pointerId);
+        move(e);
+      };
+      b.onpointermove = (e) => {
+        if (b.hasPointerCapture(e.pointerId)) move(e);
+      };
+      b.onpointercancel =
+        b.onpointerup =
+        b.onlostpointercapture =
+        b.onblur =
+        b.onkeyup =
+          stopMotion;
+      b.onkeydown = (e) => {
+        if (hold && [" ", "Enter"].includes(e.key)) {
+          e.preventDefault();
+          if (!dir) heldAt = performance.now();
+          dir = hold;
+        } else if (!hold && e.key.startsWith("Arrow")) {
+          e.preventDefault();
+          stickX =
+            Number(e.key === "ArrowRight") - Number(e.key === "ArrowLeft");
+          stickY = Number(e.key === "ArrowDown") - Number(e.key === "ArrowUp");
+        }
+      };
+    }
   }
   const decimal = (s) =>
     /^\d+([.,]\d+)?$/.test(s) ? Number(s.replace(",", ".")) : 0;
@@ -298,6 +380,14 @@ export function start(ask) {
   }
   function sync() {
     let val = Math.round(100 * openings[targets()[0] ?? 0].pos);
+    if (!part) {
+      const mixed = targets().some(
+        (i) => Math.round(openings[i].pos * 100) !== val,
+      );
+      $("output").value = mixed ? "Разные" : targets().length ? val + "%" : "—";
+      $(".lift input").value = val;
+      return;
+    }
     for (const key of ["up", "down", "stop"]) {
       const b = $('[data-action="' + key + '"]');
       b.classList.toggle(
@@ -320,13 +410,15 @@ export function start(ask) {
       renderer.setPixelRatio(Math.min(1.6, devicePixelRatio));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = T.PCFShadowMap;
-      const pm = new T.PMREMGenerator(renderer),
-        room = new RoomEnvironment();
-      env = pm.fromScene(room);
-      world.environment = env.texture;
-      world.environmentIntensity = part ? 1 : 0.36;
-      room.dispose();
-      pm.dispose();
+      if (part) {
+        const pm = new T.PMREMGenerator(renderer),
+          room = new RoomEnvironment();
+        env = pm.fromScene(room);
+        world.environment = env.texture;
+        world.environmentIntensity = part ? 1 : 0.36;
+        room.dispose();
+        pm.dispose();
+      }
     }
   } catch {
     renderer = null;
@@ -350,8 +442,8 @@ export function start(ask) {
     dirty = true;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function reset() {
-    goalYaw = part ? (cut ? 0.65 : 0.24) : 0.86;
-    goalPitch = plan ? 1.569 : part ? 0.2 : 0.052;
+    goalYaw = part ? (cut ? 0.65 : 0.24) : plan ? 0 : 0.735;
+    goalPitch = plan ? 1.569 : part ? 0.2 : 0.044;
     zoom = 1;
     dirty = true;
   }
@@ -376,12 +468,6 @@ export function start(ask) {
         depthWrite: alpha === 1,
       }),
     );
-    if (alpha < 1 && !part) {
-      obj.material.envMap = reflection;
-      obj.material.envMapIntensity = 1.6;
-      obj.material.metalness = 0.53;
-      obj.material.roughness = 0.1;
-    }
     obj.castShadow = alpha === 1;
     obj.receiveShadow = true;
     obj.position.set(x, y, z);
@@ -545,50 +631,22 @@ export function start(ask) {
     systems = [];
   }
 
-  const garden =
-    renderer && !part
-      ? new T.TextureLoader().load("garden.webp", () => {
-          reflection.needsUpdate = true;
-          dirty = true;
-        })
-      : null;
-  const reflection = garden?.clone();
-  if (reflection) {
-    reflection.mapping = T.EquirectangularReflectionMapping;
-    reflection.colorSpace = T.SRGBColorSpace;
-  }
-  if (garden) {
-    garden.colorSpace = T.SRGBColorSpace;
-    garden.anisotropy = 4;
-  }
-  const contact = document.createElement("canvas");
-  contact.width = contact.height = 128;
-  const pen = contact.getContext("2d"),
-    gradient = pen.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gradient.addColorStop(0, "#261602b0");
-  gradient.addColorStop(0.64, "#26160255");
-  gradient.addColorStop(1, "#26160200");
-  pen.fillStyle = gradient;
-  pen.fillRect(0, 0, 128, 128);
-  const shadowTex = new T.CanvasTexture(contact);
-  const grain = document.createElement("canvas");
-  grain.width = 512;
-  grain.height = 128;
-  const ctx = grain.getContext("2d");
-  ctx.fillStyle = "#efd9bf";
-  ctx.fillRect(0, 0, 512, 128);
-  for (let i = 0; i < 1800; i++) {
-    ctx.fillStyle = i % 2 ? "#72351124" : "#ffffff35";
-    ctx.fillRect(
-      Math.random() * 580 - 110,
-      Math.random() * 128,
-      Math.random() * 180,
-      0.6,
+  let site;
+  if (renderer && !part)
+    site = pavilion(
+      world,
+      renderer,
+      sun,
+      view,
+      () => (dirty = true),
+      () => {
+        site.dispose();
+        site = null;
+        renderer.dispose();
+        renderer = null;
+        change();
+      },
     );
-  }
-  const oak = new T.CanvasTexture(grain);
-  oak.colorSpace = T.SRGBColorSpace;
-  oak.anisotropy = 4;
   function rebuild() {
     dispose();
     root = group3(world, 0, 0, 0);
@@ -619,250 +677,18 @@ export function start(ask) {
       });
       return;
     }
-    const timber = wood ? "#373e40" : "#97582d",
-      depth = building === 1 ? 4.2 : 4.7;
-    box(root, 7, 0.14, depth + 1, 0, -0.12, 0, "#665044", 0.04);
-    for (let i = 0; i < 32; i++)
-      box(
-        root,
-        0.21,
-        0.08,
-        depth + 0.96,
-        (i - 15.5) * 0.216,
-        -0.04,
-        0,
-        wood ? "#777270" : i % 3 ? "#d9af88" : "#dfb78f",
-      ).material.map = oak;
-    for (let x of [-3, 0, 3])
-      for (let s of [-1, 1])
-        box(root, 0.17, 3.25, 0.17, x, 1.62, (s * depth) / 2, timber, 0.02);
-
-    const graphite = "#343639";
-    for (const x of [-3, 3])
-      for (const z of [-depth / 2, depth / 2]) {
-        box(root, 0.31, 3.28, 0.31, x, 1.64, z, graphite, 0.015);
-        for (let n = 0; n < 22; n++)
-          box(
-            root,
-            0.34,
-            0.142,
-            0.34,
-            x,
-            0.074 + n * 0.147,
-            z,
-            wood ? graphite : "#d69358",
-            0.004,
-          ).material.map = oak;
-      }
-    if (!plan) {
-      for (const [w, x, z, r] of [
-        [6, 0, -depth / 2 - 0.2, 0],
-        [6, 0, depth / 2 + 0.2, Math.PI],
-        [depth, -3.2, 0, Math.PI / 2],
-        [depth, 3.2, 0, -Math.PI / 2],
-      ]) {
-        const pane = new T.Mesh(
-          new T.PlaneGeometry(w + 0.4, 3.22),
-          new T.MeshBasicMaterial({ map: garden, color: 0xbdb9a0 }),
-        );
-        pane.position.set(x, 1.6, z);
-        pane.rotation.y = r;
-        root.add(pane);
-      }
-      for (let n = 0; n < 24; n++)
-        box(
-          root,
-          6.6,
-          0.04,
-          (depth + 0.5) / 24 - 0.005,
-          0,
-          3.224,
-          ((n - 11.5) * (depth + 0.5)) / 24,
-          "#b17743",
-        ).material.map = oak;
-      box(root, 6.82, 0.05, depth + 0.78, 0, 3.4, 0, "#202326");
-    }
-    const shade = new T.Mesh(
-      new T.PlaneGeometry(7.7, depth + 1.6),
-      new T.ShadowMaterial({ opacity: 0.18 }),
-    );
-    shade.rotation.x = -Math.PI / 2;
-    shade.position.y = -0.2;
-    shade.receiveShadow = true;
-    root.add(shade);
-    if (!plan) {
-      box(root, 6.65, 0.16, depth + 0.65, 0, 3.32, 0, timber, 0.03);
-      if (building === 2) {
-        const roof = mesh(
-          root,
-          new T.ConeGeometry(1, 0.78, 4),
-          0,
-          3.8,
-          0,
-          "#344042",
-        );
-        roof.geometry.rotateY(Math.PI / 4);
-        roof.scale.set(4.82, 1, (depth + 0.8) / Math.SQRT2);
-      } else if (building === 1) {
-        for (let s of [-1, 1])
-          box(
-            root,
-            3.65,
-            0.16,
-            depth + 0.8,
-            s * 1.72,
-            3.93,
-            0,
-            "#43494a",
-          ).rotation.z = -s * 0.32;
-      } else box(root, 6.85, 0.13, depth + 0.8, 0, 3.46, 0, "#333b40", 0.04);
-    }
-
-    for (const [x, y, z, w, d] of [
-      [0, -0.196, 0, 10, depth + 4],
-      [-1.22, 0.004, 0.52, 3.8, 3.3],
-      [1.18, 0.004, -1.18, 4, 1.9],
-    ]) {
-      const patch = new T.Mesh(
-        new T.PlaneGeometry(w, d),
-        new T.MeshBasicMaterial({
-          map: shadowTex,
-          transparent: true,
-          depthWrite: false,
-        }),
-      );
-      patch.position.set(x, y, z);
-      patch.rotation.x = -Math.PI / 2;
-      root.add(patch);
-    }
-    const iron = "#292422",
-      linen = "#e0c9ab";
-    const table = group3(root, -1.22, 0, 0.52);
-    cylinder(table, 0.83, 0.075, 0, 0.79, 0, "#c18a51").rotation.z = 0;
-    for (let i = 0; i < 4; i++) {
-      let a = (i * Math.PI) / 2 + 0.45;
-      const chair = group3(table, 1.04 * Math.sin(a), 0, 1.04 * Math.cos(a));
-      chair.rotation.y = a;
-      for (const x of [-0.235, 0.235])
-        for (const z of [-0.2, 0.2]) {
-          box(chair, 0.032, 0.48, 0.032, x, 0.24, z, iron).rotation.z =
-            x * 0.33;
-        }
-      box(chair, 0.57, 0.105, 0.52, 0, 0.49, 0, linen, 0.048);
-      box(
-        chair,
-        0.595,
-        0.39,
-        0.095,
-        0,
-        0.72,
-        0.23,
-        "#aa815c",
-        0.045,
-      ).rotation.x = 0.12;
-      for (let j = -9; j <= 9; j++)
-        box(
-          chair,
-          0.012,
-          0.33,
-          0.018,
-          j * 0.029,
-          0.72,
-          0.282,
-          "#714c31",
-        ).rotation.x = 0.12;
-      box(
-        table,
-        0.045,
-        0.77,
-        0.045,
-        0.48 * Math.cos(a),
-        0.38,
-        0.48 * Math.sin(a),
-        iron,
-      );
-    }
-    const sofa = group3(root, 1.18, 0, -1.18);
-    box(sofa, 2.84, 0.17, 1.04, 0, 0.26, 0, "#67442c", 0.045);
-    for (let x of [-1.34, 1.34]) {
-      box(sofa, 0.16, 0.51, 1.02, x, 0.49, 0, "#b39172", 0.065);
-      for (let z of [-0.38, 0.38])
-        box(sofa, 0.06, 0.22, 0.06, x, 0.11, z, iron);
-    }
-    for (let x of [-0.84, 0, 0.84]) {
-      box(sofa, 0.837, 0.2, 0.9, x, 0.43, 0.045, linen, 0.085);
-      box(sofa, 0.832, 0.65, 0.23, x, 0.78, -0.356, linen, 0.11).rotation.x =
-        -0.16;
-    }
-    for (let x of [-1, 1])
-      box(sofa, 0.42, 0.45, 0.16, x, 0.74, -0.08, "#8a7656", 0.078).rotation.z =
-        x * 0.23;
-    cylinder(table, 0.13, 0.24, 0, 0.94, 0, "#617133").rotation.z = 0;
-    for (let i = 0; i < 23; i++) {
-      let a = i * 2.4,
-        r = Math.sqrt(i) * 0.055;
-      mesh(
-        table,
-        new T.IcosahedronGeometry(0.088, 1),
-        r * Math.sin(a),
-        1.27 - r * 0.6,
-        r * Math.cos(a),
-        i % 4 ? "#fff0c1" : "#71833b",
-      );
-    }
-    for (let x of [-2.56, 2.56]) {
-      cylinder(root, 0.24, 0.55, x, 0.29, -1.84, "#60564b").rotation.z = 0;
-      for (let j = 0; j < 20; j++) {
-        let a = j * 2.4;
-        let leaf = mesh(
-          root,
-          new T.SphereGeometry(1, 8, 6),
-          x + 0.19 * Math.sin(a),
-          0.81 + 0.022 * j,
-          -1.84 + 0.19 * Math.cos(a),
-          ["#4a6026", "#718739", "#364b1b"][j % 3],
-        );
-        leaf.scale.set(0.095, 0.46, 0.046);
-        leaf.rotation.order = "YXZ";
-        leaf.rotation.y = a;
-        leaf.rotation.x = 0.92 - j * 0.04;
-      }
-    }
-    for (const i of active()) {
-      const s = side(i),
-        w = s === 1 || s === 2 ? depth : 3;
-      const parent = group3(
-        root,
-        ...[
-          [-1.5, 0, depth / 2 + 0.12],
-          [1.5, 0, depth / 2 + 0.12],
-          [3.12, 0, 0],
-          [-3.12, 0, 0],
-          [-1.5, 0, -depth / 2 - 0.12],
-          [1.5, 0, -depth / 2 - 0.12],
-        ][i],
-      );
-      parent.rotation.y = [0, Math.PI / 2, -Math.PI / 2, Math.PI][s];
-      shutter(i, parent, w - 0.08);
-      const zone = box(parent, w - 0.08, 2.52, 0.012, 0, 1.26, 0, 0);
-      zone.visible = false;
-      zone.userData.index = i;
-      picked.push(zone);
-      if (plan || selected === i) {
-        const b = box(
-          parent,
-          w - 0.08,
-          0.09,
-          0.19,
-          0,
-          3.29,
-          0,
-          selected === i ? "#dd7838" : "#103d40",
-        );
-        b.userData.index = i;
-        picked.push(b);
-      }
-    }
+    site.update({
+      building,
+      type,
+      tone,
+      wood,
+      frame: type ? 0 : frame,
+      selected,
+      plan,
+      active: active(),
+      openings,
+      picked,
+    });
   }
   function fallback() {
     const y = 290 - 225 * openings[0].pos;
@@ -902,7 +728,11 @@ export function start(ask) {
                 '" height="' +
                 (side(i) % 3 ? 200 : 20) +
                 '" fill="' +
-                (selected === i ? "#b87343" : type ? "#354445" : "#9dcad3") +
+                (selected === i
+                  ? "#b87343"
+                  : type
+                    ? "#354445"
+                    : ["#9dcad3", "#ae7852", "#777d85"][tone]) +
                 '"/><text stroke="none" y="15">' +
                 Math.round(openings[i].pos * 100) +
                 "%</text></g>",
@@ -916,13 +746,20 @@ export function start(ask) {
   function draw() {
     if (!renderer) return fallback();
     systems.forEach((fn) => fn());
-    const dist =
-      ((part ? 6.7 : plan ? 24 : [19.4, 23.5, 21.6][building]) *
-        Math.max(
-          1,
-          (part ? 1.12 : [1.88, 1.68, 1.76][building]) / camera.aspect,
-        )) /
-      zoom;
+    site?.draw(yaw, !!(stickX || stickY || dir || drag || dirty));
+    const length = [5.18, 6.32, 6.06][building];
+    const height = plan
+      ? 9.8
+      : Math.max(
+          length,
+          9.1 * Math.sin(Math.max(0, pitch)) +
+            (building === 1 ? 5 : 4.3) * Math.cos(pitch),
+        );
+    const dist = part
+      ? (6.7 * Math.max(1, 1.12 / camera.aspect)) / zoom
+      : Math.max(height, (building === 1 ? 10.8 : 9.95) / camera.aspect) /
+        (2 * Math.tan((17 * Math.PI) / 360)) /
+        zoom;
     const target = new T.Vector3(
       part && focus === 2 ? 0.55 : 0,
       part
@@ -933,7 +770,7 @@ export function start(ask) {
             : 1.68
         : plan
           ? 1.7
-          : [1.61, 2.0, 1.85][building],
+          : [1.32, 1.78, 1.7][building],
       0,
     );
     camera.position
@@ -1031,16 +868,6 @@ export function start(ask) {
       sync();
       return;
     }
-    if (a === "spin") {
-      if (plan) {
-        plan = false;
-        reset();
-        change();
-      }
-      goalYaw = yaw + Math.PI * 2;
-      dirty = true;
-      return;
-    }
     if (a === "in" || a === "out") {
       zoom = T.MathUtils.clamp(zoom * (a === "in" ? 1.2 : 0.83), 0.6, 2.6);
       dirty = true;
@@ -1058,11 +885,11 @@ export function start(ask) {
       goalYaw = n === 2 ? 1 : 0.36;
       zoom = n < 3 ? 1.48 : 1.12;
     }
+    if (a.startsWith("tone")) tone = n;
     if (a.startsWith("type")) {
       type = n;
-      if (type) frame = 0;
     }
-    if (a.startsWith("building")) {
+    if (a.startsWith("building") && n !== building) {
       building = n;
       shape = n === 2 ? 3 : 2;
       selected = -1;
@@ -1078,10 +905,7 @@ export function start(ask) {
   if (full)
     $("#options").onclick = (e) => {
       const a = e.target.dataset.action;
-      if (a?.startsWith("tone")) {
-        tone = Number(a.slice(-1));
-        change();
-      }
+
       if (a?.startsWith("drive")) {
         drive = Number(a.slice(-1));
         change();
@@ -1137,25 +961,61 @@ export function start(ask) {
       summary();
     }
   });
-  let drag;
+  let drag, pinch;
+  const fingers = new Map();
+  function gap() {
+    const [a, b] = fingers.values();
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+  }
+  view.addEventListener(
+    "wheel",
+    (e) => {
+      if (part || !e.ctrlKey) return;
+      e.preventDefault();
+      zoom = T.MathUtils.clamp(zoom * Math.exp(-e.deltaY * 0.004), 0.6, 2.6);
+      dirty = true;
+    },
+    { passive: false },
+  );
   view.onpointerdown = (e) => {
     if (e.target.tagName === "CANVAS") {
+      fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (fingers.size === 2) pinch = gap();
       drag = [e.clientX, e.clientY, false];
       view.setPointerCapture(e.pointerId);
     }
   };
   view.onpointermove = (e) => {
     if (!drag) return;
+    if (!fingers.has(e.pointerId)) return;
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.size === 2) {
+      const g = gap();
+      if (g && pinch) zoom = T.MathUtils.clamp((zoom * g) / pinch, 0.6, 2.6);
+      pinch = g;
+      dirty = drag[2] = true;
+      return;
+    }
     const dx = e.clientX - drag[0],
       dy = e.clientY - drag[1];
     if (!drag[2] && Math.hypot(dx, dy) < 4) return;
     goalYaw -= dx * 0.012;
-    if (!plan) goalPitch = T.MathUtils.clamp(goalPitch + dy * 0.01, -0.2, 1.5);
+    if (!plan)
+      goalPitch = T.MathUtils.clamp(
+        goalPitch + dy * 0.01,
+        part ? -0.2 : 0.015,
+        1.5,
+      );
     drag = [e.clientX, e.clientY, true];
     dirty = true;
   };
-  view.onpointercancel = () => (drag = null);
+  view.onpointercancel = (e) => {
+    fingers.delete(e.pointerId);
+    drag = null;
+    dirty = true;
+  };
   view.onpointerup = (e) => {
+    fingers.delete(e.pointerId);
     if (drag && !drag[2] && !part) {
       const r = view.getBoundingClientRect(),
         ray = new T.Raycaster();
@@ -1173,6 +1033,7 @@ export function start(ask) {
       }
     }
     drag = null;
+    dirty = true;
   };
   new ResizeObserver(() => {
     camera.aspect = view.clientWidth / view.clientHeight;
@@ -1182,25 +1043,39 @@ export function start(ask) {
   }).observe(view);
   let last = 0,
     running = false;
+  function travel(dt) {
+    if (!dir) return;
+    let moving = false;
+    for (const i of targets()) {
+      const o = openings[i];
+      o.pos = T.MathUtils.clamp(o.pos + dir * dt * 0.36, 0, 1);
+      if (o.pos > 0 && o.pos < 1) moving = true;
+    }
+    if (!moving) dir = 0;
+    dirty = true;
+    sync();
+  }
   function tick(t) {
     if (!running) return;
-    const dt = Math.min(0.05, (t - last) / 1000);
+    const dt = Math.min(0.35, (t - last) / 1000);
     last = t;
-    if (dir) {
-      let moving = false;
-      for (const i of targets()) {
-        let o = openings[i];
-        o.pos = T.MathUtils.clamp(o.pos + dir * dt * 0.29, 0, 1);
-        if (o.pos > 0 && o.pos < 1) moving = true;
-      }
-      if (!moving) dir = 0;
+    if (stickX || stickY) {
+      goalYaw = yaw += stickX * dt * 1.95;
+      if (!plan)
+        goalPitch = pitch = T.MathUtils.clamp(
+          pitch + stickY * dt * 1.1,
+          0.015,
+          1.4,
+        );
       dirty = true;
-      sync();
+    }
+    if (dir) {
+      const now = performance.now();
+      travel(heldAt ? Math.min(0.6, (now - heldAt) / 1000) : dt);
+      if (heldAt) heldAt = now;
     }
     if (dirty) {
-      const f = reduced
-        ? 1
-        : Math.min(0.23, (dt * 1.7) / Math.max(0.001, Math.abs(goalYaw - yaw)));
+      const f = reduced || drag || dt > 0.16 ? 1 : 1 - Math.exp(-dt * 16);
       yaw += (goalYaw - yaw) * f;
       pitch += (goalPitch - pitch) * f;
       dirty = Math.abs(yaw - goalYaw) + Math.abs(pitch - goalPitch) > 0.001;
@@ -1209,23 +1084,25 @@ export function start(ask) {
     requestAnimationFrame(tick);
   }
   change();
+  if (full && location.hash === "#scene")
+    requestAnimationFrame(() => $("#scene").scrollIntoView());
   if (full && location.hash === "#options")
     requestAnimationFrame(() => $("#options").scrollIntoView());
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting && !running) {
       running = true;
       requestAnimationFrame(tick);
-    } else if (!e.isIntersecting) running = false;
+    } else if (!e.isIntersecting) {
+      running = false;
+      stopMotion();
+    }
   }).observe(view);
   addEventListener("pagehide", (e) => {
     if (!e.persisted) {
       running = false;
       dispose();
       renderer?.dispose();
-      reflection?.dispose();
-      garden?.dispose();
-      oak.dispose();
-      shadowTex.dispose();
+      site?.dispose();
       env?.dispose();
     }
   });

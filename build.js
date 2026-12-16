@@ -62,11 +62,11 @@ const logo = '<a class="logo" href="index.html">Glass Rollet</a>',
   phone = (n) =>
     `<a class="phone" href="tel:+7${n}2335855">+7 (${n}) 233-58-55</a>`,
   mail = '<a href="mailto:vdomrol@yandex.ru">vdomrol@yandex.ru</a>';
-const form = `<form><h2>Обсудим ваш проект?</h2><input placeholder="Ваше имя" aria-label="Ваше имя" maxlength="60" required><input type="tel" placeholder="Телефон" aria-label="Телефон" pattern="[+0-9 ()\\-]{7,25}" required><input placeholder="Населённый пункт" aria-label="Населённый пункт" maxlength="80" required><label><input type="checkbox" required> Согласен на обработку данных для ответа на заявку</label><p>Проверьте текст и отправьте письмо самостоятельно.</p><button>Посмотреть заявку</button></form>`;
+const form = `<form><h2>Обсудим ваш проект?</h2><input placeholder="Ваше имя" aria-label="Ваше имя" maxlength="60" required><input type="tel" placeholder="Телефон" aria-label="Телефон" pattern="[+0-9 \\(\\)\\-]{7,25}" required><input placeholder="Населённый пункт" aria-label="Населённый пункт" maxlength="80" required><label><input type="checkbox" required> Согласен на обработку данных для ответа на заявку</label><p>Проверьте текст и отправьте письмо самостоятельно.</p><button>Посмотреть заявку</button></form>`;
 const page = (name, title, desc, body) =>
   write(
     name + ".html",
-    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="/Website_Glass_Roilet/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}"><meta name="robots" content="noindex,nofollow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head><body><header><div>${logo}<nav>${nav}</nav>${link(cfg + "#options", "Расчёт")}<button id="menu" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main><footer><div>${logo} Москва и область ${phone(495)} ${mail}</div><nav>${nav}</nav></footer><dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
+    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="/Website_Glass_Roilet/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}"><meta name="robots" content="noindex,nofollow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=3.1"><script type="module" src="app.js?v=3.1"></script></head><body><header><div>${logo}<nav>${nav}</nav>${link(cfg + "#options", "Расчёт")}<button id="menu" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main><footer><div>${logo} Москва и область ${phone(495)} ${mail}</div><nav>${nav}</nav></footer><dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
   );
 const symbol = (i) =>
   `<svg width="54" height="54" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="${
@@ -274,4 +274,4 @@ page(
     link("index.html", "На главную") +
     "</section>",
 );
-fs.copyFileSync("garden.webp", "dist/garden.webp");
+fs.cpSync("assets", "dist/v3.1", { recursive: true });

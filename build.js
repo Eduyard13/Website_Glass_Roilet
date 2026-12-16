@@ -66,8 +66,21 @@ const form = `<form><h2>Обсудим ваш проект?</h2><input placehold
 const page = (name, title, desc, body) =>
   write(
     name + ".html",
-    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="/Website_Glass_Roilet/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}"><meta name="robots" content="noindex,nofollow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[8].src}"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head><body><header><div>${logo}<nav>${nav}</nav>${link(cfg + "#options", "Расчёт")}<button id="menu" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main><footer><div>${logo} Москва и область ${phone(495)} ${mail}</div><nav>${nav}</nav></footer><dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
+    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="/Website_Glass_Roilet/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}"><meta name="robots" content="noindex,nofollow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head><body><header><div>${logo}<nav>${nav}</nav>${link(cfg + "#options", "Расчёт")}<button id="menu" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main><footer><div>${logo} Москва и область ${phone(495)} ${mail}</div><nav>${nav}</nav></footer><dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
   );
+const symbol = (i) =>
+  `<svg width="54" height="54" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="${
+    [
+      "M8 5H40V28H8ZM8 10H40M8 16H40M8 22H40M15 28V40L11 36M15 40L19 36M33 42V31L29 35M33 31L37 35",
+      "M7 5H41V43H7ZM24 5V43M11 24L16 18L21 24M27 21L32 27L37 21",
+      "M15 14H33V44H15ZM19 19H29V24H19ZM20 33H28M24 29V37M15 9Q24 1 33 9M19 12Q24 7 29 12",
+      "M20 5H28V17L24 21V32L34 38V43M13 21A13 13 0 1 0 35 21M35 14L39 23L30 21",
+      "M4 12H44V36H4ZM10 12V24M17 12V19M24 12V24M31 12V19M38 12V24",
+      "M12 4H36V36H12ZM7 10V42H30M17 14H31M17 21H31M17 28H26",
+      "M4 42V20L16 12V20L28 12V20L40 12V42ZM10 29H18V36H10ZM26 29H34V36H26Z",
+      "M30 6L23 13L12 9L17 4Q5 3 6 16L13 23L33 43L42 34L22 15Z",
+    ][i]
+  }"/></svg>`;
 const facts =
   '<div class="facts"><b>С 2012 года</b><b>7 монтажных бригад</b><b>450+ клиентов</b></div>';
 const objects = ["Терраса", "Веранда", "Беседка"],
@@ -107,7 +120,7 @@ const videos = `<section><h2>Рольставни в движении</h2><div c
 const card = (x, i) =>
   `<a href="project-${i}.html" class="card" data-tint="${x.tint}">${img(x.photos[0], "Рольставни • " + x.name, i === 0)}<div><h3>${x.name} ↗</h3>${!i ? `<p>9 рольставней</p><p>Пульт</p><p>Изготовление за 14 дней</p><p>Монтаж за один день</p>` : ""}</div></a>`;
 const hero = (title, text, buttons) =>
-  `<div class="hero">${img(8, "Беседка с бронзовыми рольставнями", true)}<section><h1>${title}</h1><p>${text}</p>${buttons}</section></div>`;
+  `<div class="hero">${img(title.startsWith("О компании") ? 8 : 84, "Рольставни на загородном объекте", true)}<section><h1>${title}</h1><p>${text}</p>${buttons}</section></div>`;
 const lead =
     "Изготавливаем и устанавливаем рольставни для террас, веранд и беседок в Москве и области",
   title = "Прозрачные рольставни из поликарбоната";
@@ -141,7 +154,7 @@ page(
   `<div class="split"><div><small>ПРОЗРАЧНЫЕ РОЛЛЕТНЫЕ СИСТЕМЫ</small><h1>${title}</h1><p>Защита и комфорт для открытых пространств в Москве и области</p>${calc + see}</div>${img(42, "Прозрачное полотно и направляющая", true)}</div>` +
     facts +
     scene("part") +
-    `<section><h2>Оттенки полотна</h2><div class="grid">${["Прозрачный", "Бронза", "Серый"].map((t, i) => `<a class="card tone${i}" href="${cfg}?tone=${i}">${img(42, t)}<h3>${t}</h3></a>`).join("")}</div><p>Визуализация оттенков. Сверьте цвет по образцу.</p><h2>Управление</h2><div class="four">${["Вручную", "Кнопкой", "С пульта", "Опция аварийного ручного подъёма"].map((t, i) => "<b><small>0" + (i + 1) + "</small>" + t + "</b>").join("")}</div></section><div class="tabs">${objects.map((o, i) => link("shutters.html#place" + i, o, "btn line")).join("")}</div>` +
+    `<section><h2>Оттенки полотна</h2><div class="grid">${["Прозрачный", "Бронза", "Серый"].map((t, i) => `<a class="card tone${i}" href="${cfg}?tone=${i}">${img(42, t)}<h3>${t}</h3></a>`).join("")}</div><p>Визуализация оттенков. Сверьте цвет по образцу.</p><h2>Управление</h2><div class="four">${["Вручную", "Кнопкой", "С пульта", "Опция аварийного ручного подъёма"].map((t, i) => "<b>" + symbol(i) + t + "</b>").join("")}</div></section><div class="tabs">${objects.map((o, i) => link("shutters.html#place" + i, o, "btn line")).join("")}</div>` +
     uses(true) +
     faq +
     cta,
@@ -198,7 +211,10 @@ page(
     facts +
     '<section><h2>Как мы работаем</h2><div class="four">' +
     ["Замер проёмов", "Три варианта сметы", "Изготовление", "Монтаж"]
-      .map((t, i) => "<b><small>0" + (i + 1) + "</small>" + t + "</b>")
+      .map(
+        (t, i) =>
+          "<b><small>0" + (i + 1) + "</small>" + symbol(i + 4) + t + "</b>",
+      )
       .join("") +
     '</div></section><article><section class="two"><div><h2>Сервис после установки</h2><p>Выполняем послегарантийное обслуживание рольставней.</p>' +
     measure +

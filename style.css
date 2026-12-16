@@ -725,3 +725,41 @@ button:disabled {
     margin-bottom: 0;
   }
 }
+.pin i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: #a55c2b;
+  pointer-events: none;
+}
+.pin[aria-pressed="true"] {
+  background: var(--pine);
+}
+#view svg g {
+  cursor: pointer;
+}
+#view svg text {
+  font: 600 14px Inter;
+}
+.four b svg {
+  display: block;
+  color: var(--pine);
+  margin-bottom: 20px;
+}
+.four b {
+  padding: 18px;
+  border-left: 1px solid var(--c);
+}
+@media (max-width: 740px) {
+  .four b svg {
+    display: inline-block;
+    width: 38px;
+    vertical-align: middle;
+    margin: 0 12px 0 0;
+  }
+  .four b {
+    padding: 8px;
+  }
+}

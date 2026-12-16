@@ -122,7 +122,7 @@ export function start(ask) {
       : "";
     $("#controls").innerHTML =
       row(
-        (part
+        (part || !renderer
           ? ""
           : button("3D", "3d", !plan) + button("План сверху", "plan", plan)) +
           button("−", "out") +
@@ -489,7 +489,15 @@ export function start(ask) {
     dispose();
     root = group3(world, 0, 0, 0);
     dirty = true;
-    if (!renderer) return;
+    if (!renderer) {
+      $("#tools").insertAdjacentHTML(
+        "beforeend",
+        "<p>Интерактивная схема • " +
+          (part ? "разрез" : "план сверху") +
+          "</p>",
+      );
+      return;
+    }
     if (part) {
       shutter(0, root, 3.3);
       parts.forEach((p, i) => {
@@ -499,6 +507,9 @@ export function start(ask) {
         b.className = "pin";
         b.dataset.action = "part" + i;
         b.ariaLabel = p;
+        const line = document.createElement("i");
+        b.append(line);
+        b.setAttribute("aria-pressed", String(i === focus));
         view.append(b);
         pins.push(b);
       });
@@ -587,6 +598,10 @@ export function start(ask) {
       );
       parent.rotation.y = [0, Math.PI / 2, -Math.PI / 2, Math.PI][s];
       shutter(i, parent, w - 0.08);
+      const zone = box(parent, w - 0.08, 2.52, 0.012, 0, 1.26, 0, 0);
+      zone.visible = false;
+      zone.userData.index = i;
+      picked.push(zone);
       if (plan || selected === i) {
         const b = box(
           parent,
@@ -605,14 +620,24 @@ export function start(ask) {
   }
   function fallback() {
     const y = 290 - 225 * openings[0].pos;
+    const w = 400 / zoom,
+      h = 320 / zoom;
     view.innerHTML =
-      '<svg viewBox="0 0 400 320" stroke="#103d40" stroke-width="4">' +
+      '<svg viewBox="' +
+      [200 - w / 2, 160 - h / 2, w, h].join(" ") +
+      '" stroke="#103d40" stroke-width="4">' +
       (part
         ? '<path fill="none" d="M75 290V12H325V290M75 ' +
           y +
           'H325"/><rect x="83" y="58" width="234" height="' +
           Math.max(0, y - 58) +
-          '" fill="#99c3cb88"/><circle cx="200" cy="40" r="' +
+          '" fill="#99c3cb88"/>' +
+          Array.from(
+            { length: Math.floor((y - 58) / 12) },
+            (_, j) =>
+              '<path stroke-width="1" d="M83 ' + (y - j * 12) + 'h234"/>',
+          ).join("") +
+          '<circle cx="200" cy="40" r="' +
           (14 + opens() * 17) +
           '" fill="#b87343"/>' +
           (cut
@@ -697,11 +722,31 @@ export function start(ask) {
             ((1 - point.y) * view.clientHeight) / 2,
           ),
         );
+      const startX = x,
+        startY = y;
+      x = T.MathUtils.clamp(
+        x + (x < view.clientWidth / 2 ? -64 : 64),
+        24,
+        view.clientWidth - 24,
+      );
       while (
         used.some(([u, v]) => Math.abs(u - x) < 45 && Math.abs(v - y) < 45)
       )
         y += 46;
-      b.hidden = y > view.clientHeight - 20;
+      if (y > view.clientHeight - 24) {
+        y = startY;
+        while (
+          used.some(([u, v]) => Math.abs(u - x) < 45 && Math.abs(v - y) < 45)
+        )
+          y -= 46;
+      }
+      const dx = startX - x,
+        dy = startY - y;
+      const line = b.querySelector("i");
+      line.style.width = Math.max(0, Math.hypot(dx, dy) - 22) + "px";
+      line.style.transform =
+        "rotate(" + Math.atan2(dy, dx) + "rad) translateX(22px)";
+      b.hidden = y < 22;
       b.style.left = x + "px";
       b.style.top = y + "px";
       used.push([x, y]);
@@ -711,15 +756,26 @@ export function start(ask) {
     }
   }
   function change() {
+    const action = document.activeElement?.dataset.action;
     dir = 0;
     ui();
     rebuild();
+    if (action)
+      document
+        .querySelector('[data-action="' + action + '"]')
+        ?.focus({ preventScroll: true });
   }
   $("#scene").onclick = (e) => {
     const a = e.target.closest("[data-action]")?.dataset.action;
     if (!a) return;
     const n = Number(a.slice(-1));
     if (a === "up" || a === "down" || a === "stop") {
+      if (reduced && a !== "stop") {
+        targets().forEach((i) => (openings[i].pos = a === "up" ? 1 : 0));
+        sync();
+        dirty = true;
+        return;
+      }
       dir = a === "up" ? 1 : a === "down" ? -1 : 0;
       return;
     }

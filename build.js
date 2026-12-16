@@ -58,15 +58,21 @@ const link = (h, t, c = "btn") => `<a class="${c}" href="${h}">${t}</a>`,
   see = link(cfg, "Смотреть в 3D", "btn line"),
   measure = '<button data-request="Замер">Вызвать замерщика</button>';
 const nav = `<details><summary>Рольставни ⌄</summary><aside><a href="shutters.html">Прозрачные</a><a href="standard.html">Обычные</a></aside></details><a href="${cfg}">3D-обзор</a><a href="projects.html">Проекты</a><a href="company.html">О компании</a><a href="contacts.html">Контакты</a>`;
-const logo = '<a class="logo" href="index.html">Glass Rollet</a>',
+const logo = '<a class="brand" href="index.html"><svg viewBox="0 0 184 180" fill="currentColor" aria-hidden="true"><path d="M55 1H183L169 19H37ZM33 24H181L166 42H14ZM17 47H180L164 65H1ZM15 70H73V88H1ZM15 93H73V111H1ZM15 116H73V134H1ZM15 139H153V157H1ZM15 162H157L142 180H1ZM123 93H180V111H107Z"/><path fill="#C77C55" d="M157 111H180V139L157 162Z"/></svg>Glass Rollet</a>',
   phone = (n) =>
     `<a class="phone" href="tel:+7${n}2335855">+7 (${n}) 233-58-55</a>`,
   mail = '<a href="mailto:vdomrol@yandex.ru">vdomrol@yandex.ru</a>';
+const messengers=`<div class="social">${["Telegram","WhatsApp","MAX"].map((n,i)=>`<button title="${n} · контактный номер" aria-label="${n} · контактный номер" data-chat="${n}"><svg viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="16" fill="${['#229ed9','#21be60','#514def'][i]}"/><path fill="white" fill-rule="evenodd" d="${['M5 15L25 7Q26 7 25 10L22 24Q22 26 19 24L13 19L22 11L11 18L5 16Z','M6 26L7.5 21A10 10 0 1 1 11 25ZM9 23L12 22.7A8 8 0 1 0 9.4 20ZM12 11Q10 13 12 16Q15 21 20 21L22 18L18 16L17 18Q14 17 14 15L15 14L13.5 11Z','M6 25Q7 22 6 18A10.4 10.4 0 1 1 12 26Q8 28 6 25ZM11 21Q12 21 13 20A6 6 0 1 0 10 16Q10 20 11 21Z'][i]}"/></svg></button>`).join("")}</div>`;
+const art=(i,alt)=>`<img src="v3.1/arch${i}.webp" alt="${alt}" width="619" height="619">`;
+const cover=(h,t,i,buttons='',toggle=false)=>`<div class="cover"><div><small>GLASS ROLLET　 /　 МОСКВА И ОБЛАСТЬ</small><h1>${h}</h1><p>${t}</p>${buttons}</div><div class="visual">${art(i,h)}${toggle?art(1,"Обычные рольставни")+'<div class="switch"><button aria-pressed="true">Прозрачные</button><button aria-pressed="false">Обычные</button></div>':''}</div></div>`
+const parts=[["Короб","Закрываем механизм и свёрнутое полотно защитным коробом.",17,33],["Вал","При подъёме полотно наматывается на вал внутри короба.",44,38],["Электропривод","Устанавливаем привод внутри вала. Он вращает вал по команде с кнопки или пульта.",60,34],["Полотно","Соединяем прозрачные ламели из монолитного поликарбоната горизонтальными профилями.",43,22],["Направляющая шина","Используем щёточный уплотнитель, чтобы уменьшить вибрацию и шум.",36,76],["Концевой профиль","Добавляем утяжелители, чтобы полотно плавно опускалось по направляющим.",51,62]]
+const diagram=`<article><section id="scene" class="mechanism"><h2>Как устроена система</h2><div class="two"><div class="drawing"><img src="mechanism.png" alt="Разрез рольставни с внутривальным приводом" width="900" height="800">${parts.map(([name,,x,y],i)=>`<button style="left:${x}%;top:${y}%" data-node="${i}" aria-label="${name}">${i+1}</button>`).join("")}</div><div>${parts.map(([name,t],i)=>`<button class="part" data-node="${i}">0${i+1}　${name}</button><p hidden>${t}</p>`).join("")}</div></div></section></article>`
+fs.copyFileSync("media/40520306.png","dist/mechanism.png")
 const form = `<form><h2>Обсудим ваш проект?</h2><input placeholder="Ваше имя" aria-label="Ваше имя" maxlength="60" required><input type="tel" placeholder="Телефон" aria-label="Телефон" pattern="[+0-9 \\(\\)\\-]{7,25}" required><input placeholder="Населённый пункт" aria-label="Населённый пункт" maxlength="80" required><label><input type="checkbox" required> Согласен на обработку данных для ответа на заявку</label><p>Проверьте текст и отправьте письмо самостоятельно.</p><button>Посмотреть заявку</button></form>`;
 const page = (name, title, desc, body) =>
   write(
     name + ".html",
-    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="/Website_Glass_Roilet/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}"><meta name="robots" content="noindex,nofollow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=3.1"><script type="module" src="app.js?v=3.1"></script></head><body><header><div>${logo}<nav>${nav}</nav>${link(cfg + "#options", "Расчёт")}<button id="menu" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main><footer><div>${logo} Москва и область ${phone(495)} ${mail}</div><nav>${nav}</nav></footer><dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
+    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="/Website_Glass_Roilet/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}"><meta name="robots" content="noindex,nofollow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=4.0"><script type="module" src="app.js?v=4.0"></script></head><body><header><div>${logo}<nav>${nav}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main><footer><div class="bottom"><div>${logo}<p>Изготавливаем и устанавливаем рольставни в Москве и области с 2012 года.</p></div><div><b>Рольставни</b><a href="shutters.html">Прозрачные</a><a href="standard.html">Обычные</a><a href="configurator.html">3D-обзор</a></div><div><b>Компания</b><a href="projects.html">Проекты</a><a href="company.html">О нас</a><a href="contacts.html">Контакты</a></div><div><b>Связаться с нами</b>${phone(495)}${phone(985)}${mail}${messengers}</div></div><div class="legal">© Glass Rollet, 2026 <a href="contacts.html#map">Зона выезда ↗</a></div></footer><dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
   );
 const symbol = (i) =>
   `<svg width="54" height="54" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="${
@@ -82,7 +88,7 @@ const symbol = (i) =>
     ][i]
   }"/></svg>`;
 const facts =
-  '<div class="facts"><b>С 2012 года</b><b>7 монтажных бригад</b><b>450+ клиентов</b></div>';
+  '<div class="facts"><b><strong>С 2012</strong>года в Москве</b><b><strong>7</strong>монтажных бригад</b><b><strong>450+</strong>клиентов доверились нам</b></div>';
 const objects = ["Терраса", "Веранда", "Беседка"],
   uses = (full = false) =>
     `<section><h2>Где установить рольставни?</h2><div class="grid">${objects.map((o, i) => `<a class="card" id="place${i}" href="${cfg}?building=${i}">${img([8, 12, 46][i], o)}<h3>${o} ↗</h3>${full ? "<p>" + ["Закройте открытый край настила от косого дождя.", "Сохраните вид на сад и защитите обеденную зону от ветра.", "Выберите, какие стороны оставить открытыми для проветривания."][i] + "</p><b>Подобрать систему →</b>" : ""}</a>`).join("")}</div></section>`;
@@ -99,7 +105,7 @@ const faq =
     ],
     [
       "Что делать с царапинами?",
-      "Не шлифуйте защитный слой. Покажите повреждение специалисту.",
+      "Не шлифуйте защитный слой. Пришлите нам фото повреждения — подскажем, нужна ли замена ламели.",
     ],
     [
       "Сколько занимает монтаж?",
@@ -116,11 +122,9 @@ const faq =
 const cta = `<article><div><h2>Запланировать замер</h2>${measure}</div></article>`;
 const scene = (mode) =>
   `<article><section id="scene" data-mode="${mode}"><h2>${mode === "part" ? "Как устроена система" : mode === "mini" ? "Посмотрите, как это работает" : "Визуализация"}</h2><div id="tools"></div><div class="studio"><div id="view"></div><div id="parts"></div></div><div id="controls"></div></section></article>`;
-const videos = `<section><h2>Рольставни в движении</h2><div class="grid">${v.map(({ url, poster }, i) => `<div><button class="video" data-id="${url.split("=")[1]}">${img(poster, "Воспроизвести видео " + (i + 1))}</button><a href="${url}" target="_blank" rel="noopener">Смотреть на YouTube ↗</a></div>`).join("")}</div></section>`;
+const videos = `<section><h2>Рольставни в движении</h2><div class="grid">${v.map(({ url, poster }, i) => `<div class="film"><button class="video" data-id="${url.split("=")[1]}">${img(poster, "Воспроизвести видео " + (i + 1))}</button><a href="${url}" target="_blank" rel="noopener"><span>Видео ${String(i+1).padStart(2,"0")}</span> YouTube ↗</a></div>`).join("")}</div></section>`;
 const card = (x, i) =>
-  `<a href="project-${i}.html" class="card" data-tint="${x.tint}">${img(x.photos[0], "Рольставни • " + x.name, i === 0)}<div><h3>${x.name} ↗</h3>${!i ? `<p>9 рольставней</p><p>Пульт</p><p>Изготовление за 14 дней</p><p>Монтаж за один день</p>` : ""}</div></a>`;
-const hero = (title, text, buttons) =>
-  `<div class="hero">${img(title.startsWith("О компании") ? 8 : 84, "Рольставни на загородном объекте", true)}<section><h1>${title}</h1><p>${text}</p>${buttons}</section></div>`;
+  `<a href="project-${i}.html" class="card project" data-tint="${x.tint}">${img(x.photos[0],x.name,i===0)}<div><small>${x.area}</small><h3>${x.name}</h3><span>${x.quantity} шт.　·　${x.tint}　·　${x.control}</span><i>↗</i></div></a>`;
 const lead =
     "Изготавливаем и устанавливаем рольставни для террас, веранд и беседок в Москве и области",
   title = "Прозрачные рольставни из поликарбоната";
@@ -128,12 +132,7 @@ page(
   "index",
   title,
   lead,
-  hero(
-    title,
-    lead,
-    calc + see + '<p><a href="standard.html">Обычные рольставни →</a></p>',
-  ) +
-    `<div class="tabs">${link("shutters.html", "Прозрачные")}${link("standard.html", "Обычные", "btn line")}</div>` +
+  cover("Рольставни для террас и веранд",lead,0,calc+see,true)+
     facts +
     uses() +
     scene("full").replace(
@@ -141,7 +140,7 @@ page(
       "<h2>Рольставни в 3D</h2><p>Соберите свою конструкцию, настройте размеры, стороны и управление</p>",
     ) +
     '<section id="options"></section>' +
-    `<section><h2>Наши проекты</h2><div class="two">${card(p[0], 0) + card(p[2], 2)}</div>${link("projects.html", "Все проекты")}</section><section class="two">${img(42, "Соединительные профили")}<div><h2>Конструкция</h2><p>Полосы монолитного поликарбоната соединены горизонтальными профилями. При подъёме полотно наматывается на вал внутри короба.</p>${link("shutters.html#scene", "Открыть разрез")}</div></section>` +
+    `<section><h2>Наши проекты</h2><div class="two">${card(p[0], 0) + card(p[2], 2)}</div>${link("projects.html", "Все проекты")}</section><section class="two">${art(2,"Ламели и направляющая")}<div><small>УСТРОЙСТВО СИСТЕМЫ</small><h2>Как мы сохраняем обзор</h2><p>Соединяем прозрачные ламели из монолитного поликарбоната горизонтальными профилями. При подъёме полотно наматывается на вал внутри короба.</p>${link("shutters.html#scene", "Изучить 6 деталей →")}</div></section>` +
     videos
       .replace('<div class="grid">', '<div class="grid short">')
       .replace(
@@ -155,10 +154,8 @@ page(
   "shutters",
   "Монолитный поликарбонат для открытых проёмов",
   "Устройство прозрачной системы, оттенки полотна, управление и уход.",
-  `<div class="split"><div><small>ПРОЗРАЧНЫЕ РОЛЛЕТНЫЕ СИСТЕМЫ</small><h1>${title}</h1><p>Защита и комфорт для открытых пространств в Москве и области</p>${calc + see}</div>${img(42, "Прозрачное полотно и направляющая", true)}</div>` +
-    facts +
-    scene("part") +
-    `<section><h2>Оттенки полотна</h2><div class="grid">${["Прозрачный", "Бронза", "Серый"].map((t, i) => `<a class="card tone${i}" href="${cfg}?tone=${i}">${img(42, t)}<h3>${t}</h3></a>`).join("")}</div><p>Визуализация оттенков. Сверьте цвет по образцу.</p><h2>Управление</h2><div class="four">${["Вручную", "Кнопкой", "С пульта", "Опция аварийного ручного подъёма"].map((t, i) => "<b>" + symbol(i) + t + "</b>").join("")}</div></section><div class="tabs">${objects.map((o, i) => link("shutters.html#place" + i, o, "btn line")).join("")}</div>` +
+  cover(title,"Закроем террасу от ветра и дождя, сохранив свет и вид на сад. Когда погода наладится, полотно целиком уйдёт в короб.",3,calc+see)+facts+diagram+
+    `<section><h2>Оттенки полотна</h2><div class="grid">${["Прозрачный", "Бронза", "Серый"].map((t, i) => `<a class="card tone${i}" href="${cfg}?tone=${i}">${img(42, t)}<h3>${t}</h3></a>`).join("")}</div><p>Визуализация оттенков. На замере мы поможем подобрать цвет по образцу.</p><h2>Управление</h2><div class="four">${["Вручную", "Кнопкой", "С пульта", "Опция аварийного ручного подъёма"].map((t, i) => "<b>" + symbol(i) + t + "</b>").join("")}</div></section><div class="tabs">${objects.map((o, i) => link("shutters.html#place" + i, o, "btn line")).join("")}</div>` +
     uses(true) +
     faq +
     cta,
@@ -167,9 +164,9 @@ page(
   "standard",
   "Обычные рольставни",
   "Подбор непрозрачных систем для окон, дверей и открытых пролётов.",
-  `<section><h1>Обычные рольставни</h1><p>Чтобы закрыть обзор с улицы, выберите непрозрачное полотно. Сравните видимость в двух режимах модели.</p>${link(cfg + "?type=1", "Подобрать обычные рольставни")}</section>` +
+  cover("Обычные рольставни","Подберём непрозрачное полотно, чтобы закрыть обзор с улицы. Изготовим систему по вашим размерам.",1,link(cfg+"?type=1","Подобрать рольставни"))+
     scene("standard") +
-    '<section><h2>Как выбрать систему</h2><p>Для окна укажите размеры проёма, для двери — направление открывания. На террасе отметьте пролёты, где нужна приватность. Варианты крепления и управления уточнит специалист после замера.</p><button data-request="Обычные рольставни">Запросить консультацию</button></section>',
+    '<section><h2>Как выбрать систему</h2><p>Для окна укажите размеры проёма, для двери — направление открывания. На террасе отметьте пролёты, где нужна приватность. После замера мы предложим варианты крепления и управления.</p><button data-request="Обычные рольставни">Запросить консультацию</button></section>',
 );
 page(
   "configurator",
@@ -239,33 +236,10 @@ page(
   "company",
   "О компании Glass Rollet",
   "Производство и склад в Москве, монтаж и обслуживание.",
-  hero(
-    "О компании Glass Rollet",
-    "Производим и устанавливаем рольставни с 2012 года",
-    link("company.html#about", "Подробнее") +
-      link("projects.html", "Наши проекты", "btn line"),
-  ) +
-    `<section id="about" class="two"><div><h2>Собственное производство в Москве</h2><p>Производство и склад расположены в Москве. Изготавливаем системы по индивидуальным размерам для частных клиентов и организаций. Нам доверились более 450 клиентов.</p></div>${img(64, "Работы на объекте")}</section>` +
-    facts +
-    '<section><h2>Как мы работаем</h2><div class="four">' +
-    ["Замер проёмов", "Три варианта сметы", "Изготовление", "Монтаж"]
-      .map(
-        (t, i) =>
-          "<b><small>0" + (i + 1) + "</small>" + symbol(i + 4) + t + "</b>",
-      )
-      .join("") +
-    '</div></section><article><section class="two"><div><h2>Сервис после установки</h2><p>Выполняем послегарантийное обслуживание рольставней.</p>' +
-    measure +
-    "</div>" +
-    img(61, "Смонтированные рольставни") +
-    "</section></article>",
+  cover("От замера до монтажа","С 2012 года мы делаем рольставни для частных домов и бизнеса. Производим их в Москве и устанавливаем по всей области.",0,link("projects.html","Наши проекты ↗"))+facts+
+  `<section class="two feature" id="about">${art(2,"Деталь роллетной системы")}<div><small>ПРОИЗВОДСТВО　 /　 МОСКВА</small><h2>Собираем под ваш проём</h2><p>На замере мы проверяем геометрию проёма и место для короба. Подбираем полотно, цвет профиля и управление. Изготавливаем систему на собственном производстве в Москве, здесь же держим склад.</p>${measure}</div></section><section><h2>Как мы работаем</h2><div class="steps">${["Замеряем проёмы","Готовим смету","Собираем систему","Устанавливаем"].map((h,i)=>`<div>${img([49,10,42,50][i],h)}<small>0${i+1}</small><h3>${h}</h3><p>${["Согласуем выезд и проверим точки крепления.","Предложим три варианта и объясним разницу в цене.","Подготовим полотно и направляющие по размерам каждого проёма.","Проверим ход полотна и покажем, как пользоваться системой."][i]}</p></div>`).join("")}</div></section><article><section class="two feature"><div><h2>После установки</h2><p>Подскажем, как ухаживать за полотном. Если потребуется ремонт, проведём диагностику и предложим решение. Работаем и после окончания гарантии.</p>${link("contacts.html","Связаться с нами")}</div>${img(61,"Наш монтаж")}</section></article>`
 );
-page(
-  "contacts",
-  "Контакты",
-  "Телефоны, почта, время работы офиса и зона выезда Glass Rollet.",
-  `<div class="split"><div><h1>Контакты</h1>${[phone(495), phone(985), mail, "Офис 09:00–20:00"].map((t, i) => "<p><span>" + ["☏", "☏", "✉", "◷"][i] + "</span> " + t + "</p>").join("")}<button data-request="Обратный звонок">Заказать звонок</button></div>${img(7, "Рольставни на деревянном фасаде", true)}</div><article><section class="two"><div><h2>Зона выезда</h2><p>Москва и Московская область</p>${measure}</div><svg viewBox="0 0 450 250" aria-label="Схема региона"><g fill="none" stroke="#92a898"><ellipse cx="225" cy="125" rx="76" ry="55"/><ellipse cx="225" cy="125" rx="154" ry="99"/><path d="M0 128L225 125 450 90M100 0L225 125 325 250M0 220L225 125 355 0M204 250L225 125 245 0"/></g><g fill="#103d40"><text x="192" y="126">Москва</text><text x="65" y="65">Истра</text><text x="285" y="215">Домодедово</text><text x="325" y="82">Ногинск</text></g></svg></section></article><section>${form}</section>`,
-);
+page("contacts","Контакты","Замер и монтаж в Москве и области",`<div class="contactTop"><section><small>КОНТАКТЫ　 /　 GLASS ROLLET</small><h1>Обсудим вашу террасу</h1><p>Расскажите, какие проёмы хотите закрыть. Мы подберём систему и согласуем удобное время замера.</p></section></div><section class="two reach"><div><small>ОФИС　 /　 09:00 — 20:00</small>${phone(495)}${phone(985)}${mail}${messengers}</div>${form}</section><article><section id="map"><h2>Куда мы выезжаем</h2><p>Работаем по всей Москве и Московской области. Выберите город, чтобы посмотреть его на карте.</p><div class="towns">${["Москва и область","Истра","Солнечногорск","Домодедово","Ногинск","Павловский Посад"].map((n,i)=>`<button data-city="${['37.62,55.75','36.86,55.91','36.98,56.18','37.76,55.44','38.44,55.85','38.65,55.78'][i]}" class="${i?'line':''}">${n}</button>`).join("")}</div><iframe loading="lazy" title="Карта выезда по Московской области" src="https://yandex.ru/map-widget/v1/?ll=37.62%2C55.75&z=8"></iframe>${measure}</section></article>`);
 page(
   "404",
   "Страница не найдена",

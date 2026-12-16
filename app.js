@@ -172,7 +172,7 @@ all("form").forEach(
         "\n" +
         [name, tel, city].join("\n");
       show(
-        '<h2>Ваша заявка</h2><pre></pre><p>Заявка ещё не отправлена. Отправьте письмо сами на vdomrol@yandex.ru.</p><a class="btn">Открыть письмо</a> <button id="copy">Скопировать заявку</button> <a href="tel:+74952335855">Позвонить</a>',
+        '<h2>Ваша заявка</h2><pre></pre><p>Чтобы мы получили заявку, отправьте письмо на vdomrol@yandex.ru.</p><a class="btn">Открыть письмо</a> <button id="copy">Скопировать заявку</button> <a href="tel:+74952335855">Позвонить</a>',
       );
       popup.querySelector("pre").textContent = text;
       popup.querySelector("a").href =
@@ -184,7 +184,7 @@ all("form").forEach(
     }),
 );
 const scene = $("#scene");
-if (scene) {
+if (scene?.dataset.mode) {
   const observer = new IntersectionObserver(
     (entries) => {
       if (entries[0].isIntersecting) {
@@ -196,3 +196,25 @@ if (scene) {
   );
   observer.observe(scene);
 }
+all('.switch button').forEach((b,i)=>b.onclick=()=>{
+ all('.switch button').forEach(a=>a.setAttribute('aria-pressed',a===b))
+ b.closest('.visual').classList.toggle('opaque',!!i)
+})
+all('[data-chat]').forEach(b=>b.onclick=()=>{
+ show('<h2>'+b.dataset.chat+'</h2><p>Наш контактный номер</p><p>+7 (985) 233-58-55</p><button id="copy">Скопировать номер</button>')
+ copy('+79852335855')
+})
+all('[data-city]').forEach((b,i)=>b.onclick=()=>{
+ all('[data-city]').forEach(a=>a.classList.toggle('line',a!==b))
+ $('#map iframe').src='https://yandex.ru/map-widget/v1/?ll='+encodeURIComponent(b.dataset.city)+'&z='+(i?12:8)
+})
+const nodes=all('[data-node]')
+function highlight(b){
+ for(const a of nodes){
+ const on=a.dataset.node===b.dataset.node
+ a.setAttribute('aria-pressed',on)
+ if(a.matches('.part'))a.nextElementSibling.hidden=!on
+ }
+}
+nodes.forEach(b=>{b.onclick=b.onfocus=()=>highlight(b);if(b.closest('.drawing'))b.onmouseenter=b.onclick})
+if(nodes.length)highlight(nodes[0])

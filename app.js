@@ -4,23 +4,57 @@ const menu = $("#menu"),
   nav = $("header nav"),
   popup = $("#popup"),
   request = $("#request");
-menu.onclick = () =>
-  menu.setAttribute("aria-expanded", nav.classList.toggle("open"));
-function closeMenu() {
-  if (nav.classList.contains("open")) {
-    menu.click();
-    menu.focus();
+const header = $('header')
+const groups = all('#primary details')
+const wide = matchMedia('(min-width:1201px) and (hover:hover)')
+function collapse(except) {
+  groups.forEach(d=>{ if (d!==except) d.open=false })
+}
+function closeMenu(){
+  collapse()
+  nav.classList.remove('open')
+  menu.setAttribute('aria-expanded','false')
+}
+menu.onclick=()=>{
+  if(nav.classList.contains('open'))closeMenu()
+  else {
+    nav.classList.add('open')
+    menu.setAttribute('aria-expanded','true')
+    nav.querySelector('summary').focus({preventScroll:true})
   }
 }
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    closeMenu();
-    all("nav details").forEach((d) => (d.open = false));
+let timer
+for(const d of groups){
+  d.onpointerenter=e=>{
+    if(!wide.matches||e.pointerType!=='mouse')return
+    clearTimeout(timer)
+    collapse(d)
+    d.open=true
   }
-});
-nav.onclick = (e) => {
-  if (e.target.closest("a")) closeMenu();
-};
+  d.onpointerleave=()=>{
+    if(wide.matches) timer=setTimeout(()=>d.open=false,180)
+  }
+  d.querySelector('summary').onclick=e=>{
+    clearTimeout(timer)
+    collapse(d)
+    if(wide.matches && e.detail && d.open)e.preventDefault()
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return
+  const d=nav.querySelector('details[open]')
+  if(d){d.open=false;d.querySelector('summary').focus()}
+  else if(nav.classList.contains('open')){closeMenu();menu.focus()}
+})
+document.addEventListener('pointerdown',e=>{if(!header.contains(e.target))closeMenu()})
+document.addEventListener('focusin',e=>{
+  if(!header.contains(e.target))closeMenu()
+  else if(nav.contains(e.target))collapse(e.target.closest('details'))
+})
+nav.onclick=e=>{if(e.target.closest('a,button'))closeMenu()}
+function compact(){header.classList.toggle('compact',scrollY>45)}
+window.addEventListener('scroll',compact,{passive:true})
+compact()
 function show(content) {
   popup.innerHTML =
     '<button class="close" aria-label="Закрыть">×</button>' + content;

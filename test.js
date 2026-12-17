@@ -9,6 +9,7 @@ const titles = new Set();
 for (const file of pages) {
   const html = read("dist/" + file);
   assert.equal(html.match(/<h1>/g)?.length, 1);
+  assert.equal(html.match(/<summary[^>]*>[^<]+<i><\/i>/g)?.length,3);
   titles.add(html.match(/<title>(.*?)</)[1]);
   assert(
     html.includes("noindex") &&
@@ -79,5 +80,5 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=4.0"));
+assert(read("dist/index.html").includes("app.js?v=5"));
 console.log("Decoded four GLBs, verified geometry and local maps");

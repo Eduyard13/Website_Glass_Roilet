@@ -259,7 +259,7 @@ export function start(ask) {
 
     studio.insertAdjacentHTML(
       "beforeend",
-      `<div class="remote"><div class="lift"><button aria-label="Удерживайте для подъёма" data-hold="1">⌃</button><input type="range" min="0" max="100" aria-label="Открытие рольставней"><button aria-label="Удерживайте для опускания" data-hold="-1">⌄</button></div><output></output>${renderer ? '<button class="stick" aria-label="Вращение камеры, используйте стрелки"><i></i></button>' : ""}</div>
+      `<div class="remote"><span class="lift-title">Управление рольставнями</span><div class="lift"><button aria-label="Удерживайте для подъёма" data-hold="1"></button><input type="range" min="0" max="100" aria-label="Открытие рольставней"><button aria-label="Удерживайте для опускания" data-hold="-1"></button></div><output></output>${renderer ? '<button class="stick" aria-label="Вращение камеры, используйте стрелки"><i></i></button>' : ""}</div>
     <div class="samples">${type ? '<div class="solid">Обычные<br>Без тонировки</div>' : tones.map((t, i) => '<button data-action="tone' + i + '" aria-pressed="' + (tone === i) + '"><i></i>' + t + "</button>").join("")}</div>`,
     );
     const icons = {

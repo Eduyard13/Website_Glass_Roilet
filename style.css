@@ -1734,7 +1734,7 @@ article:has(>#scene[data-mode]:not([data-mode=part])){background:#f8f6f1;padding
  box-shadow:0 6px 16px #4030180f;transition:.22s
 }
 .remote .lift{border-radius:36px;padding:3px}
-.remote .lift button{font-size:0;border-radius:50%;width:44px}
+.remote .lift button{display:grid;place-items:center;padding:0;gap:0;font-size:0;border-radius:50%;width:44px}
 .lift button:before{content:"";width:10px;height:10px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(3px) rotate(-45deg)}
 .lift button:last-child:before{transform:translateY(-3px) rotate(135deg)}
 .remote .lift button:is(:hover,:active){background:#e7e2d8;color:#10383b}
@@ -1755,4 +1755,12 @@ article:has(>#scene[data-mode]:not([data-mode=part])){background:#f8f6f1;padding
  #scene[data-mode] .samples button{font-size:clamp(10px,2.9vw,13px)}
  #scene[data-mode] .remote{gap:16px}
  #scene[data-mode] .studio{margin-top:0}
+}
+.lift-title{min-width:94px;font:650 11px/1.35 Manrope;text-align:center;color:#10383b;margin-bottom:10px;width:94px}
+@media(max-width:700px){
+ #scene[data-mode] .remote{display:grid;grid-template-columns:52px 94px auto;grid-template-rows:1fr 1fr;gap:4px 12px;justify-items:center}
+ .remote .lift{grid-area:1/1/3/2}
+ .remote .stick{grid-area:1/3/3/4}
+ .lift-title{grid-area:1/2;align-self:end;margin:0}
+ .remote output{grid-area:2/2;align-self:start;text-align:center}
 }

@@ -238,10 +238,55 @@ all('[data-chat]').forEach(b=>b.onclick=()=>{
  show('<h2>'+b.dataset.chat+'</h2><p>Наш контактный номер</p><p>+7 (985) 233-58-55</p><button id="copy">Скопировать номер</button>')
  copy('+79852335855')
 })
-all('[data-city]').forEach((b,i)=>b.onclick=()=>{
- all('[data-city]').forEach(a=>a.classList.toggle('line',a!==b))
- $('#map iframe').src='https://yandex.ru/map-widget/v1/?ll='+encodeURIComponent(b.dataset.city)+'&z='+(i?12:8)
-})
+if ($("#region")) {
+  const tabs = [...all("[data-city]")], points = tabs.map(b=>b.dataset.city.split(",").map(Number))
+  const note = $("#tile-note"), link = $(".location"), L = window.L
+  const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches
+  let map, current = 0, pins = []
+  function select(i, animate = motion) {
+    current=i
+    tabs.forEach((b,j)=>{
+      b.setAttribute("aria-pressed",j===i)
+      pins[j]?.getElement()?.classList.toggle("chosen",j===i)
+    })
+    $(".location b").textContent=tabs[i].textContent
+    link.href="https://yandex.ru/maps/?ll="+points[i].slice().reverse().join("%2C")+"&z="+(i?12:8)
+    if(!map)return
+    map.stop()
+    const opts={animate,duration:.85,padding:[32,46],maxZoom:9}
+    if(i)map.flyTo(points[i],12,opts)
+    else map.flyToBounds(points,opts)
+  }
+  tabs.forEach((b,i)=>b.onclick=()=>select(i))
+  $(".visit button").onclick=()=>{
+    const field=request.querySelectorAll("input")[2]
+    if(!field.value || field.value===field.dataset.auto){
+      field.value=field.dataset.auto=current?tabs[current].textContent:""
+    }
+  }
+  function init(){
+    if(!L){note.hidden=false;return}
+    map=L.map("region",{scrollWheelZoom:false,zoomControl:false,attributionControl:false,minZoom:4,maxZoom:18,dragging:!L.Browser.mobile})
+    L.control.attribution({prefix:false}).addTo(map)
+    L.control.zoom({position:"topright",zoomInTitle:"Приблизить",zoomOutTitle:"Отдалить"}).addTo(map)
+    select(current,false)
+    const tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
+      attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    })
+    tiles.on("load",()=>note.hidden=!!$("#region .leaflet-tile-loaded"))
+    tiles.addTo(map)
+    pins=points.map((point,i)=>L.marker(point,{
+      title:tabs[i].textContent,keyboard:false,
+      icon:L.divIcon({className:"town-pin",html:"<span></span>",iconSize:[40,40]})
+    }).addTo(map).on("click",()=>select(i)))
+    pins[current].getElement().classList.add("chosen")
+    map.on("resize",()=>{if(!current)select(0,false)})
+  }
+  const lazy=new IntersectionObserver(([entry])=>{
+    if(entry.isIntersecting){lazy.disconnect();init()}
+  },{rootMargin:"240px"})
+  lazy.observe($("#region"))
+}
 const nodes=all('[data-node]')
 function highlight(b){
  for(const a of nodes){

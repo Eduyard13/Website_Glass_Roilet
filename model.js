@@ -152,8 +152,8 @@ export function start(ask) {
     if (full) {
       const choices = (items, key, val) => group(items, key, val);
       $("#options").innerHTML =
-        '<div class="sides">' +
-        "<h2>Выберите стороны</h2>" +
+        '<h2 class="configTitle">Конфигурация вашего проекта</h2><div class="sides">' +
+        "<h3>Стороны установки</h3>" +
         row(
           sides
             .map((s, j) => {
@@ -168,7 +168,7 @@ export function start(ask) {
             })
             .join(""),
         ) +
-        '<p>Каждый отмеченный проём учитывается отдельно.</p></div><div class="sizes"><h2>Размеры проёмов</h2><p>Размеры нужны для расчёта. Пропорции 3D-модели остаются примерными.</p><label><input id="unknown" type="checkbox" ' +
+        '<p>Каждый отмеченный проём учитывается отдельно.</p></div><div class="sizes"><h3>Размеры проёмов</h3><p>Размеры нужны для расчёта. Пропорции 3D-модели остаются примерными.</p><label><input id="unknown" type="checkbox" ' +
         (unknown ? "checked" : "") +
         "> Не знаю размеры</label>" +
         ids()
@@ -205,20 +205,21 @@ export function start(ask) {
             );
           })
           .join("") +
-        '</div><div class="drives"><h2>Управление</h2>' +
+        '</div><div class="drives"><h3>Управление и конструкция</h3>' +
         (type
           ? "Комплектация по согласованию"
           : choices(drives, "drive", drive) +
-            select("Каркас", "frame", frames, frame)) +
+            select("Оттенок полотна", "tone", tones, tone) + select("Каркас", "frame", frames, frame)) +
         select("Срок", "term", terms, term) +
-        '</div><div class="estimate"><details><summary>Ваша конфигурация</summary><pre id="summary"></pre></details>' +
-        button("Получить расчёт", "ask", true) +
+        '</div><div class="estimate"><details><summary>Итоговая конфигурация</summary><pre id="summary"></pre></details>' +
+        '<div class="quote"><div id="area" role="status"></div>' + button("Получить расчёт", "ask", true) + "</div>" +
         "</div>";
       const tools = $("#tools"),
         controls = $("#controls");
       tools.prepend(tools.children[1]);
       tools.lastElementChild.classList.add("advanced");
       $(".drives").append(tools.lastElementChild);
+      $(".sizes").before($(".drives"));
       summary();
     }
     if (!part) installPanel();
@@ -382,6 +383,7 @@ export function start(ask) {
     ]
       .filter(Boolean)
       .join("\n");
+    $("#area").textContent = $("#summary").textContent.split("\n").at(-1);
     $("[data-action=ask]").disabled = !valid;
   }
   function sync() {

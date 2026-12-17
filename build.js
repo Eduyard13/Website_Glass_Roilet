@@ -121,7 +121,7 @@ ${documents?'<div class="documents">'+documents+'</div>':''}
 const page = (name, title, desc, body) =>
   write(
     name + ".html",
-    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="/Website_Glass_Roilet/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}"><meta name="robots" content="noindex,nofollow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=6"><script type="module" src="app.js?v=5"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
+    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="/Website_Glass_Roilet/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}"><meta name="robots" content="noindex,nofollow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=7"><script type="module" src="app.js?v=6"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
   );
 const symbol = (i) =>
   `<svg width="54" height="54" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="${
@@ -315,7 +315,30 @@ page(
   cover("От замера до монтажа","С 2012 года мы делаем рольставни для частных домов и бизнеса. Производим их в Москве и устанавливаем по всей области.",4,link("projects.html","Наши проекты ↗"))+facts+
   `<section class="two feature" id="about">${art(2,"Деталь роллетной системы")}<div><small>ПРОИЗВОДСТВО　 /　 МОСКВА</small><h2>Собираем под ваш проём</h2><p>На замере мы проверяем геометрию проёма и место для короба. Подбираем полотно, цвет профиля и управление. Изготавливаем систему на собственном производстве в Москве, здесь же держим склад.</p>${measure}</div></section><section id="steps"><h2>Как мы работаем</h2><div class="steps">${["Замеряем проёмы","Готовим смету","Собираем систему","Устанавливаем"].map((h,i)=>`<div>${img([49,10,42,50][i],h)}<small>0${i+1}</small><h3>${h}</h3><p>${["Согласуем выезд и проверим точки крепления.","Предложим три варианта и объясним разницу в цене.","Подготовим полотно и направляющие по размерам каждого проёма.","Проверим ход полотна и покажем, как пользоваться системой."][i]}</p></div>`).join("")}</div></section><article><section id="service" class="two feature"><div><h2>После установки</h2><p>Подскажем, как ухаживать за полотном. Если потребуется ремонт, проведём диагностику и предложим решение. Работаем и после окончания гарантии.</p>${link("contacts.html","Связаться с нами")}</div>${img(61,"Наш монтаж")}</section></article>`
 );
-page("contacts","Контакты","Замер и монтаж в Москве и области",`<div class="contactTop"><section><small>КОНТАКТЫ　 /　 GLASS ROLLET</small><h1>Обсудим вашу террасу</h1><p>Расскажите, какие проёмы хотите закрыть. Мы подберём систему и согласуем удобное время замера.</p></section></div><section class="two reach"><div><small>ОФИС　 /　 09:00 — 20:00</small>${phone(495)}${phone(985)}${mail}${messengers}</div>${form}</section><article><section id="map"><h2>Куда мы выезжаем</h2><p>Работаем по всей Москве и Московской области. Выберите город, чтобы посмотреть его на карте.</p><div class="towns">${["Москва и область","Истра","Солнечногорск","Домодедово","Ногинск","Павловский Посад"].map((n,i)=>`<button data-city="${['37.62,55.75','36.86,55.91','36.98,56.18','37.76,55.44','38.44,55.85','38.65,55.78'][i]}" class="${i?'line':''}">${n}</button>`).join("")}</div><iframe loading="lazy" title="Карта выезда по Московской области" src="https://yandex.ru/map-widget/v1/?ll=37.62%2C55.75&z=8"></iframe>${measure}</section></article>`);
+page("contacts","Контакты","Замер и монтаж в Москве и области",`<div class="residence">
+<img src="v3.1/residence.webp" alt="Терраса загородного дома с прозрачными рольставнями" fetchpriority="high">
+<section><small>GLASS ROLLET　 /　 КОНТАКТЫ</small>
+<h1>Ваше пространство.<br>Наше внимание<br>к деталям.</h1>
+<p>От первой идеи до готового архитектурного решения. Обсудим ваш проект и подберём индивидуальную систему.</p>
+<a href="contacts.html#consult">Связаться с нами　↘</a></section></div>
+<div class="sand"><section id="consult">
+<div class="office">
+<small>01　/　Персональная консультация</small>
+<h2>Начнём с вашей идеи.</h2>
+<p>Поможем подобрать решение, ответим на вопросы и согласуем удобное время замера.</p>
+<small>Телефоны</small>${phone(495)}${phone(985)}
+<small>Электронная почта</small>${mail}
+<p>Часы работы с 09:00 до 20:00</p>${messengers}
+</div>
+<form><small>02　/　Ваш проект</small><h2>Обсудим детали</h2>
+<label>01　 Ваше имя<input autocomplete="name" placeholder="Как к вам обращаться?" maxlength="60" required></label>
+<label>02　 Телефон<input type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" maxlength="25" required></label>
+<label>03　 Место установки<input placeholder="Город или населённый пункт" maxlength="80" required></label>
+<label>04　 Решение · по желанию<select name="solution"><option value="">Выберите направление</option><option>Прозрачные рольставни</option><option>Классические рольставни</option><option>Нужна консультация</option></select></label>
+<label class="accept"><input type="checkbox" required>Согласен на обработку персональных данных для ответа на заявку.</label>
+<button>Обсудить мой проект <span>↗︎</span></button>
+<p>Покажем готовую заявку. Отправьте её из своей почты.</p>
+</form></section></div><article><section id="map"><h2>Куда мы выезжаем</h2><p>Работаем по всей Москве и Московской области. Выберите город, чтобы посмотреть его на карте.</p><div class="towns">${["Москва и область","Истра","Солнечногорск","Домодедово","Ногинск","Павловский Посад"].map((n,i)=>`<button data-city="${['37.62,55.75','36.86,55.91','36.98,56.18','37.76,55.44','38.44,55.85','38.65,55.78'][i]}" class="${i?'line':''}">${n}</button>`).join("")}</div><iframe loading="lazy" title="Карта выезда по Московской области" src="https://yandex.ru/map-widget/v1/?ll=37.62%2C55.75&z=8"></iframe>${measure}</section></article>`);
 page(
   "404",
   "Страница не найдена",

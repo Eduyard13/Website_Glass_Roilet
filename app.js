@@ -197,14 +197,14 @@ all("form").forEach(
       const [name, tel, city] = [...f.querySelectorAll("input")].map((i) =>
         i.value.trim(),
       );
-      if (!name || !city || tel.replace(/\D/g, "").length < 7) {
+      if (!name || !city || /[^+0-9 ()-]/.test(tel) || tel.replace(/\D/g, "").length < 7) {
         show("Проверьте имя, телефон и населённый пункт.");
         return;
       }
       const text =
         (f.closest("dialog") ? subject : "Обратный звонок") +
         "\n" +
-        [name, tel, city].join("\n");
+        [name, tel, city, f.elements.solution?.value].filter(Boolean).join("\n");
       show(
         '<h2>Ваша заявка</h2><pre></pre><p>Чтобы мы получили заявку, отправьте письмо на vdomrol@yandex.ru.</p><a class="btn">Открыть письмо</a> <button id="copy">Скопировать заявку</button> <a href="tel:+74952335855">Позвонить</a>',
       );

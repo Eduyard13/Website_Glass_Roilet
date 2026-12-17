@@ -151,6 +151,7 @@ export function start(ask) {
             ));
     if (full) {
       const choices = (items, key, val) => group(items, key, val);
+      const expanded = $(".estimate details")?.open;
       $("#options").innerHTML =
         '<h2 class="configTitle">Конфигурация вашего проекта</h2><div class="sides">' +
         "<h3>Стороны установки</h3>" +
@@ -211,8 +212,8 @@ export function start(ask) {
           : choices(drives, "drive", drive) +
             select("Оттенок полотна", "tone", tones, tone) + select("Каркас", "frame", frames, frame)) +
         select("Срок", "term", terms, term) +
-        '</div><div class="estimate"><details><summary>Итоговая конфигурация</summary><pre id="summary"></pre></details>' +
-        '<div class="quote"><div id="area" role="status"></div>' + button("Получить расчёт", "ask", true) + "</div>" +
+        '</div><div class="estimate"><details' + (expanded ? " open" : "") + '><summary>Итоговая конфигурация</summary><div id="spec"></div></details><span hidden id="summary"></span>' +
+        '<div class="quote"><div id="units"></div><div id="area" role="status"></div>' + button("Получить расчёт", "ask", true) + "</div>" +
         "</div>";
       const tools = $("#tools"),
         controls = $("#controls");
@@ -383,7 +384,33 @@ export function start(ask) {
     ]
       .filter(Boolean)
       .join("\n");
-    $("#area").textContent = $("#summary").textContent.split("\n").at(-1);
+    const format = (x, min = 1) => x.toLocaleString("ru-RU", {
+      minimumFractionDigits: min, maximumFractionDigits: 4
+    });
+    const data = [
+      ["Тип изделия", types[type] + " рольставни"],
+      ["Объект", buildings[building]], ["Конфигурация", shapes[shape]],
+      ["Материал", ["Дерево", "Графит"][wood]],
+      ...(type ? [["Комплектация", "По согласованию"]] :
+        [["Цвет полотна", tones[tone]], ["Цвет профиля", frames[frame]], ["Управление", drives[drive]]]),
+      ["Срок монтажа", terms[term]]
+    ];
+    const cards = active().map(i => {
+      const {w,h,n} = openings[i], width = decimal(w), height = decimal(h);
+      const measured = !unknown && width && height;
+      return `<div><small>${label(i)}</small>
+        <strong>${unknown ? "Нужен замер" : measured ? format(width,2)+" × "+format(height,2)+" м" : "Укажите размеры"}</strong>
+        <span>${+n ? Number(n)+" шт." : "Укажите количество"}${measured && +n ? " · "+format(width*height*n,2)+" м²" : ""}</span></div>`;
+    });
+    $("#spec").innerHTML = `<div class="specTitle">Ваш индивидуальный проект</div>
+      <div><strong>Параметры конструкции</strong>
+      <dl>${data.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
+      <div><strong>Размеры проёмов</strong><div class="specCards">${cards.join("") || "Выберите проёмы"}</div></div>`;
+    if (ref) $(".specTitle").textContent += " · " + ref;
+    const count = active().reduce((sum,i)=>sum+Number(openings[i].n),0);
+    $("#units").innerHTML = "Количество изделий<strong>" + (valid ? String(count).padStart(2,"0") : "—") + "</strong>";
+    if(valid && !unknown) $("#area").innerHTML = "Общая площадь <strong>"+format(total)+" м²</strong>";
+    else $("#area").textContent = $("#summary").textContent.split("\n").at(-1);
     $("[data-action=ask]").disabled = !valid;
   }
   function sync() {

@@ -1710,3 +1710,49 @@ header .phone{padding:0 9px;position:relative}
 .location b{font-size:16px}
 .visit{align-items:stretch;flex-direction:column}
 }
+
+/* 3D-студия */
+article:has(>#scene[data-mode]:not([data-mode=part])){background:#f8f6f1;padding:clamp(16px,3vw,48px) 0}
+#scene[data-mode]:not([data-mode=part]){
+ --sage:#f3efe7;--pine:#10383b;
+ background:radial-gradient(ellipse at 50% 40%,#fffdf7,#f3efe7 65%,#e7e2d8);
+ border:1px solid #a4876238;border-radius:26px;
+ box-shadow:0 16px 40px #40301812;
+ padding:clamp(16px,2.4vw,36px);color:#263334
+}
+#scene[data-mode] #controls:before{display:none}
+#scene[data-mode] #controls{padding-bottom:0}
+#scene[data-mode] .camera{background:transparent;box-shadow:none;clip-path:none;border-top:1px solid #a4876260;padding:16px 0 0}
+#scene[data-mode] #tools .row:has(button){background:#e5dfd4;border-radius:13px;padding:4px;gap:3px}
+#scene[data-mode] :is(#tools,.camera) button{border:0;border-radius:10px;display:inline-flex;align-items:center;gap:7px;transition:background .22s,color .22s}
+#scene[data-mode] :is(#tools,.camera) button.line{background:transparent;color:#263334}
+#scene[data-mode] :is(#tools,.camera) button.line:hover{background:#fffaf0;color:#10383b}
+#scene[data-mode] .camera button.line{box-shadow:inset 0 0 0 1px #a4876244}
+#scene[data-mode] .studio{margin-block:14px}
+.remote .lift,.samples button,.samples .solid{
+ background:#fffdf8d9;border:1px solid #b69a7666;border-radius:14px;
+ box-shadow:0 6px 16px #4030180f;transition:.22s
+}
+.remote .lift{border-radius:36px;padding:3px}
+.remote .lift button{font-size:0;border-radius:50%;width:44px}
+.lift button:before{content:"";width:10px;height:10px;border:solid currentColor;border-width:2px 2px 0 0;transform:translateY(3px) rotate(-45deg)}
+.lift button:last-child:before{transform:translateY(-3px) rotate(135deg)}
+.remote .lift button:is(:hover,:active){background:#e7e2d8;color:#10383b}
+.remote .lift input{appearance:none;cursor:ns-resize;border:none;border-radius:0;background:linear-gradient(to top,#10383b var(--rise),#ded6c9 var(--rise)) center/5px 100% no-repeat}
+.lift input::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;border:3px solid #faf5ea;background:#10383b;box-shadow:0 0 0 1px #a48762,0 3px 6px #10383b44}
+.lift input::-moz-range-thumb{width:17px;height:17px;border-radius:50%;border:3px solid #faf5ea;background:#10383b;box-shadow:0 0 0 1px #a48762}
+.remote output{font:650 15px Manrope;font-variant-numeric:tabular-nums;color:#10383b}
+.remote .stick{border:1px solid #a48762;background:radial-gradient(circle,#d2ccbf,#fffdf8 70%);box-shadow:inset 0 0 0 4px #f7f3eb,0 5px 13px #40301822}
+.remote .stick i{background:radial-gradient(circle at 34% 20%,#507372,#10383b 58%,#092224);box-shadow:inset 0 1px 2px #ffffff80,0 5px 9px #13272660}
+.samples i,.samples .solid:before{border-radius:9px}
+.samples button,.samples .solid{padding:5px 5px 8px;color:#263334}
+.samples button[aria-pressed=true]{color:white;background:#10383b;box-shadow:0 0 0 2px #fffaf0,0 0 0 3px #a48762}
+.samples button:hover{border-color:#a48762;transform:translateY(-2px)}
+@media(max-width:1050px){#scene[data-mode] #tools button svg{display:none}}
+@media(max-width:700px){
+ #scene[data-mode]:not([data-mode=part]){width:96%;padding:14px 8px;border-radius:17px}
+ #scene[data-mode] .camera button svg{display:none}
+ #scene[data-mode] .samples button{font-size:clamp(10px,2.9vw,13px)}
+ #scene[data-mode] .remote{gap:16px}
+ #scene[data-mode] .studio{margin-top:0}
+}

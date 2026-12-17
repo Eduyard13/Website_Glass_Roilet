@@ -58,6 +58,8 @@ export function start(ask) {
   }
   const active = () => ids().filter((i) => openings[i].on);
   const targets = () => (selected < 0 ? active() : [selected]);
+  // Keep hidden bays at the same height when the layout changes.
+  const motionIds = () => part ? targets() : openings.map((_, i) => i);
   const parts = [
     "Защитный короб",
     "Вал",
@@ -130,14 +132,6 @@ export function start(ask) {
           button("+", "in") +
           button("Сбросить вид", "reset"),
       ) +
-      (!part && !mini
-        ? row(
-            button("Все пролёты", "all", selected < 0) +
-              active()
-                .map((i) => button(label(i), "pick" + i, i === selected))
-                .join(""),
-          )
-        : "") +
       (part
         ? row(
             button("↑ Поднять", "up") +
@@ -248,7 +242,7 @@ export function start(ask) {
       "#scene [data-action],#options [data-action]",
     )) {
       if (
-        /^(type|building|side|drive|pick|all|plan|3d)/.test(el.dataset.action)
+        /^(type|building|side|drive|plan|3d)/.test(el.dataset.action)
       )
         el.setAttribute("aria-pressed", String(!el.classList.contains("line")));
     }
@@ -268,6 +262,18 @@ export function start(ask) {
       `<div class="remote"><div class="lift"><button aria-label="Удерживайте для подъёма" data-hold="1">⌃</button><input type="range" min="0" max="100" aria-label="Открытие рольставней"><button aria-label="Удерживайте для опускания" data-hold="-1">⌄</button></div><output></output>${renderer ? '<button class="stick" aria-label="Вращение камеры, используйте стрелки"><i></i></button>' : ""}</div>
     <div class="samples">${type ? '<div class="solid">Обычные<br>Без тонировки</div>' : tones.map((t, i) => '<button data-action="tone' + i + '" aria-pressed="' + (tone === i) + '"><i></i>' + t + "</button>").join("")}</div>`,
     );
+    const icons = {
+      building0:"M2 19h20M4 19V7h16v12M2 7h20M8 7v12",
+      building1:"M2 19h20M4 19V8l8-5 8 5v11M4 9h16M9 9v10m6-10v10",
+      building2:"M2 9l10-6 10 6H2Zm3 1v10m14-10v10M3 20h18M5 15h14",
+      "3d":"M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10",
+      plan:"M3 3h18v18H3zM10 3v9h5m-5 4v5",
+      reset:"M4 10a8 8 0 1 1 1 7M4 4v6h6"
+    };
+    for(const [key,path] of Object.entries(icons)){
+      const el=$('[data-action="'+key+'"]');
+      el?.insertAdjacentHTML("afterbegin", `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`);
+    }
     const noActive = !targets().length;
     document
       .querySelectorAll(".lift button,.lift input")
@@ -386,6 +392,7 @@ export function start(ask) {
       );
       $("output").value = mixed ? "Разные" : targets().length ? val + "%" : "—";
       $(".lift input").value = val;
+      $(".lift").style.setProperty("--rise", val + "%");
       return;
     }
     for (const key of ["up", "down", "stop"]) {
@@ -719,9 +726,7 @@ export function start(ask) {
           active()
             .map(
               (i) =>
-                '<g data-action="pick' +
-                i +
-                '" transform="translate(' +
+                '<g transform="translate(' +
                 ["55 260", "205 260", "348 50", "32 50", "55 34", "205 34"][i] +
                 ')"><rect width="' +
                 (side(i) % 3 ? 20 : 140) +
@@ -859,7 +864,7 @@ export function start(ask) {
     const n = Number(a.slice(-1));
     if (a === "up" || a === "down" || a === "stop") {
       if (reduced && a !== "stop") {
-        targets().forEach((i) => (openings[i].pos = a === "up" ? 1 : 0));
+        motionIds().forEach((i) => (openings[i].pos = a === "up" ? 1 : 0));
         sync();
         dirty = true;
         return;
@@ -894,8 +899,6 @@ export function start(ask) {
       shape = n === 2 ? 3 : 2;
       selected = -1;
     }
-    if (a.startsWith("pick")) selected = n;
-    if (a === "all") selected = -1;
     if (["reset", "plan", "3d"].includes(a)) {
       plan = a === "plan";
       reset();
@@ -951,7 +954,7 @@ export function start(ask) {
       f = t.dataset.field;
     if (t.type === "range") {
       dir = 0;
-      targets().forEach((i) => (openings[i].pos = t.value / 100));
+      motionIds().forEach((i) => (openings[i].pos = t.value / 100));
       sync();
       dirty = true;
     }
@@ -1016,22 +1019,6 @@ export function start(ask) {
   };
   view.onpointerup = (e) => {
     fingers.delete(e.pointerId);
-    if (drag && !drag[2] && !part) {
-      const r = view.getBoundingClientRect(),
-        ray = new T.Raycaster();
-      ray.setFromCamera(
-        {
-          x: (2 * (e.clientX - r.left)) / r.width - 1,
-          y: 1 - (2 * (e.clientY - r.top)) / r.height,
-        },
-        camera,
-      );
-      const hit = ray.intersectObjects(picked)[0];
-      if (hit) {
-        selected = hit.object.userData.index;
-        change();
-      }
-    }
     drag = null;
     dirty = true;
   };
@@ -1046,7 +1033,7 @@ export function start(ask) {
   function travel(dt) {
     if (!dir) return;
     let moving = false;
-    for (const i of targets()) {
+    for (const i of motionIds()) {
       const o = openings[i];
       o.pos = T.MathUtils.clamp(o.pos + dir * dt * 0.36, 0, 1);
       if (o.pos > 0 && o.pos < 1) moving = true;

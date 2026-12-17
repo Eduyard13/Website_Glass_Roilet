@@ -8,6 +8,7 @@ assert.equal(pages.length, 14);
 const titles = new Set();
 for (const file of pages) {
   const html = read("dist/" + file);
+  assert(html.includes('<footer id="signature">') && html.includes('data-request="Обсудить ваш проект"'));
   assert.equal(html.match(/<h1>/g)?.length, 1);
   assert.equal(html.match(/<summary[^>]*>[^<]+<i><\/i>/g)?.length,3);
   titles.add(html.match(/<title>(.*?)</)[1]);
@@ -28,6 +29,7 @@ assert.equal(titles.size, pages.length);
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
+  assert(html.includes('<footer id="signature">') && html.includes('data-request="Обсудить ваш проект"'));
   assert.equal(html.match(/class="photo"/g).length, p.photos.length);
   for (const f of p.photos) {
     assert(

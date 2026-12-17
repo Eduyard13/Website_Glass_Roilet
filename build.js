@@ -87,10 +87,41 @@ const parts=[["Короб","Закрываем механизм и свёрну�
 const diagram=`<article><section id="scene" class="mechanism"><h2>Как устроена система</h2><div class="two"><div class="drawing"><img src="mechanism.png" alt="Разрез рольставни с внутривальным приводом" width="900" height="800">${parts.map(([name,,x,y],i)=>`<button style="left:${x}%;top:${y}%" data-node="${i}" aria-label="${name}">${i+1}</button>`).join("")}</div><div>${parts.map(([name,t],i)=>`<button class="part" data-node="${i}">0${i+1}　${name}</button><p hidden>${t}</p>`).join("")}</div></div></section></article>`
 fs.copyFileSync("media/40520306.png","dist/mechanism.png")
 const form = `<form><h2>Обсудим ваш проект?</h2><input placeholder="Ваше имя" aria-label="Ваше имя" maxlength="60" required><input type="tel" placeholder="Телефон" aria-label="Телефон" pattern="[+0-9 \\(\\)\\-]{7,25}" required><input placeholder="Населённый пункт" aria-label="Населённый пункт" maxlength="80" required><label><input type="checkbox" required> Согласен на обработку данных для ответа на заявку</label><p>Проверьте текст и отправьте письмо самостоятельно.</p><button>Посмотреть заявку</button></form>`;
+// Add approved PDFs to legal/ to publish them in the shared footer.
+const documents = [
+  ["privacy","Политика конфиденциальности"],
+  ["cookies","Политика использования cookie"],
+  ["consent","Согласие на обработку персональных данных"],
+  ["terms","Пользовательское соглашение"]
+].map(([key,title])=>{
+  const file = 'legal/'+key+'.pdf'
+  if(!fs.existsSync(file)) return ''
+  fs.mkdirSync('dist/legal',{recursive:true})
+  fs.copyFileSync(file,'dist/'+file)
+  return `<a href="${file}" target="_blank" rel="noopener">${title}</a>`
+}).join('')
+const divider='<div class="fillet" aria-hidden="true"></div>'
+const footer=`<footer id="signature">
+<svg class="facade" aria-hidden="true" viewBox="0 0 640 410" fill="none" stroke="currentColor">
+<path d="M5 410V151L350 24L633 135V410M5 169L350 42L633 153M350 24V410M342 45V410M358 45V410M170 108V410M492 98V410"/>
+${Array.from({length:19},(_,i)=>`<path d="M5 ${183+14*i}L350 ${56+19*i}L633 ${167+15*i}"/>`).join('')}
+</svg>
+<div class="invitation"><div><small>Архитектура комфорта</small><p>Открывайте пространство.<br>Сохраняйте комфорт.</p></div>
+<button data-request="Обсудить ваш проект">Обсудить ваш проект<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 16L16 2M4 2H16V14"/></svg></button></div>
+${divider}
+<div class="bottom">
+<div>${logo}<p>Изготавливаем и устанавливаем рольставни в Москве и области.</p><small>С 2012 года</small></div>
+<div class="directory"><b>Рольставни</b><a href="shutters.html">Прозрачные</a><a href="standard.html">Классические</a><a href="configurator.html">3D-студия</a></div>
+<div class="directory"><b>Компания</b><a href="projects.html">Наши проекты</a><a href="company.html">О компании</a><a href="contacts.html">Контакты</a></div>
+<div class="channels"><b>Связаться с нами</b>${phone(495)}${phone(985)}${mail}${messengers}</div>
+</div>${divider}
+<div class="credits"><div>© Glass Rollet, 2026</div><small>Москва · Московская область</small><a href="contacts.html#map">Зона выезда</a></div>
+${documents?'<div class="documents">'+documents+'</div>':''}
+</footer>`
 const page = (name, title, desc, body) =>
   write(
     name + ".html",
-    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="/Website_Glass_Roilet/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}"><meta name="robots" content="noindex,nofollow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=5"><script type="module" src="app.js?v=5"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main><footer><div class="bottom"><div>${logo}<p>Изготавливаем и устанавливаем рольставни в Москве и области с 2012 года.</p></div><div><b>Рольставни</b><a href="shutters.html">Прозрачные</a><a href="standard.html">Обычные</a><a href="configurator.html">3D-студия</a></div><div><b>Компания</b><a href="projects.html">Проекты</a><a href="company.html">О нас</a><a href="contacts.html">Контакты</a></div><div><b>Связаться с нами</b>${phone(495)}${phone(985)}${mail}${messengers}</div></div><div class="legal">© Glass Rollet, 2026 <a href="contacts.html#map">Зона выезда ↗</a></div></footer><dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
+    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="/Website_Glass_Roilet/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}"><meta name="robots" content="noindex,nofollow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=6"><script type="module" src="app.js?v=5"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
   );
 const symbol = (i) =>
   `<svg width="54" height="54" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="${
@@ -268,7 +299,6 @@ ${facts}
 <section id="photos"><h2>Галерея объектов</h2><div class="kinds">${['Все объекты','С комплектацией',...kinds].map((k,i)=>`<button aria-pressed="${!i}">${k}</button>`).join('')}</div>
 <div class="albums">${albums.map((a,i)=>tile(i+1)).join('')}</div></section>
 <div id="video" hidden>${videos}</div>
-<div class="ending"><section><h2>Следующий проект — ваш</h2><p>Расскажите, какой проём хотите закрыть. Мы подберём полотно, цвет профиля и способ управления для вашего дома.</p><button data-request="Обсудить проект">Обсудить проект</button></section></div>
 <dialog id="viewer" aria-labelledby="objectTitle"><button id="exit" aria-label="Закрыть">×</button><div class="stage"><img id="large" alt=""><button id="back" aria-label="Назад">←</button><button id="forward" aria-label="Вперёд">→</button></div><div class="viewerinfo"><strong id="objectTitle"></strong><output id="count"></output><a id="spec" hidden>Комплектация ↗</a><button id="similar">Хочу похожий проект</button></div><div id="thumbs"></div></dialog></div><script type="module" src="showcase.js?v=2"></script>`)
 p.forEach((x, i) =>
   page(

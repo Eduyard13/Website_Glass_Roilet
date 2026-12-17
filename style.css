@@ -1564,3 +1564,43 @@ header .phone{padding:0 9px;position:relative}
 #primary .flyout b{display:flex;align-items:center;justify-content:space-between;gap:4px;font:700 15px/1.3 Manrope;letter-spacing:-.02em}
 #primary .flyout b:after,#primary details:last-of-type a:after{content:"";flex:none;width:15px;height:15px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a36842' stroke-width='1.5'%3E%3Cpath d='M2 14 14 2M4 2h10v10'/%3E%3C/svg%3E")}
 @media(max-width:480px){#primary .flyout b{font-size:13px}#primary .flyout b:after{display:none}}
+
+/* Architectural footer */
+#signature{position:relative;isolation:isolate;overflow:hidden;padding-block:0;color:#f4f1e9;background:radial-gradient(ellipse at 86% 65%,#43817a36,transparent 55%),var(--pine);--metal:#dfbf98}
+.facade{position:absolute;z-index:-1;pointer-events:none;right:-4%;bottom:0;width:min(64%,880px);opacity:.075;color:var(--metal)}
+#signature a{text-decoration:none;transition:color .23s,transform .23s,background .23s,opacity .23s}
+#signature :focus-visible{outline:2px solid var(--metal);outline-offset:3px}
+#signature :is(small,b){color:var(--metal);font:600 12px/1.5 Inter;text-transform:uppercase;letter-spacing:.14em;margin:0}
+#signature b{margin:0 0 12px}
+.invitation{padding-block:clamp(34px,4vw,65px);gap:24px}
+.invitation p{font:400 clamp(32px,3.55vw,56px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:16px 0 0}
+.invitation button{border:1px solid #dfbf9890;color:var(--metal);background:#103c4020;gap:26px;padding:17px 22px;transition:.23s}
+.invitation button:is(:hover,:focus-visible){background:var(--metal);color:var(--pine)}
+#signature .fillet{height:1px;display:grid;place-items:center;background:linear-gradient(90deg,transparent,#c9ae8b70 13%,#c9ae8b70 87%,transparent)}
+.fillet:after{content:"";width:6px;height:6px;background:var(--metal);transform:translateY(-2.5px) rotate(45deg);box-shadow:0 0 0 5px var(--pine)}
+#signature .bottom{padding-block:clamp(30px,4vw,60px);font-size:15px;gap:26px}
+#signature .bottom p{color:#bed0ce;margin:16px 0;line-height:1.65}
+#signature .bottom small{font-size:13px;letter-spacing:.18em}
+#signature .directory a,#signature .credits a{gap:12px}
+#signature :is(.directory,.credits) a:after{content:"";width:14px;height:14px;opacity:0;transform:translate(-5px,3px);transition:.23s;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23dfbf98' stroke-width='1.5'%3E%3Cpath d='M2 14 14 2M4 2h10v10'/%3E%3C/svg%3E")}
+#signature :is(.directory,.credits) a:is(:hover,:focus-visible){transform:translateX(4px);color:var(--metal)}
+#signature :is(.directory,.credits) a:is(:hover,:focus-visible):after{opacity:1;transform:none}
+.channels a{padding:0 9px;margin-left:-9px;border-radius:6px}
+#signature :is(.channels,.documents) a:is(:hover,:focus-visible){background:#ffffff12;color:var(--metal)}
+.channels .social{margin:10px 0 0 -4px;gap:4px}
+#signature .credits,#signature .documents{color:#bed0ce;padding-block:14px;font-size:13px;display:flex;flex-wrap:wrap;gap:10px 20px}
+#signature .credits small{font-size:10px}
+#signature .documents{border-top:1px solid #dfbf9833;justify-content:start}
+@media(min-width:971px){#signature .bottom{grid-template-columns:1.45fr 1fr 1fr 1.15fr}}
+@media(max-width:970px){#signature .bottom{grid-template-columns:1fr 1fr}.facade{width:95%}}
+@media(max-width:780px){
+ #signature .invitation{display:grid;justify-items:start;gap:22px}
+ #signature .bottom{gap:26px 12px;font-size:14px}
+ .bottom>div:first-child,.channels{grid-column:1/-1}
+ #signature .credits{justify-content:space-between}
+ #signature .credits small{order:3;width:100%;margin-bottom:10px}
+ .facade{width:140%;right:-28%;bottom:5%}
+ #signature .directory a{gap:4px}
+ .invitation p{font-size:clamp(23px,6.6vw,36px)}
+}
+@media(prefers-reduced-motion:reduce){#signature *{transition:none!important}}

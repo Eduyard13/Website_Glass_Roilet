@@ -1661,3 +1661,7 @@ header .phone{padding:0 9px;position:relative}
 }}
 @keyframes contactRise{from{opacity:0;transform:translateY(12px)}}
 @keyframes drift{to{transform:translateY(6%)}}
+.office>a:after,#consult button span,.residence a:after{content:"";display:inline-block;width:18px;height:18px;font-size:0;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23ae8051' stroke-width='1.6'%3E%3Cpath d='M3 17L17 3M5 3H17V15'/%3E%3C/svg%3E")}
+.residence a:after{transform:rotate(90deg);vertical-align:middle;filter:brightness(1.5)}
+#consult button span{filter:brightness(1.6)}
+#consult button:hover span{filter:brightness(.3)}

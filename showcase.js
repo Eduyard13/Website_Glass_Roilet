@@ -12,6 +12,8 @@ function show(i){
 }
 function openObject(el){
  current=el
+ $('#spec').hidden=!el.dataset.case
+ if(el.dataset.case)$('#spec').href='project-'+el.dataset.case+'.html'
  series=el.dataset.pics.split(',')
  $('#objectTitle').textContent=el.dataset.name
  $('#similar').dataset.request='Похожий проект — '+el.dataset.name
@@ -39,7 +41,7 @@ photo.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>
 const filters=[...root.querySelectorAll('.kinds button')]
 filters.forEach((b,i)=>b.onclick=()=>{
  filters.forEach(x=>x.setAttribute('aria-pressed',x===b))
- cards.forEach(c=>c.hidden=!!i&&c.dataset.kind!==b.textContent)
+ cards.forEach(c=>c.hidden=i===1?!c.dataset.case:i>1&&c.dataset.kind!==b.textContent)
 })
 function gallery(){
  const video=location.hash==='#video'

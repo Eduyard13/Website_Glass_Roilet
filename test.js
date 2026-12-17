@@ -39,7 +39,11 @@ for (const [i, p] of data("projects").entries()) {
 }
 assert.equal(photos, 23);
 const index = read("dist/projects.html");
-assert.equal(index.match(/data-pics=/g).length, 42);
+assert.equal(index.match(/data-pics=/g).length, 47);
+assert.equal(index.match(/data-case="[0-5]"/g).length,6);
+assert(!index.includes('class="cases"'));
+for(const [,files] of index.matchAll(/data-pics="([^"]+)"/g))
+ for(const file of files.split(','))assert(fs.existsSync('dist/v3.1/'+file),file);
 assert.equal(index.match(/class="video"/g).length, 12);
 for (const v of data("videos")) assert(index.includes(v.url));
 for (const f of fs.readdirSync("dist").filter((f) => f.endsWith(".webp")))

@@ -39,7 +39,7 @@ for (const [i, p] of data("projects").entries()) {
 }
 assert.equal(photos, 23);
 const index = read("dist/projects.html");
-assert.equal(index.match(/class="photo"/g).length, 41);
+assert.equal(index.match(/data-pics=/g).length, 42);
 assert.equal(index.match(/class="video"/g).length, 12);
 for (const v of data("videos")) assert(index.includes(v.url));
 for (const f of fs.readdirSync("dist").filter((f) => f.endsWith(".webp")))

@@ -218,12 +218,30 @@ const photos = (arr, a) =>
         `<button class="photo">${img(f, a + " • фото " + (i + 1), !i)}</button>`,
     )
     .join("");
-page(
-  "projects",
-  "Реализованные проекты",
-  "Объекты в Москве и Московской области. Сроки, характеристики и фотографии.",
-  `<section><h1>Реализованные проекты</h1><p>Москва и Московская область</p><div id="filters"><button>Все</button><button class="line">Прозрачные</button><button class="line">Бронза</button></div><div class="two portfolio">${p.map(card).join("")}${link(cfg, "Рассчитать мой проект →")}</div></section><section><h2>Фотографии установленных систем</h2>${collages()}</section><div id="video">${videos}</div>`,
-);
+const albums=read("albums"), kinds=['Террасы','Беседки и павильоны','Веранды','Крыльца','Обычные рольставни']
+const categories=[[1,5,6,8,10,14,17,20,22,24,25,30,33],[2,4,9,15,21],[3,7,11,12,16,18,19,23,26,27,29,34],[13,28],[31,32,35,36,37]]
+fs.cpSync('portfolio','dist/v3.1',{recursive:true})
+fs.copyFileSync('showcase.js','dist/showcase.js')
+fs.copyFileSync('showcase.css','dist/showcase.css')
+for(const a of albums) await sharp('portfolio/'+a.pics[0]).resize({width:740,height:560,fit:'inside'}).webp({quality:79}).toFile('dist/v3.1/s-'+a.pics[0])
+const tile=(n,featured=false)=>{
+ const {pics,name}=albums[n-1],kind=kinds[categories.findIndex(set=>set.includes(n))]
+ return `<button data-kind="${kind}" data-name="${name}" data-pics="${pics.join(',')}"><img loading="lazy" src="v3.1/${featured?'':'s-'}${pics[0]}" alt=""><span><small>${pics.length} ФОТО</small>${name}</span><i aria-hidden="true">↗</i></button>`
+}
+page('projects','Реализованные проекты','Показываем рольставни на террасах, верандах и в беседках Москвы и Подмосковья. Фотографии и видео с объектов Glass Rollet.',
+`<link rel="stylesheet" href="showcase.css"><div class="showcase">
+<div class="opening"><section><small>GLASS ROLLET　 /　 ПОРТФОЛИО</small><h1>Наши проекты</h1><p>Пространства, в которых хочется жить.</p><a class="btn" href="projects.html#photos">Фотогалерея ↓</a> <a class="btn line" href="projects.html#video">Видеообзоры ↓</a></section></div>
+${facts}
+<section><h2>Избранные проекты</h2><div class="picks">${[3,1,2,6,4].map(n=>tile(n,true)).join('')}</div></section>
+<article><section><h2>Вдохновитесь нашими работами</h2>
+<div class="portals"><a href="projects.html#photos">Фотогалерея <b>65 фотографий ↘</b></a><a href="projects.html#video">Видеогалерея <b>Системы в движении ↘</b></a></div>
+</section></article>
+<section id="photos"><h2>Галерея объектов</h2><div class="kinds">${['Все объекты',...kinds].map((k,i)=>`<button aria-pressed="${!i}">${k}</button>`).join('')}</div>
+<div class="albums">${albums.map((a,i)=>tile(i+1)).join('')}</div></section>
+<div id="video" hidden>${videos}</div>
+<section><details class="cases"><summary>Проекты с описанием и комплектацией</summary><div class="two portfolio">${p.map(card).join('')}</div></details></section>
+<div class="ending"><section><h2>Следующий проект — ваш</h2><p>Расскажите, какой проём хотите закрыть. Мы подберём полотно, цвет профиля и способ управления для вашего дома.</p><button data-request="Обсудить проект">Обсудить проект</button></section></div>
+<dialog id="viewer" aria-labelledby="objectTitle"><button id="exit" aria-label="Закрыть">×</button><div class="stage"><img id="large" alt=""><button id="back" aria-label="Назад">←</button><button id="forward" aria-label="Вперёд">→</button></div><div class="viewerinfo"><strong id="objectTitle"></strong><output id="count"></output><button id="similar">Хочу похожий проект</button></div><div id="thumbs"></div></dialog></div><script type="module" src="showcase.js"></script>`)
 p.forEach((x, i) =>
   page(
     "project-" + i,

@@ -20,24 +20,26 @@ menu.onclick=()=>{
   else {
     nav.classList.add('open')
     menu.setAttribute('aria-expanded','true')
-    nav.querySelector('summary').focus({preventScroll:true})
+    nav.querySelector('a').focus({preventScroll:true})
   }
 }
 let timer
 for(const d of groups){
-  d.onpointerenter=e=>{
+  d.parentElement.onpointerenter=e=>{
     if(!wide.matches||e.pointerType!=='mouse')return
     clearTimeout(timer)
     collapse(d)
-    d.open=true
+    d.open=true; d.dataset.hover='1'
   }
-  d.onpointerleave=()=>{
+  d.parentElement.onpointerleave=()=>{
     if(wide.matches) timer=setTimeout(()=>d.open=false,180)
   }
   d.querySelector('summary').onclick=e=>{
+    if(wide.matches && e.detail && d.open && d.dataset.hover)e.preventDefault()
+    delete d.dataset.hover
     clearTimeout(timer)
     collapse(d)
-    if(wide.matches && e.detail && d.open)e.preventDefault()
+
   }
 }
 document.addEventListener('keydown',e=>{
@@ -49,7 +51,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerdown',e=>{if(!header.contains(e.target))closeMenu()})
 document.addEventListener('focusin',e=>{
   if(!header.contains(e.target))closeMenu()
-  else if(nav.contains(e.target))collapse(e.target.closest('details'))
+  else if(wide.matches && nav.contains(e.target))collapse(e.target.closest('.navPair')?.querySelector('details'))
 })
 nav.onclick=e=>{if(e.target.closest('a,button'))closeMenu()}
 function compact(){header.classList.toggle('compact',scrollY>45)}

@@ -4,13 +4,13 @@ import sharp from "sharp";
 const read = (n) => fs.readFileSync(n, "utf8");
 const data = (n) => JSON.parse(read("data/" + n + ".json"));
 const pages = fs.readdirSync("dist").filter((n) => n.endsWith(".html"));
-assert.equal(pages.length, 14);
+assert.equal(pages.length, 15);
 const titles = new Set();
 for (const file of pages) {
   const html = read("dist/" + file);
   assert(html.includes('<footer id="signature">') && html.includes('data-request="Обсудить ваш проект"'));
   assert.equal(html.match(/<h1>/g)?.length, 1);
-  assert.equal(html.match(/<summary[^>]*>[^<]+<i><\/i>/g)?.length,3);
+  assert.equal(html.match(/<summary[^>]*><i><\/i>/g)?.length,3);
   titles.add(html.match(/<title>(.*?)</)[1]);
   assert(
     html.includes("noindex") &&
@@ -53,7 +53,7 @@ for (const f of fs.readdirSync("dist").filter((f) => f.endsWith(".webp")))
   await sharp("dist/" + f)
     .resize(32)
     .toBuffer();
-console.log("14 pages, local links, photos, metadata and video pairs verified");
+console.log("15 pages, local links, photos, metadata and video pairs verified");
 
 import { NodeIO } from "@gltf-transform/core";
 import { EXTMeshoptCompression } from "@gltf-transform/extensions";
@@ -82,5 +82,5 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=11"));
+assert(read("dist/index.html").includes("app.js?v=12"));
 console.log("Decoded four GLBs, verified geometry and local maps");

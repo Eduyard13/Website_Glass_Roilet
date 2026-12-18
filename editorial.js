@@ -1,0 +1,411 @@
+import fs from "node:fs";
+const data = JSON.parse(
+  fs.readFileSync(process.env.CONTENT_FILE || "data/editorial.json", "utf8"),
+);
+const safe = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const encode = (o) =>
+  typeof o === "string"
+    ? safe(o)
+    : Array.isArray(o)
+      ? o.map(encode)
+      : o && typeof o === "object"
+        ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, encode(v)]))
+        : o;
+const { pages, posts, promotions, reviews, prices, seo } = encode(data);
+const all = [...pages, ...posts, ...promotions];
+const reserved = new Set([
+  "catalog",
+  "index",
+  "company",
+  "projects",
+  "blog",
+  "offers",
+  "services",
+  "contacts",
+  "configurator",
+  "standard",
+  "shutters",
+  "404",
+]);
+for (const item of all) {
+  if (
+    !/^[a-z][a-z0-9-]*$/.test(item.id) ||
+    reserved.has(item.id) ||
+    !item.title ||
+    !/^[a-z0-9-]+$/.test(item.image)
+  )
+    throw Error("Invalid content: " + item.id);
+  reserved.add(item.id);
+}
+const by = (id) => all.find((x) => x.id === id);
+const today = new Date(Date.now() + 10800000).toISOString().slice(0, 10);
+const live = promotions.filter(
+  (x) => x.status === "published" && x.start <= today && today <= x.end,
+);
+const selected = live.find((x) => x.home);
+const group = (key) => key.split(" ").map(by);
+const home = group("terrace veranda gazebo cottage windows doors"),
+  business = group("cafe shops business"),
+  controls = group("automatic manual equipment"),
+  work = group("measure fabrication installation service"),
+  about = group("production warranty reviews");
+const destination = (x) =>
+  work.includes(x) ? "services" : about.includes(x) ? "company" : "catalog";
+const sectionNames = {
+  catalog: "Рольставни",
+  company: "Компания",
+  services: "Услуги",
+  blog: "Блог",
+  offers: "Акции",
+};
+const parent = (id) =>
+  posts.includes(by(id))
+    ? "blog"
+    : promotions.includes(by(id))
+      ? "offers"
+      : by(id)
+        ? destination(by(id))
+        : id.startsWith("project-")
+          ? "projects"
+          : ["standard", "shutters"].includes(id)
+            ? "catalog"
+            : null;
+const anchor = (id, title, cls = "") =>
+  `<a class="${cls}" href="${id}.html">${title}</a>`;
+const label = (x) => anchor(x.id, x.label);
+const column = (title, body) => `<div><small>${title}</small>${body}</div>`;
+export function navigation(name) {
+  const entry = (id, title, body = "") => {
+    const current =
+      name === id || parent(name) === id ? ' aria-current="page"' : "";
+    return body
+      ? `<div class="navPair"${current}><a href="${id}.html">${title}</a><details name="main-navigation"><summary aria-label="Подменю «${title}»"><i></i></summary><div class="flyout menu-${id}">${body}</div></details></div>`
+      : `<a href="${id}.html"${current}>${title}</a>`;
+  };
+  return (
+    entry(
+      "catalog",
+      "Рольставни",
+      column(
+        "Продукция",
+        anchor("shutters", "Прозрачные") +
+          anchor("standard", "Классические") +
+          controls.map(label).join(""),
+      ) +
+        column("Для дома", home.map(label).join("")) +
+        column("Для бизнеса", business.map(label).join("")) +
+        anchor("catalog", "Сравнить системы →", "shortcut"),
+    ) +
+    entry("configurator", "3D-студия") +
+    entry(
+      "projects",
+      "Проекты",
+      '<a href="projects.html#photos">Фотогалерея</a><a href="projects.html#video">Видеообзоры</a>',
+    ) +
+    entry("services", "Услуги", work.map(label).join("")) +
+    entry("offers", "Акции") +
+    entry("blog", "Блог") +
+    entry(
+      "company",
+      "Компания",
+      anchor("company", "О компании") +
+        about.map(label).join("") +
+        '<a href="company.html#steps">Этапы работы</a>',
+    ) +
+    entry("contacts", "Контакты")
+  );
+}
+const url =
+  process.env.SITE_URL?.replace(/\/?$/, "/") ||
+  "https://eduyard13.github.io/Website_Glass_Roilet/";
+const indexed = !!process.env.SITE_URL;
+const location = (id) => url + (id === "index" ? "" : id + ".html");
+const escapeJson = (o) => JSON.stringify(o).replaceAll("<", "\\u003c");
+const addresses = [];
+export function meta(id, title, desc) {
+  const x = by(id),
+    up = parent(id),
+    canonical = location(id);
+  if (id !== "404" && (!promotions.includes(x) || live.includes(x)))
+    addresses.push(canonical);
+  const path = [
+    ["index", "Главная"],
+    ...(up ? [[up, sectionNames[up]]] : []),
+    [id, title],
+  ];
+  const schema = [
+    {
+      "@type": "Organization",
+      name: "Glass Rollet",
+      url,
+      telephone: "+74952335855",
+    },
+  ];
+  if (id !== "index")
+    schema.push({
+      "@type": "BreadcrumbList",
+      itemListElement: path.map(([k, name], i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name,
+        item: location(k),
+      })),
+    });
+  if (posts.includes(x))
+    schema.push({
+      "@type": "Article",
+      headline: title,
+      description: desc,
+      author: schema[0],
+      image: url + src(x.image),
+      mainEntityOfPage: canonical,
+    });
+  return `<meta name="robots" content="${indexed && addresses.includes(canonical) ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${canonical}"><script type="application/ld+json">${escapeJson({ "@context": "https://schema.org", "@graph": schema })}</script>`;
+}
+export function sitemap(write) {
+  write(
+    "sitemap.xml",
+    '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      addresses.map((x) => "<url><loc>" + x + "</loc></url>").join("") +
+      "</urlset>",
+  );
+  write(
+    "robots.txt",
+    "User-agent: *\nAllow: /\n" +
+      (indexed ? "Sitemap: " + url + "sitemap.xml\n" : ""),
+  );
+}
+const src = (image, small = false) =>
+  "v3.1/" +
+  (/^\d+$/.test(image) ? (small ? "s-" : "") + image + "-1" : image) +
+  ".webp";
+const picture = (x, small = false) =>
+  `<img src="${src(x.image, small)}" alt="" ${small ? 'loading="lazy"' : 'fetchpriority="high"'}>`;
+const cards = (list, title = "", cls = "") =>
+  `<section class="collection ${cls}">${title ? "<h2>" + title + "</h2>" : ""}<div>${list.map((x) => `<a href="${x.id}.html" data-category="${x.category || ""}">${picture(x, true)}<div>${x.category ? "<small>" + x.category + "</small>" : ""}<strong>${x.category ? x.title : x.label || x.title}</strong></div></a>`).join("")}</div></section>`;
+const btn = (id, t) => anchor(id, t, "btn");
+const request = (t) => `<button data-request="${t}">Получить расчёт</button>`;
+const hero = (x, actions, tag = "") =>
+  `<div class="panorama">${picture(x)}<div><small>${tag || "GLASS ROLLET　 /　 МОСКВА И ОБЛАСТЬ"}</small><h1>${x.title}</h1><p>${x.intro}</p>${actions}</div></div>`;
+const crumb = (id) => anchor(id, sectionNames[id] + "　 /　") + " GLASS ROLLET";
+const systems = [
+  { id: "shutters", image: "arch0", label: "Прозрачные рольставни" },
+  { id: "standard", image: "arch1", label: "Классические рольставни" },
+];
+const steps = work.slice(0, 3);
+const reviewBlock = reviews
+  .filter((x) => x.approved)
+  .map((x) => `<blockquote>${x.text}<br>— ${x.author}</blockquote>`)
+  .join("");
+const related = (id) => posts.filter((x) => x.related === id);
+const promo = (x) =>
+  `<a class="season" data-until="${x.end}" href="${x.id}.html">${x.title}　 ·　 Зимнее предложение　 ↗</a>`;
+export const extraCatalog = () =>
+  cards(home, "Для дома") +
+  cards(business, "Для бизнеса") +
+  cards(controls, "Управление и комплектация");
+export const reading = (id) =>
+  cards(
+    id === "shutters"
+      ? group("glass soft-windows cleaning")
+      : group("mounting control colours"),
+    "Полезно знать",
+  );
+export const metadata = seo;
+export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
+  const main = {
+    title: "Рольставни для дома и бизнеса",
+    image: "arch0",
+    intro:
+      "Изготавливаем рольставни в Москве и устанавливаем по всей области. Подберём полотно, которое сохранит вид на сад или закроет обзор с улицы.",
+  };
+  page(
+    "index",
+    "Рольставни на заказ в Москве и области",
+    main.intro,
+    (selected ? promo(selected) : "") +
+      hero(
+        main,
+        request("Расчёт стоимости") +
+          anchor("catalog", "Наши решения", "btn line"),
+        "МОСКВА И ОБЛАСТЬ　 /　 С 2012 ГОДА",
+      ) +
+      facts +
+      cards(systems, "Выберите полотно", "duo") +
+      cards(
+        group("terrace veranda gazebo windows cafe shops"),
+        "Где установим рольставни?",
+      ) +
+      `<section class="survey">${picture(by("equipment"), true)}<div><small>УСТРОЙСТВО СИСТЕМЫ</small><h2>Что скрывает короб</h2><p>При подъёме прозрачные ламели наматываются на вал. Посмотрите, как мы соединяем полотно и что помогает ему двигаться ровно.</p><a class="btn" href="shutters.html#scene">Изучить конструкцию</a></div></section>
+ <section><h2>Наши проекты</h2><div class="two">${card(p[0], 0) + card(p[2], 2)}</div>${btn("projects", "Все проекты")}</section>` +
+      cards(steps, "От замера до установки") +
+      `<section class="invitation"><h2>Соберите свою террасу в 3D</h2><p>Выберите стороны, оттенок и управление. Укажите размеры, чтобы передать нам готовую конфигурацию.</p>${btn("configurator", "Открыть 3D-студию")}</section>` +
+      cards(group("winter-care terrace-guide cost"), "Журнал Glass Rollet") +
+      faq +
+      `<section class="feedback"><h2>Работаем в Москве и области</h2>${reviewBlock}<a href="contacts.html#map">Карта выезда ↗</a>　${anchor("reviews", "Оставить отзыв ↗")}</section>` +
+      cta,
+  );
+  page(
+    "services",
+    "Услуги Glass Rollet",
+    "Замер, изготовление, монтаж и обслуживание рольставней в Москве и области.",
+    hero(
+      {
+        title: "От замера до обслуживания",
+        intro:
+          "Согласуем размеры, изготовим комплект в Москве и установим его на объекте. После монтажа остаёмся на связи.",
+        image: "arch4",
+      },
+      measure,
+    ) +
+      cards(work, "Наши услуги", "duo") +
+      cta,
+  );
+  for (const x of pages) {
+    const id = x.id,
+      up = destination(x),
+      catalog = up === "catalog";
+    const detail =
+      id === "reviews"
+        ? '<a class="btn" href="mailto:vdomrol@yandex.ru?subject=Отзыв">Написать отзыв</a>'
+        : catalog
+          ? request(x.title)
+          : '<button data-request="' + x.title + '">Связаться с нами</button>';
+    const more = related(id);
+    const examples = {
+      terrace: "05 14 25",
+      veranda: "12 16 26",
+      gazebo: "09 04 21",
+      cottage: "03 11 18",
+      windows: "31 32",
+      doors: "13 28",
+      automatic: "08 01",
+      equipment: "22 24",
+    }[id];
+    const album = examples
+      ? '<section class="examples"><h2>Детали наших объектов</h2><div>' +
+        examples
+          .split(" ")
+          .map(
+            (n) =>
+              '<a href="projects.html#photos">' +
+              picture({ image: n }, true) +
+              "</a>",
+          )
+          .join("") +
+        '</div><a href="projects.html#photos">Открыть фотогалерею ↗</a></section>'
+      : "";
+    const pref =
+      {
+        gazebo: "building=2",
+        veranda: "building=1",
+        windows: "type=1",
+        doors: "type=1",
+        manual: "drive=0",
+        automatic: "drive=2",
+      }[id] || "type=0";
+    page(
+      id,
+      x.title,
+      x.intro,
+      hero(x, detail, crumb(up)) +
+        `<section class="pairText"><div><small>01　 /　 ${catalog ? "ЗАДАЧА" : "ПЕРВЫЙ ШАГ"}</small><p>${x.first}</p></div><div><small>02　 /　 ${catalog ? "ПОДБОР" : "ДЕТАЛИ"}</small><p>${x.second}</p></div></section>` +
+        (id === "reviews" ? reviewBlock : "") +
+        (catalog
+          ? `<section class="invitation"><h2>Сравните варианты</h2><p>${prices[id] || "Для расчёта учитываем размеры, количество секций, тип управления и способ монтажа. В студии можно сравнить полотна на примере террасы."}</p><a class="btn" href="configurator.html?${pref}">Настроить в 3D</a></section>`
+          : "") +
+        `<section class="feedback"><h2>${x.question}</h2><p>${x.answer}</p></section>` +
+        (catalog ? cards(systems, "Варианты полотна", "duo") : "") +
+        album +
+        (more.length
+          ? cards(more, "По теме")
+          : cards(
+              up === "company" ? steps : group("cost mounting control"),
+              "Вам пригодится",
+            )) +
+        cta,
+    );
+  }
+  const categories = ["Все статьи", ...new Set(posts.map((x) => x.category))];
+  page(
+    "blog",
+    "Журнал Glass Rollet",
+    "Практические советы по выбору, монтажу и уходу за рольставнями.",
+    hero(
+      {
+        title: "Журнал Glass Rollet",
+        image: "21",
+        intro:
+          "Как подготовить террасу к зиме и когда стоит отложить подъём полотна.",
+      },
+      btn("winter-care", "Читать о зимнем уходе"),
+      "ВЫБОР РЕДАКЦИИ　 /　 ЭКСПЛУАТАЦИЯ",
+    ) +
+      `<section class="filters">${categories.map((x, i) => `<button aria-pressed="${!i}" data-filter="${i ? x : ""}">${x}</button>`).join("")}</section>` +
+      cards(posts, "", "journal"),
+  );
+  for (const x of posts)
+    page(
+      x.id,
+      x.title,
+      x.intro,
+      `<section class="story"><small>${crumb("blog")}　 ·　 ${x.category}</small><h1>${x.title}</h1><p>${x.intro}</p>${picture(x)}${[1, 2, 3].map((i) => "<h2>" + x["h" + i] + "</h2><p>" + x["p" + i] + "</p>").join("")}${btn(x.related, "Перейти к решению ↗")}</section>` +
+        cards(
+          posts.filter((t) => t.category === x.category && t !== x).slice(0, 2),
+          "Читайте также",
+          "duo",
+        ),
+    );
+  const deadline = (x) =>
+    x ? '<div data-until="' + x.end + '" data-fallback="true">' : "<div>";
+  page(
+    "offers",
+    "Акции Glass Rollet",
+    "Сезонные предложения и условия заказа рольставней.",
+    deadline(live[0]) +
+      hero(
+        {
+          title: "Сезонные предложения",
+          image: live[0]?.image || "03",
+          intro:
+            live[0]?.intro ||
+            "Новые акции появятся здесь. Пока вы можете запросить индивидуальный расчёт.",
+        },
+        live.length ? btn(live[0].id, "Условия предложения") : measure,
+      ) +
+      cards(live.slice(1)) +
+      "</div>" +
+      cta,
+  );
+  for (const x of promotions.filter((x) => x.status === "published"))
+    page(
+      x.id,
+      x.title,
+      x.intro,
+      deadline(live.includes(x) ? x : null) +
+        hero(
+          {
+            ...x,
+            intro: live.includes(x)
+              ? x.intro
+              : "Предложение сейчас недоступно.",
+          },
+          live.includes(x) ? request(x.title) : btn("offers", "Все акции"),
+          crumb("offers"),
+        ) +
+        (live.includes(x)
+          ? '<section class="feedback"><h2>Условия предложения</h2><p>' +
+            x.terms +
+            "</p>" +
+            measure +
+            "</section>"
+          : "") +
+        "</div>" +
+        cards(steps, "Как мы работаем"),
+    );
+}

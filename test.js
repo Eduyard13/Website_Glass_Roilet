@@ -4,17 +4,20 @@ import sharp from "sharp";
 const read = (n) => fs.readFileSync(n, "utf8");
 const data = (n) => JSON.parse(read("data/" + n + ".json"));
 const pages = fs.readdirSync("dist").filter((n) => n.endsWith(".html"));
-assert.equal(pages.length, 15);
+const source = JSON.parse(read(process.env.CONTENT_FILE || 'data/editorial.json'));
+assert.equal(pages.length, 18 + source.pages.length + source.posts.length + source.promotions.filter(x=>x.status==='published').length);
 const titles = new Set();
 for (const file of pages) {
   const html = read("dist/" + file);
   assert(html.includes('<footer id="signature">') && html.includes('data-request="Обсудить ваш проект"'));
   assert.equal(html.match(/<h1>/g)?.length, 1);
-  assert.equal(html.match(/<summary[^>]*><i><\/i>/g)?.length,3);
+  assert.equal(html.match(/<summary[^>]*><i><\/i>/g)?.length,4);
+  assert.equal(html.includes('data-mode="full"'),file==="configurator.html");
+  assert(html.includes('rel="canonical"'));
   titles.add(html.match(/<title>(.*?)</)[1]);
   assert(
-    html.includes("noindex") &&
-      html.includes('base href="/Website_Glass_Roilet/"'),
+    (process.env.SITE_URL || html.includes("noindex")) &&
+      html.includes('base href="'+(process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,'/'):'/Website_Glass_Roilet/')+'"'),
   );
   assert(!/archiveOnly|8990|13500|12500|12400|12200|11800|₽/.test(html));
   for (const [, url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
@@ -53,7 +56,7 @@ for (const f of fs.readdirSync("dist").filter((f) => f.endsWith(".webp")))
   await sharp("dist/" + f)
     .resize(32)
     .toBuffer();
-console.log("15 pages, local links, photos, metadata and video pairs verified");
+console.log(pages.length,"pages, local links, photos, metadata and video pairs verified");
 
 import { NodeIO } from "@gltf-transform/core";
 import { EXTMeshoptCompression } from "@gltf-transform/extensions";
@@ -82,5 +85,9 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=12"));
+assert(read("dist/index.html").includes("app.js?v=20"));
 console.log("Decoded four GLBs, verified geometry and local maps");
+for(const file of ['index','standard','shutters','company','warranty']){
+ const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
+ assert(text.includes('2 года') && !/3 года гарантии/i.test(text),file)
+}

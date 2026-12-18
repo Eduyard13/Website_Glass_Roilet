@@ -22,7 +22,7 @@ export function start(ask) {
     tones = ["Прозрачный", "Бронза", "Серый"],
     frames = ["Антрацит", "Белый", "Коричневый", "Серебро", "Бежевый"],
     drives = ["Вручную", "Кнопкой", "Пульт"],
-    types = ["Прозрачные", "Обычные"],
+    types = ["Прозрачные", "Классические"],
     terms = ["Обсудить", "В ближайшее время", "Позже"];
   let building = num("building", 3),
     shape = num("shape", 4, building === 2 ? 3 : 2),
@@ -262,7 +262,7 @@ export function start(ask) {
     studio.insertAdjacentHTML(
       "beforeend",
       `<div class="remote"><span class="lift-title">Управление рольставнями</span><div class="lift"><button aria-label="Удерживайте для подъёма" data-hold="1"></button><input type="range" min="0" max="100" aria-label="Открытие рольставней"><button aria-label="Удерживайте для опускания" data-hold="-1"></button></div><output></output>${renderer ? '<button class="stick" aria-label="Вращение камеры, используйте стрелки"><i></i></button>' : ""}</div>
-    <div class="samples">${type ? '<div class="solid">Обычные<br>Без тонировки</div>' : tones.map((t, i) => '<button data-action="tone' + i + '" aria-pressed="' + (tone === i) + '"><i></i>' + t + "</button>").join("")}</div>`,
+    <div class="samples">${type ? '<div class="solid">Классические<br>Без тонировки</div>' : tones.map((t, i) => '<button data-action="tone' + i + '" aria-pressed="' + (tone === i) + '"><i></i>' + t + "</button>").join("")}</div>`,
     );
     const icons = {
       building0:"M2 19h20M4 19V7h16v12M2 7h20M8 7v12",

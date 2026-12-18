@@ -6,7 +6,7 @@ const menu = $("#menu"),
   request = $("#request");
 const header = $('header')
 const groups = all('#primary details')
-const wide = matchMedia('(min-width:1201px) and (hover:hover)')
+const wide = matchMedia('(min-width:1301px) and (hover:hover)')
 function collapse(except) {
   groups.forEach(d=>{ if (d!==except) d.open=false })
 }
@@ -299,3 +299,12 @@ function highlight(b){
 }
 nodes.forEach(b=>{b.onclick=b.onfocus=()=>highlight(b);if(b.closest('.drawing'))b.onmouseenter=b.onclick})
 if(nodes.length)highlight(nodes[0])
+all('.filters button').forEach(button=>button.onclick=()=>{
+  all('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+  all('.journal [data-category]').forEach(item=>item.hidden=!!button.dataset.filter && button.dataset.filter!==item.dataset.category)
+})
+const moscowDay = new Date(Date.now()+10800000).toISOString().slice(0,10)
+for (const el of all('[data-until]')) if(el.dataset.until < moscowDay){
+  if(el.dataset.fallback)el.innerHTML='<section><h1>Сезонные предложения</h1><p>Предложение завершено. Свяжитесь с нами для индивидуального расчёта.</p><a class="btn" href="contacts.html">Связаться с нами</a></section>'
+  else el.remove()
+}

@@ -18,7 +18,10 @@ if(hero){
  const change=d=>{slide=(slide+d+3)%3;const x=find([2,13,1][slide]);hero.poster=x.cover;hero.src=x.src;play(hero)}
  $('[data-next]').onclick=()=>change(1);$('[data-prev]').onclick=()=>change(-1)
  $('[data-watch]').onclick=()=>openItem(find([2,13,1][slide]))
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){hero.autoplay=false;hero.pause()}
+ // Start the hero immediately, muted and inline, without a visitor gesture.
+ // Keep the Pause and Enable sound controls available throughout playback.
+ hero.defaultMuted=true;hero.muted=true;hero.playsInline=true;hero.autoplay=true
+ hero.play().then(sync,sync)
  sync()
 }else $('[data-layout]').onclick=e=>{
  const b=e.currentTarget,even=grid.classList.toggle('even');b.textContent=even?'◫　Коллекция':'⊞　Сетка';b.setAttribute('aria-pressed',even)

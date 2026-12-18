@@ -5,7 +5,7 @@ const read = (n) => fs.readFileSync(n, "utf8");
 const data = (n) => JSON.parse(read("data/" + n + ".json"));
 const pages = fs.readdirSync("dist").filter((n) => n.endsWith(".html"));
 const source = JSON.parse(read(process.env.CONTENT_FILE || 'data/editorial.json'));
-assert.equal(pages.length, 20 + source.pages.length + source.posts.length + source.promotions.filter(x=>x.status==='published').length);
+assert.equal(pages.length, 20 + source.pages.length + source.posts.length + JSON.parse(read(process.env.PROMOTIONS_FILE || 'data/promotions.json')).filter(x=>x.status==='published').length);
 const titles = new Set();
 for (const file of pages) {
   const html = read("dist/" + file);
@@ -85,7 +85,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=25"));
+assert(read("dist/index.html").includes("app.js?v=26"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company','warranty']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -102,4 +102,11 @@ for(const id of destinations){
  const html=read('dist/'+id+'.html');
  assert(html.includes('<h1'));
  if(!['catalog','shutters','standard'].includes(id))assert(html.includes('class="choiceGuide"'),id);
+}
+const offers=JSON.parse(read(process.env.PROMOTIONS_FILE || 'data/promotions.json'));
+for(const x of offers){
+ const isPublic=x.status==='published';
+ assert.equal(read('dist/offers.html').includes('data-offer="'+x.id+'"'),isPublic);
+ assert.equal(read('dist/index.html').includes('data-banner="'+x.id+'"'),isPublic);
+ if(isPublic)assert(read('dist/'+x.id+'.html').includes('data-detail="'+x.id+'"'));
 }

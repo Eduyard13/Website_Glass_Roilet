@@ -16,7 +16,16 @@ const encode = (o) =>
       : o && typeof o === "object"
         ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, encode(v)]))
         : o;
-const { pages, posts, promotions, reviews, prices, seo } = encode(data);
+const { pages, posts, reviews, prices, seo } = encode(data);
+const promotions = encode(JSON.parse(fs.readFileSync(process.env.PROMOTIONS_FILE || "data/promotions.json","utf8")));
+const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(s).toISOString().slice(0,10)===s;
+for(const x of promotions){
+  if(!validDate(x.start)||!validDate(x.end)||x.start>x.end||!Number.isInteger(x.priority)||
+     !["published","draft"].includes(x.status)||!["new-year","spring","summer","autumn","winter","standard"].includes(x.season)||
+     !x.label||!x.intro||!x.terms||!x.benefit||!x.description) throw Error("Invalid promotion "+x.id);
+}
+const published = promotions.filter(x=>x.status==="published").sort((a,b)=>b.priority-a.priority||b.start.localeCompare(a.start)||a.id.localeCompare(b.id));
+const calendar = safe(JSON.stringify(published.map(({id,start,end,season})=>({id,start,end,season}))));
 const all = [...pages, ...posts, ...promotions];
 const reserved = new Set([
   "catalog",
@@ -44,10 +53,8 @@ for (const item of all) {
 }
 const by = (id) => all.find((x) => x.id === id);
 const today = new Date(Date.now() + 10800000).toISOString().slice(0, 10);
-const live = promotions.filter(
-  (x) => x.status === "published" && x.start <= today && today <= x.end,
-);
-const selected = live.find((x) => x.home);
+const live = published.filter(x=>x.start<=today && today<=x.end);
+const selected = live[0];
 const group = (key) => key.split(" ").map(by);
 const home = group("terrace veranda gazebo cottage windows doors"),
   business = group("cafe shops business"),
@@ -109,7 +116,7 @@ export function navigation(name) {
       '<a href="photos.html">Фотогалерея</a><a href="videos.html">Видеогалерея</a>',
     ) +
     entry("services", "Услуги", work.map(label).join("")) +
-    entry("offers", "Акции") +
+    entry("offers", "Акции").replace("<a ",`<a data-calendar="${calendar}" `) +
     entry("blog", "Блог") +
     entry(
       "company",
@@ -204,11 +211,17 @@ const reviewBlock = reviews
   .map((x) => `<blockquote>${x.text}<br>— ${x.author}</blockquote>`)
   .join("");
 const related = (id) => posts.filter((x) => x.related === id);
-const promo = x=>`<form class="gift" data-until="${x.end}">
-<div><small>ЗИМНЕЕ ПРЕДЛОЖЕНИЕ</small><strong>${x.title}</strong><a href="offers.html">Все акции ↗</a></div>
+const dateText = value => new Date(value).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+const period = x => `С ${dateText(x.start)} по ${dateText(x.end)} включительно`;
+const banner = (x,detail) => `<div class="ribbon" data-banner="${x.id}" data-season="${x.season}" ${!detail&&x!==selected?"hidden":""}>
+<small>${x.label}</small><strong>${x.title}</strong>
+${detail?anchor("offers","Все акции ↗"):anchor(x.id,"Условия акции ↗")+'<a class="otherOffers" href="offers.html" '+(live.length<2?'hidden':'')+'>Все акции ↗</a>'}
+${x.season==="new-year"?'<i aria-hidden="true">✦</i><i aria-hidden="true">✧</i><i aria-hidden="true">✦</i>':""}</div>`;
+const promo = x=>`<form class="gift" data-detail="${x?.id||''}">
+${x?banner(x,true):published.map(item=>banner(item,false)).join("")+`<div data-banner="" ${selected?"hidden":""}><small>Индивидуальный расчёт</small><strong>Узнайте стоимость вашего проекта</strong><a href="catalog.html">Выбрать рольставни ↗</a></div>`}
 <label>ФИО<input name="name" autocomplete="name" required maxlength="100" placeholder="Как к вам обращаться"></label>
 <label>Телефон<input type="tel" autocomplete="tel" name="tel" required maxlength="25" placeholder="+7 (___) ___-__-__"></label>
-<button>Оставить заявку ↗</button>
+<button>Оставить заявку ↗︎</button>
 <label class="permission"><input type="checkbox" required>Согласен на обработку персональных данных для обратной связи</label>
 <span>Откроется почта. Отправьте готовое письмо.</span></form>`;
 export const extraCatalog = () =>
@@ -258,7 +271,7 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
         request("Расчёт стоимости") +
           anchor("catalog", "Наши решения", "btn line"),
         "МОСКВА И ОБЛАСТЬ　 /　 С 2012 ГОДА",
-      ).replace('class="panorama"','class="panorama front"').replace("</div></div>", "</div>"+(selected?promo(selected):"")+"</div>") +
+      ).replace('class="panorama"','class="panorama front"').replace("</div></div>", "</div>"+promo()+"</div>") +
       facts +
       cards(systems, "Выберите полотно", "duo") +
       cards(
@@ -387,51 +400,25 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
           "duo",
         ),
     );
-  const deadline = (x) =>
-    x ? '<div data-until="' + x.end + '" data-fallback="true">' : "<div>";
-  page(
-    "offers",
-    "Акции Glass Rollet",
-    "Сезонные предложения и условия заказа рольставней.",
-    deadline(live[0]) +
-      hero(
-        {
-          title: "Сезонные предложения",
-          image: live[0]?.image || "03",
-          intro:
-            live[0]?.intro ||
-            "Новые акции появятся здесь. Пока вы можете запросить индивидуальный расчёт.",
-        },
-        live.length ? btn(live[0].id, "Условия предложения") : measure,
-      ) +
-      cards(live.slice(1)) +
-      "</div>" +
-      cta("offers"),
-  );
-  for (const x of promotions.filter((x) => x.status === "published"))
-    page(
-      x.id,
-      x.title,
-      x.intro,
-      deadline(live.includes(x) ? x : null) +
-        hero(
-          {
-            ...x,
-            intro: live.includes(x)
-              ? x.intro
-              : "Предложение сейчас недоступно.",
-          },
-          live.includes(x) ? request(x.title) : btn("offers", "Все акции"),
-          crumb("offers"),
-        ) +
-        (live.includes(x)
-          ? '<section class="feedback"><h2>Условия предложения</h2><p>' +
-            x.terms +
-            "</p>" +
-            measure +
-            "</section>"
-          : "") +
-        "</div>" +
-        cards(steps, "Как мы работаем"),
-    );
+  page("offers","Акции Glass Rollet","Сезонные предложения и условия заказа рольставней.",
+    hero({title:"Акции и специальные предложения",image:"03",intro:"Выберите предложение для своего проекта или запросите индивидуальный расчёт."},
+      '<a class="btn" href="offers.html#current">Посмотреть предложения ↓</a>',"GLASS ROLLET　 /　 АКЦИИ")+
+    `<section id="current" class="offerBoard">
+    <div data-empty ${selected?"hidden":""}><small>GLASS ROLLET</small><h2>Сейчас действующих акций нет</h2><p>Здесь появятся новые сезонные предложения. Уже сейчас можно обсудить размеры и комплектацию с нашим специалистом.</p></div>
+    <div data-list ${selected?"":"hidden"}><h2>Актуальные предложения</h2><div class="offerGrid">${published.map(x=>`
+    <a href="${x.id}.html" data-offer="${x.id}" data-season="${x.season}" class="offerTile ${selected===x?'featured':''}" ${live.includes(x)?'':'hidden'}>
+    ${picture(x,true)}<div><small>${x.label}<em> · Главное предложение</em></small><h3>${x.title}</h3><p>${x.benefit}</p><time datetime="${x.end}">По ${dateText(x.end)} включительно</time><b>Условия акции ↗</b></div></a>`).join("")}</div></div></section>`+
+    studioPanelForQuote());
+  for(const x of published){
+    const active=live.includes(x);
+    page(x.id,x.title,x.intro,
+      `<div data-campaign="${x.id}">`+
+      hero({...x,intro:""},`<div data-active ${active?"":"hidden"}><p>${x.intro}</p><a class="btn" href="${x.id}.html#participate">Оставить заявку ↓</a></div>
+      <div data-inactive ${active?"hidden":""}><p>Предложение сейчас недоступно.</p>${btn("offers","Все акции")}</div>`,crumb("offers"))+
+      `<div data-active ${active?"":"hidden"}><section class="campaignInfo"><small>${x.label}　 /　 ${period(x)}</small><h2>${x.benefit}</h2><div><p>${x.description}</p><div><h3>Как принять участие</h3><p>${x.terms}</p></div></div></section>
+      <div class="campaignForm" id="participate">${promo(x)}</div></div></div>`+cards(steps,"Как мы работаем"));
+  }
+}
+function studioPanelForQuote(){
+  return `<section class="invitation quotePanel"><div><small>Индивидуальный расчёт</small><h2>Обсудим ваш проект?</h2></div><div><p>Подберём полотно и управление под ваши размеры и подготовим смету.</p>${request("Индивидуальный расчёт")}</div></section>`;
 }

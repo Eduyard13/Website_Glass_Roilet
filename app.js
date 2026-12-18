@@ -310,20 +310,42 @@ all('.filters button').forEach(button=>button.onclick=()=>{
   all('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
   all('.journal [data-category]').forEach(item=>item.hidden=!!button.dataset.filter && button.dataset.filter!==item.dataset.category)
 })
-const moscowDay = new Date(Date.now()+10800000).toISOString().slice(0,10)
-for (const el of all('[data-until]')) if(el.dataset.until < moscowDay){
-  if(el.dataset.fallback)el.innerHTML='<section><h1>Сезонные предложения</h1><p>Предложение завершено. Свяжитесь с нами для индивидуального расчёта.</p><a class="btn" href="contacts.html">Связаться с нами</a></section>'
-  else el.remove()
+const offerMenu=$('[data-calendar]')
+const schedule=JSON.parse(offerMenu.dataset.calendar)
+function refreshOffers(){
+ const day=new Date(Date.now()+10800000).toISOString().slice(0,10)
+ const active=schedule.filter(x=>x.start<=day && day<=x.end)
+ const first=active[0]?.id||""
+ offerMenu.classList.toggle("holiday",active.some(x=>x.season==="new-year"))
+ all(".gift:not([data-detail=''])").forEach(f=>f.closest("[data-campaign]").querySelectorAll("[data-active],[data-inactive]").forEach(el=>{
+   el.hidden=active.some(x=>x.id===f.dataset.detail)===el.hasAttribute("data-inactive")
+ }))
+ all('.gift[data-detail=""] [data-banner]').forEach(el=>el.hidden=el.dataset.banner!==first)
+ all('.otherOffers').forEach(el=>el.hidden=active.length<2)
+ all('[data-empty]').forEach(el=>el.hidden=!!first)
+ all('[data-list]').forEach(el=>el.hidden=!first)
+ all('[data-offer]').forEach(el=>{
+   el.hidden=!active.some(x=>x.id===el.dataset.offer)
+   el.classList.toggle('featured',el.dataset.offer===first)
+ })
 }
+refreshOffers()
+window.addEventListener("pageshow",refreshOffers)
+document.addEventListener("visibilitychange",refreshOffers)
+setInterval(refreshOffers,60000)
 
 if(location.pathname.endsWith('/projects.html')&&['#photos','#video'].includes(location.hash))location.replace(location.hash==='#photos'?'photos.html':'videos.html')
 const gift=$('.gift')
 if(gift)gift.onsubmit=e=>{
  e.preventDefault()
+ const current=gift.querySelector('[data-banner]:not([hidden])')
+ refreshOffers()
+ if(!current||current.hidden||gift.closest('[hidden]'))return show("Предложение изменилось. Проверьте условия перед отправкой.")
+ const topic=current.querySelector("strong").textContent
  const form=new FormData(gift),name=form.get('name').trim(),tel=form.get('tel').trim()
  if(!name||!/^[+0-9 ()-]+$/.test(tel)||!/^([78]?\d{10})$/.test(tel.replace(/\D/g,'')))return show("Проверьте ФИО и номер телефона с кодом города или оператора.")
- const body=['Зимнее предложение',name,tel,'Прошу связаться со мной для расчёта.'].join('\n')
- const href='mailto:vdomrol@yandex.ru?subject='+encodeURIComponent('Заявка на зимнее предложение')+'&body='+encodeURIComponent(body)
+ const body=[topic,name,tel,'Прошу связаться со мной для расчёта.'].join('\n')
+ const href='mailto:vdomrol@yandex.ru?subject='+encodeURIComponent('Заявка — '+topic)+'&body='+encodeURIComponent(body)
  show('<h2>Подтвердите отправку в почте</h2><p>Если приложение не открылось, скопируйте заявку и отправьте её на vdomrol@yandex.ru.</p><pre></pre><a class="btn">Открыть почту</a> <button id="copy">Скопировать заявку</button>')
  popup.querySelector('pre').textContent=body
  popup.querySelector('a').href=href

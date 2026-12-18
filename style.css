@@ -2002,9 +2002,9 @@ section.invitation+section{padding-top:64px}
  .edition .visual{position:absolute;inset:0;z-index:-1;min-height:0}
  .edition .visual:after{background:linear-gradient(90deg,#031e24cc,#0423269e 40%,transparent 80%)}
 }
-.panorama .gift{display:grid;grid-template-columns:1.25fr 1fr 1fr auto;align-items:end;gap:12px 22px;width:min(90%,1360px);margin:0 auto 34px;padding:24px 30px;background:#fcf9f1f5;color:#10383b;border:1px solid #fff9;border-radius:20px;box-shadow:0 10px 32px #0423263d;backdrop-filter:blur(16px)}
+.gift{display:grid;grid-template-columns:1.25fr 1fr 1fr auto;align-items:end;gap:12px 22px;width:min(90%,1360px);margin:0 auto 34px;padding:24px 30px;background:#fcf9f1f5;color:#10383b;border:1px solid #fff9;border-radius:20px;box-shadow:0 10px 32px #0423263d;backdrop-filter:blur(16px)}
 .gift>div{grid-row:span 2;display:grid;gap:6px;align-self:center}
-.front .gift small,.answers small,.notes small,.sources small{font:650 11px Inter;letter-spacing:.13em;color:#87552d;text-shadow:none}
+.gift small,.answers small,.notes small,.sources small{font:650 11px Inter;letter-spacing:.13em;color:#87552d;text-shadow:none}
 .gift strong{font:700 clamp(20px,1.6vw,27px)/1.14 Manrope;letter-spacing:-.03em}
 .gift a{color:#80512f;font-weight:600;font-size:14px;justify-self:start}
 .gift label{display:grid;gap:4px;font:600 14px Inter}
@@ -2012,8 +2012,8 @@ section.invitation+section{padding-top:64px}
 .gift label.permission{display:flex;align-items:center;gap:8px;grid-column:2/4}
 .gift label.permission,.gift>span{font:400 12px/1.45 Inter;color:#425952}
 .gift .permission input{width:17px;height:17px;flex:none;accent-color:#10383b}
-.panorama .gift button{margin:0;background:#10383b;color:white;border:0;justify-content:center}
-.panorama .gift button:hover{background:#d9b690;color:#10383b}
+.panorama .gift button,.campaignForm .gift button{margin:0;background:#10383b;color:white;border:0;justify-content:center}
+.panorama .gift button:hover,.campaignForm .gift button:hover{background:#d9b690;color:#10383b}
 .answers>div{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .answers h2{margin-top:14px}
 .answers details{margin:0;padding:0;border:1px solid #ac855431;border-radius:15px;background:#fff;box-shadow:0 6px 22px #10383b06;transition:.24s;overflow:hidden}
@@ -2029,12 +2029,12 @@ section.invitation+section{padding-top:64px}
 .sources{display:grid;justify-items:start;gap:12px;margin-top:40px;padding-top:22px;border-top:1px solid #b993655c;font-size:15px}
 .notes a,.sources a{font-weight:600}
 @media(max-width:1100px){
- .panorama .gift{grid-template-columns:1fr 1fr;gap:14px}
+ .gift{grid-template-columns:1fr 1fr;gap:14px}
  .gift>div,.gift label.permission{grid-row:auto;grid-column:1/-1}
  .answers>div{grid-template-columns:1fr}
 }
 @media(max-width:670px){
- .panorama .gift{grid-template-columns:100%;padding:20px}
+ .gift{grid-template-columns:100%;padding:20px}
  .answers summary{padding:16px;gap:9px}
  .answers details p,.answers details a{margin:0 16px 16px}
  .front>img{filter:saturate(1.12)}
@@ -2119,3 +2119,44 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
  .collectionHero .cover.panorama>div:first-child{padding:257px 0 36px}
  .collectionHero .visual img{height:300px;object-position:center 55%}
 }
+[data-season]{--tint:#eee5d7;--edge:#ae875e}
+[data-season="spring"]{--tint:#e1edd6;--edge:#698353}
+[data-season="summer"]{--tint:#ffedc5;--edge:#c59332}
+[data-season="autumn"]{--tint:#f5ddcb;--edge:#aa5d30}
+[data-season="winter"]{--tint:#e0e9ed;--edge:#708b96}
+[data-season="new-year"]{--tint:#f4e3bf;--edge:#ba914d}
+.gift .ribbon{position:relative;overflow:hidden;padding:15px 25px 15px 17px;border-radius:13px;border:1px solid var(--edge);background:linear-gradient(115deg,#fffaf0,var(--tint));align-self:stretch;align-content:center}
+.gift small{margin:0 0 3px;text-transform:uppercase}
+.gift .ribbon strong{font-size:clamp(19px,1.52vw,25px);text-wrap:balance}
+.ribbon i{position:absolute;right:9px;top:10%;color:#ac7720;font-style:normal;text-shadow:0 0 9px #f4ba4e}
+.ribbon i:nth-last-child(2){right:16px;top:73%;font-size:12px;animation-delay:-2s}
+.ribbon i:last-child{top:48%;font-size:9px;animation-delay:-1s}
+.ribbon[data-season="new-year"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#fff9 50%,transparent 65%);transform:translateX(-130%)}
+#primary a.holiday:after{content:"✦";color:#c69946;margin-left:3px;font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+ .ribbon[data-season="new-year"]{animation:lit 5s ease-in-out infinite}
+ .ribbon[data-season="new-year"]:after{animation:shine 10s infinite}
+ .ribbon i{animation:glint 3.8s ease-in-out infinite}
+ @keyframes glint{50%{opacity:.3;transform:scale(.75)}}
+ @keyframes shine{0%,75%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+ @keyframes lit{0%,100%{box-shadow:0 0 9px #dca54945}50%{box-shadow:0 0 20px #dca54988}}
+}
+#current,#participate{scroll-margin-top:106px}
+.offerGrid,.campaignInfo>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+.offerTile{display:grid;grid-template-rows:auto 1fr;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#fff,var(--tint));box-shadow:0 12px 35px #10383b0e;transition:.24s}
+.offerTile:hover,.offerTile:focus-visible{transform:translateY(-4px);text-decoration:none;box-shadow:0 16px 38px #10383b22}
+.offerTile img{width:100%;height:100%;object-fit:cover;aspect-ratio:1.75}
+.offerTile>div{padding:clamp(24px,3.3vw,52px);align-self:center}
+.offerTile small,.campaignInfo small{text-transform:uppercase;font:600 12px/1.6 Inter;letter-spacing:.11em}
+.offerTile em{font-style:normal}
+.offerTile:not(.featured) em{display:none}
+.offerTile.featured{grid-column:1/-1;grid-template-columns:1.1fr 1fr;grid-template-rows:auto}
+.offerTile h3{font-size:clamp(26px,2.4vw,36px);text-wrap:balance}
+.offerTile.featured h3{font-size:clamp(32px,3.35vw,54px)}
+.offerTile time{display:block;color:#526361;font-size:14px}
+.offerTile b{display:inline-block;font:600 16px Inter;letter-spacing:0;border-bottom:1px solid var(--edge);padding-bottom:6px;margin:26px 0 0}
+.campaignInfo p{margin:0;line-height:1.6}
+.campaignForm .gift{box-shadow:0 12px 36px #10383b12;background:#ede8df;border-color:#d6c6af}
+.quotePanel{margin-bottom:56px}
+.quotePanel button{background:#fbf5eb;color:var(--pine)}
+@media(max-width:850px){.offerGrid,.offerTile.featured,.campaignInfo>div{grid-template-columns:100%}.offerTile img{height:auto}}

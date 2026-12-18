@@ -18,6 +18,12 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Restore approved Cinema media
+        run: |
+          archive="$RUNNER_TEMP/GlassRollet-Cinema-Media.zip"
+          curl --fail --location --retry 3 --output "$archive" https://github.com/Eduyard13/Website_Glass_Roilet/releases/download/cinema-media-2026-12-18/GlassRollet-Cinema-Media.zip
+          echo "abb0844340937b494ed2df10b6b707cf06bc69c5bc67b95aed9ae4ef722baa2d  $archive" | sha256sum --check
+          unzip -q -o "$archive" -d .
       - run: npm ci
       - run: npm run build
       - run: npm test

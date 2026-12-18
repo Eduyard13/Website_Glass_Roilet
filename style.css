@@ -2057,3 +2057,27 @@ section.invitation+section{padding-top:64px}
 .driveCases .project:only-child{grid-column:1/-1}
 .driveCases .project:only-child img{max-height:420px;object-fit:contain;background:#ede7dc}
 @media(max-width:760px){.choiceGuide>div,.driveCases>div{grid-template-columns:minmax(0,1fr)}}
+
+/* Studio and local service invitations */
+section.invitation,.nextStep{display:grid;gap:clamp(16px,2vw,32px)}
+section.invitation{grid-template-columns:1fr 1.15fr;align-items:center;background:radial-gradient(ellipse at 2% 120%,#396664,transparent 58%),linear-gradient(115deg,#10383b,#184649);gap:clamp(24px,4vw,70px)}
+section.invitation>div+div{padding-left:clamp(24px,4vw,70px);border-left:1px solid #d7ba8e80}
+section.invitation small,.nextStep small{font:600 12px/1.5 Inter,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#ebc99c;margin:0 0 18px}
+section.invitation h2,.nextStep h2{display:block;font:550 clamp(29px,3vw,46px)/1.12 Manrope,sans-serif;letter-spacing:-.04em;margin:0;text-wrap:balance}
+section.invitation h2:after,.nextStep h2:after{display:none}
+section.invitation p,.nextStep p{font:400 clamp(16px,1.25vw,19px)/1.6 Inter,sans-serif;letter-spacing:normal;max-width:54ch;margin:0 0 20px;color:#edf4ef}
+section.invitation .btn,.nextStep :is(button,.btn){margin:0;border-radius:9px;padding:15px 23px;font:600 16px/1.4 Inter,sans-serif;transition:background .22s,transform .22s}
+section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.nextStep>div{display:flex;flex-direction:column;align-items:start;gap:28px;position:relative;isolation:isolate;overflow:hidden;padding:clamp(24px,3.3vw,52px);border-radius:20px;background:linear-gradient(125deg,#f6f1e8,#ede3d2);border:1px solid #a4876238}
+.nextStep .bookingPanel{background:linear-gradient(120deg,#edf0e8,#d9e3da);justify-content:space-between}
+.nextStep>div:before{content:"";position:absolute;z-index:-1;right:-46px;top:-50px;width:185px;height:185px;background:repeating-radial-gradient(circle,#92623725 0 1px,transparent 1px 14px);mask-image:linear-gradient(225deg,black,transparent 75%)}
+.nextStep .bookingPanel:before{background:repeating-linear-gradient(145deg,#10383b27 0 1px,transparent 1px 11px)}
+.nextStep small{color:#82532e}
+.nextStep p{color:#355454;margin:14px 0 0}
+.nextStep .regionPanel{display:block}
+.regionPanel>div{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:30px}
+.regionPanel a{font:600 16px/1.5 Inter,sans-serif;padding-block:8px}
+.regionPanel a:is(:hover,:focus-visible){text-decoration:none;color:#804723}
+.nextStep :is(button,.btn):hover,section.invitation .btn:hover{transform:translateY(-2px)}
+@media(min-width:850px){.nextStep .bookingPanel:only-child{flex-direction:row;align-items:center}.bookingPanel:only-child p{max-width:62ch}.bookingPanel:only-child :is(button,.btn){flex:none}}
+@media(max-width:850px){section.invitation{grid-template-columns:1fr}section.invitation>div+div{padding:22px 0 0;border:0;border-top:1px solid #d7ba8e80}}

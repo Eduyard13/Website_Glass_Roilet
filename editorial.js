@@ -223,6 +223,25 @@ export const reading = (id) =>
     "Полезно знать",
   );
 export const metadata = seo;
+const studioCopy = {
+  index:["Соберите свою террасу в 3D","Выберите стороны, оттенок и управление. Укажите размеры, чтобы передать нам готовую конфигурацию."],
+  terrace:["Сравните варианты для террасы","Задайте ширину пролётов и посмотрите, как меняется вид на сад при разных оттенках полотна."],
+  veranda:["Подберите полотно для веранды","Сравните прозрачный, бронзовый и серый оттенки рядом с отделкой веранды. Проверьте сочетание с цветом направляющих."],
+  gazebo:["Посмотрите беседку со всех сторон","Отметьте стороны, которые хотите закрыть, и поверните модель. Проверьте, где удобнее оставить вход."],
+  cottage:["Согласуйте цвета фасада","На примере террасы сравните сочетания полотна и профиля. Выбранные цвета можно обсудить и для других проёмов дома."],
+  windows:["Сравните оттенки профиля","Посмотрите на примере террасы, как сплошное полотно сочетается с отделкой. Для расчёта на окна укажите размеры каждого проёма."],
+  doors:["Подберите отделку для входа","На модели террасы выберите цвет полотна и направляющих. Ширину прохода и место под короб проверим при замере двери."],
+  cafe:["Спланируйте летнюю площадку","На модели террасы задайте секции по периметру зала. Сравните, как выглядят открытые и закрытые пролёты со стороны улицы."],
+  shops:["Открытая или закрытая витрина?","На примере террасы сравните обзор через прозрачные рольставни и сплошное полотно. Для витрины уточним размеры по вашему фасаду."],
+  business:["Разделите проём на секции","Попробуйте разные размеры секций на модели террасы. Для расчёта по вашему помещению пригодится план рабочих мест."],
+  manual:["Примерьте ручное управление","Задайте размеры и количество полотен. На этапе расчёта проверим, удобно ли будет поднимать каждую секцию вручную."],
+  automatic:["Выберите управление с пульта","Укажите число секций и размеры проёмов. По этим параметрам подберём приводы и обсудим, какие полотна объединить в группы."],
+  equipment:["Соберите комплектацию","Подберите полотно, цвет профиля и управление. Проверьте размеры и количество изделий в итоговой конфигурации."]
+};
+function studioPanel(id, query=""){
+  const [heading,text]=studioCopy[id];
+  return `<section class="invitation"><div><small>Glass Rollet　 /　 3D-студия</small><h2>${heading}</h2></div><div><p>${text}</p>${prices[id] ? `<p>${prices[id]}</p>` : ""}<a class="btn" href="configurator.html${query?'?'+query:''}">${query?'Настроить в 3D':'Открыть 3D-студию'} ↗</a></div></section>`;
+}
 export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
   const main = {
     title: "Рольставни для дома и бизнеса",
@@ -249,11 +268,11 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
       `<section class="survey">${picture(by("equipment"), true)}<div><small>УСТРОЙСТВО СИСТЕМЫ</small><h2>Что скрывает короб</h2><p>При подъёме прозрачные ламели наматываются на вал. Посмотрите, как мы соединяем полотно и что помогает ему двигаться ровно.</p><a class="btn" href="shutters.html#scene">Изучить конструкцию</a></div></section>
  <section><h2>Наши проекты</h2><div class="two">${card(p[0], 0) + card(p[2], 2)}</div>${btn("projects", "Все проекты")}</section>` +
       cards(steps, "От замера до установки") +
-      `<section class="invitation"><h2>Соберите свою террасу в 3D</h2><p>Выберите стороны, оттенок и управление. Укажите размеры, чтобы передать нам готовую конфигурацию.</p>${btn("configurator", "Открыть 3D-студию")}</section>` +
+      studioPanel("index") +
       cards(group("winter-care terrace-guide cost"), "Журнал Glass Rollet") +
       faq +
-      `<section class="feedback"><h2>Работаем в Москве и области</h2>${reviewBlock}<a href="contacts.html#map">Карта выезда ↗</a>　${anchor("reviews", "Оставить отзыв ↗")}</section>` +
-      cta,
+      reviewBlock +
+      cta("index"),
   );
   page(
     "services",
@@ -269,7 +288,7 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
       measure,
     ) +
       cards(work, "Наши услуги", "duo") +
-      cta,
+      cta("services"),
   );
   for (const x of pages) {
     const id = x.id,
@@ -324,7 +343,7 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
         (["manual","automatic"].includes(id) ? `<section class="driveCases"><h2>Управление на примере наших работ</h2><div>${(id==="manual"?[3]:[0,2]).map(i=>card(p[i],i)).join("")}</div></section>` : "") +
         (id === "reviews" ? reviewBlock : "") +
         (catalog
-          ? `<section class="invitation"><h2>Сравните варианты</h2><p>${prices[id] || "Для расчёта учитываем размеры, количество секций, тип управления и способ монтажа. В студии можно сравнить полотна на примере террасы."}</p><a class="btn" href="configurator.html?${pref}">Настроить в 3D</a></section>`
+          ? studioPanel(id,pref)
           : "") +
         `<section class="feedback"><h2>${x.question}</h2><p>${x.answer}</p></section>` +
         (catalog ? cards(systems, "Варианты полотна", "duo") : "") +
@@ -335,7 +354,7 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
               up === "company" ? steps : group("cost mounting control"),
               "Вам пригодится",
             )) +
-        cta,
+        cta(id),
     );
   }
   const categories = ["Все статьи", ...new Set(posts.map((x) => x.category))];
@@ -387,7 +406,7 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
       ) +
       cards(live.slice(1)) +
       "</div>" +
-      cta,
+      cta("offers"),
   );
   for (const x of promotions.filter((x) => x.status === "published"))
     page(

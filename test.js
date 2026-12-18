@@ -50,8 +50,7 @@ assert.equal(index.match(/data-case="[0-5]"/g).length,6);
 assert(!index.includes('class="cases"'));
 for(const [,files] of index.matchAll(/data-pics="([^"]+)"/g))
  for(const file of files.split(','))assert(fs.existsSync('dist/v3.1/'+file),file);
-assert.equal(index.match(/class="video"/g).length, 12);
-for (const v of data("videos")) assert(index.includes(v.url));
+for(const [id] of data("films"))for(const ext of ["mp4","webp"])assert(fs.existsSync("dist/cinema/"+id+"."+ext))
 for (const f of fs.readdirSync("dist").filter((f) => f.endsWith(".webp")))
   await sharp("dist/" + f)
     .resize(32)
@@ -93,7 +92,7 @@ for(const file of ['index','standard','shutters','company','warranty']){
 }
 assert(!read('dist/projects.html').includes('class="albums"'))
 assert.equal(read('dist/photos.html').match(/data-pics=/g).length,42)
-assert.equal(read('dist/videos.html').match(/class="video"/g).length,12)
+assert.equal(new Set(data("films").map(x=>x[0])).size,32)
 for(const post of source.posts) assert(read('dist/'+post.id+'.html').includes('class="sources"'))
 const catalogLinks = read('dist/catalog.html').split('flyout menu-catalog">')[1].split('</details>')[0];
 const destinations = [...catalogLinks.matchAll(/href="([a-z-]+).html"/g)].map(m=>m[1]);

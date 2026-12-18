@@ -11,6 +11,7 @@ function collapse(except) {
   groups.forEach(d=>{ if (d!==except) d.open=false })
 }
 function closeMenu(){
+  clearTimeout(timer)
   collapse()
   nav.classList.remove('open')
   menu.setAttribute('aria-expanded','false')
@@ -28,11 +29,15 @@ for(const d of groups){
   d.parentElement.onpointerenter=e=>{
     if(!wide.matches||e.pointerType!=='mouse')return
     clearTimeout(timer)
-    collapse(d)
-    d.open=true; d.dataset.hover='1'
+    const reveal=()=>{
+      collapse(d)
+      d.open=true; d.dataset.hover='1'
+    }
+    if(!d.open && groups.some(other=>other.open)) timer=setTimeout(reveal,320)
+    else reveal()
   }
   d.parentElement.onpointerleave=()=>{
-    if(wide.matches) timer=setTimeout(()=>d.open=false,180)
+    if(wide.matches){clearTimeout(timer); timer=setTimeout(()=>collapse(),400)}
   }
   d.querySelector('summary').onclick=e=>{
     if(wide.matches && e.detail && d.open && d.dataset.hover)e.preventDefault()
@@ -44,6 +49,7 @@ for(const d of groups){
 }
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return
+  clearTimeout(timer)
   const d=nav.querySelector('details[open]')
   if(d){d.open=false;d.querySelector('summary').focus()}
   else if(nav.classList.contains('open')){closeMenu();menu.focus()}

@@ -288,8 +288,8 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
       gazebo: "09 04 21",
       cottage: "03 11 18",
       windows: "31 32",
-      doors: "13 28",
-      automatic: "08 01",
+      doors: "28 32",
+
       equipment: "22 24",
     }[id];
     const album = examples
@@ -320,6 +320,8 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
       x.intro,
       hero(x, detail, crumb(up)) +
         `<section class="pairText"><div><small>01　 /　 ${catalog ? "ЗАДАЧА" : "ПЕРВЫЙ ШАГ"}</small><p>${x.first}</p></div><div><small>02　 /　 ${catalog ? "ПОДБОР" : "ДЕТАЛИ"}</small><p>${x.second}</p></div></section>` +
+        (x.selection ? `<section class="choiceGuide"><h2>${x.selection[0]}</h2><div>${[1,3].map(i=>`<article><small>0${(i+1)/2}　 /　 ${x.label}</small><h3>${x.selection[i]}</h3><p>${x.selection[i+1]}</p></article>`).join("")}</div></section>` : "") +
+        (["manual","automatic"].includes(id) ? `<section class="driveCases"><h2>Управление на примере наших работ</h2><div>${(id==="manual"?[3]:[0,2]).map(i=>card(p[i],i)).join("")}</div></section>` : "") +
         (id === "reviews" ? reviewBlock : "") +
         (catalog
           ? `<section class="invitation"><h2>Сравните варианты</h2><p>${prices[id] || "Для расчёта учитываем размеры, количество секций, тип управления и способ монтажа. В студии можно сравнить полотна на примере террасы."}</p><a class="btn" href="configurator.html?${pref}">Настроить в 3D</a></section>`

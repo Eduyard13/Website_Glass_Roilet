@@ -85,7 +85,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=23"));
+assert(read("dist/index.html").includes("app.js?v=24"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company','warranty']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -95,3 +95,11 @@ assert(!read('dist/projects.html').includes('class="albums"'))
 assert.equal(read('dist/photos.html').match(/data-pics=/g).length,42)
 assert.equal(read('dist/videos.html').match(/class="video"/g).length,12)
 for(const post of source.posts) assert(read('dist/'+post.id+'.html').includes('class="sources"'))
+const catalogLinks = read('dist/catalog.html').split('flyout menu-catalog">')[1].split('</details>')[0];
+const destinations = [...catalogLinks.matchAll(/href="([a-z-]+).html"/g)].map(m=>m[1]);
+assert.equal(new Set(destinations).size,15);
+for(const id of destinations){
+ const html=read('dist/'+id+'.html');
+ assert(html.includes('<h1'));
+ if(!['catalog','shutters','standard'].includes(id))assert(html.includes('class="choiceGuide"'),id);
+}

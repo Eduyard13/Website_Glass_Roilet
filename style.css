@@ -2045,3 +2045,15 @@ section.invitation+section{padding-top:64px}
 .collection strong:after{content:"";background:center/17px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2310383b' stroke-width='1.7'%3E%3Cpath d='M3 17 17 3M4 3h13v13'/%3E%3C/svg%3E")}
 .collection a:is(:hover,:focus-visible) strong:after{background-color:#e8c39a}
 @media(min-width:1101px){.gift>span{width:205px}}
+@media(min-width:1301px){
+ #primary .flyout{max-height:calc(100dvh - 122px);overflow-y:auto;overscroll-behavior:contain}
+ #primary .navPair[aria-current] details[open] summary{background:transparent;color:inherit}
+}
+.choiceGuide>div,.driveCases>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,36px)}
+.choiceGuide article{background:linear-gradient(125deg,#ede7dc,#faf8f3);border-radius:18px;padding:clamp(22px,3vw,54px);border:1px solid #a4876233}
+.choiceGuide small{color:#805533;text-transform:uppercase;letter-spacing:.13em}
+.choiceGuide h3{margin:22px 0 12px;font-size:clamp(23px,2vw,34px)}
+.choiceGuide p{margin:0;line-height:1.65;color:#365354}
+.driveCases .project:only-child{grid-column:1/-1}
+.driveCases .project:only-child img{max-height:420px;object-fit:contain;background:#ede7dc}
+@media(max-width:760px){.choiceGuide>div,.driveCases>div{grid-template-columns:minmax(0,1fr)}}

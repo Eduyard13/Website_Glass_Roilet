@@ -241,6 +241,7 @@ if (scene?.dataset.mode) {
 all('.switch button').forEach((b,i)=>b.onclick=()=>{
  all('.switch button').forEach(a=>a.setAttribute('aria-pressed',a===b))
  b.closest('.visual').classList.toggle('opaque',!!i)
+ b.closest(".cover").querySelectorAll("[data-option]").forEach((panel,n)=>panel.hidden=n!==i)
 })
 all('[data-chat]').forEach(b=>b.onclick=()=>{
  show('<h2>'+b.dataset.chat+'</h2><p>Наш контактный номер</p><p>+7 (985) 233-58-55</p><button id="copy">Скопировать номер</button>')

@@ -116,7 +116,7 @@ export function navigation(name) {
       "Компания",
       anchor("company", "О компании") +
         about.map(label).join("") +
-        '<a href="company.html#steps">Этапы работы</a>',
+        '<a href="company.html#steps">Инженерные решения</a>',
     ) +
     entry("contacts", "Контакты")
   );

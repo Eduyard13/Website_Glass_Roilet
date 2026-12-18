@@ -1,7 +1,7 @@
 .showcase [hidden]{display:none!important}
 .showcase section{width:min(90%,1360px);margin:auto;padding:clamp(36px,5vw,84px) 0}
 .opening,.ending{background:var(--pine);color:white}
-.opening{background:linear-gradient(90deg,#041f20bf,transparent 75%),url(v3.1/08-1.webp) center 54%/cover}
+.opening{background:linear-gradient(90deg,#041f20bf,transparent 75%),url(53-1280.webp) center 44%/cover}
 .opening section{display:block;align-content:center;min-height:clamp(470px,43vw,720px)}
 .opening small{color:#ffd3a6;letter-spacing:.18em}
 .opening h1{font-size:clamp(43px,6.6vw,104px);margin:18px 0}
@@ -58,4 +58,4 @@ body:has(#viewer[open]){overflow:hidden}
 .railnav{display:flex;align-items:center;justify-content:end;gap:14px}
 .railnav button{padding:0;width:46px;border-radius:50%;font-size:21px}
 @media(max-width:950px){#video .film{flex-basis:calc((100% - 21px)/2)}}
-@media(max-width:640px){#video .film{flex-basis:100%}.opening{background-image:linear-gradient(90deg,#041f20ef,#041f2059),url(v3.1/08-1.webp)}}
+@media(max-width:640px){#video .film{flex-basis:100%}.opening{background-image:linear-gradient(90deg,#041f20ef,#041f2059),url(53-1280.webp)}}

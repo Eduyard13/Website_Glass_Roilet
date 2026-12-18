@@ -57,6 +57,7 @@ const home = group("terrace veranda gazebo cottage windows doors"),
 const destination = (x) =>
   work.includes(x) ? "services" : about.includes(x) ? "company" : "catalog";
 const sectionNames = {
+  projects: "Проекты",
   catalog: "Рольставни",
   company: "Компания",
   services: "Услуги",
@@ -70,7 +71,7 @@ const parent = (id) =>
       ? "offers"
       : by(id)
         ? destination(by(id))
-        : id.startsWith("project-")
+        : (id.startsWith("project-") || ["photos","videos"].includes(id))
           ? "projects"
           : ["standard", "shutters"].includes(id)
             ? "catalog"
@@ -88,7 +89,7 @@ export function navigation(name) {
       : `<a href="${id}.html"${current}>${title}</a>`;
   };
   return (
-    entry(
+    entry("index","Главная")+entry(
       "catalog",
       "Рольставни",
       column(
@@ -105,7 +106,7 @@ export function navigation(name) {
     entry(
       "projects",
       "Проекты",
-      '<a href="projects.html#photos">Фотогалерея</a><a href="projects.html#video">Видеообзоры</a>',
+      '<a href="photos.html">Фотогалерея</a><a href="videos.html">Видеогалерея</a>',
     ) +
     entry("services", "Услуги", work.map(label).join("")) +
     entry("offers", "Акции") +
@@ -203,8 +204,13 @@ const reviewBlock = reviews
   .map((x) => `<blockquote>${x.text}<br>— ${x.author}</blockquote>`)
   .join("");
 const related = (id) => posts.filter((x) => x.related === id);
-const promo = (x) =>
-  `<a class="season" data-until="${x.end}" href="${x.id}.html">${x.title}　 ·　 Зимнее предложение　 ↗</a>`;
+const promo = x=>`<form class="gift" data-until="${x.end}">
+<div><small>ЗИМНЕЕ ПРЕДЛОЖЕНИЕ</small><strong>${x.title}</strong><a href="offers.html">Все акции ↗</a></div>
+<label>ФИО<input name="name" autocomplete="name" required maxlength="100" placeholder="Как к вам обращаться"></label>
+<label>Телефон<input type="tel" autocomplete="tel" name="tel" required maxlength="25" placeholder="+7 (___) ___-__-__"></label>
+<button>Оставить заявку ↗</button>
+<label class="permission"><input type="checkbox" required>Согласен на обработку персональных данных для обратной связи</label>
+<span>Откроется почта. Отправьте готовое письмо.</span></form>`;
 export const extraCatalog = () =>
   cards(home, "Для дома") +
   cards(business, "Для бизнеса") +
@@ -220,7 +226,7 @@ export const metadata = seo;
 export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
   const main = {
     title: "Рольставни для дома и бизнеса",
-    image: "arch0",
+    image: "01",
     intro:
       "Изготавливаем рольставни в Москве и устанавливаем по всей области. Подберём полотно, которое сохранит вид на сад или закроет обзор с улицы.",
   };
@@ -228,13 +234,12 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
     "index",
     "Рольставни на заказ в Москве и области",
     main.intro,
-    (selected ? promo(selected) : "") +
-      hero(
+    hero(
         main,
         request("Расчёт стоимости") +
           anchor("catalog", "Наши решения", "btn line"),
         "МОСКВА И ОБЛАСТЬ　 /　 С 2012 ГОДА",
-      ) +
+      ).replace('class="panorama"','class="panorama front"').replace("</div></div>", "</div>"+(selected?promo(selected):"")+"</div>") +
       facts +
       cards(systems, "Выберите полотно", "duo") +
       cards(
@@ -293,12 +298,12 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
           .split(" ")
           .map(
             (n) =>
-              '<a href="projects.html#photos">' +
+              '<a href="photos.html">' +
               picture({ image: n }, true) +
               "</a>",
           )
           .join("") +
-        '</div><a href="projects.html#photos">Открыть фотогалерею ↗</a></section>'
+        '</div><a href="photos.html">Открыть фотогалерею ↗</a></section>'
       : "";
     const pref =
       {
@@ -354,7 +359,7 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
       x.id,
       x.title,
       x.intro,
-      `<section class="story"><small>${crumb("blog")}　 ·　 ${x.category}</small><h1>${x.title}</h1><p>${x.intro}</p>${picture(x)}${[1, 2, 3].map((i) => "<h2>" + x["h" + i] + "</h2><p>" + x["p" + i] + "</p>").join("")}${btn(x.related, "Перейти к решению ↗")}</section>` +
+      `<section class="story"><small>${crumb("blog")}　 ·　 ${x.category}</small><h1>${x.title}</h1><p>${x.intro}</p>${picture(x)}${[1, 2, 3].map((i) => "<h2>" + x["h" + i] + "</h2><p>" + x["p" + i] + "</p>").join("")}<aside class="notes"><small>НА ПРАКТИКЕ</small><p>${x.note}</p><a href="${x.example}.html">Посмотреть пример ↗</a></aside>${btn(x.related, "Перейти к решению ↗")}<div class="sources"><small>Материалы по теме</small>${x.sources.map(([label,href])=>`<a href="${href}" target="_blank" rel="noopener">${label} ↗</a>`).join("")}</div></section>` +
         cards(
           posts.filter((t) => t.category === x.category && t !== x).slice(0, 2),
           "Читайте также",

@@ -192,7 +192,7 @@ function ask(text) {
   request.querySelector("h2").textContent = text.split("\n")[0];
   request.showModal();
 }
-all("form").forEach(
+all("form:not(.gift)").forEach(
   (f) =>
     (f.onsubmit = (e) => {
       e.preventDefault();
@@ -307,4 +307,19 @@ const moscowDay = new Date(Date.now()+10800000).toISOString().slice(0,10)
 for (const el of all('[data-until]')) if(el.dataset.until < moscowDay){
   if(el.dataset.fallback)el.innerHTML='<section><h1>Сезонные предложения</h1><p>Предложение завершено. Свяжитесь с нами для индивидуального расчёта.</p><a class="btn" href="contacts.html">Связаться с нами</a></section>'
   else el.remove()
+}
+
+if(location.pathname.endsWith('/projects.html')&&['#photos','#video'].includes(location.hash))location.replace(location.hash==='#photos'?'photos.html':'videos.html')
+const gift=$('.gift')
+if(gift)gift.onsubmit=e=>{
+ e.preventDefault()
+ const form=new FormData(gift),name=form.get('name').trim(),tel=form.get('tel').trim()
+ if(!name||!/^[+0-9 ()-]+$/.test(tel)||!/^([78]?\d{10})$/.test(tel.replace(/\D/g,'')))return show("Проверьте ФИО и номер телефона с кодом города или оператора.")
+ const body=['Зимнее предложение',name,tel,'Прошу связаться со мной для расчёта.'].join('\n')
+ const href='mailto:vdomrol@yandex.ru?subject='+encodeURIComponent('Заявка на зимнее предложение')+'&body='+encodeURIComponent(body)
+ show('<h2>Подтвердите отправку в почте</h2><p>Если приложение не открылось, скопируйте заявку и отправьте её на vdomrol@yandex.ru.</p><pre></pre><a class="btn">Открыть почту</a> <button id="copy">Скопировать заявку</button>')
+ popup.querySelector('pre').textContent=body
+ popup.querySelector('a').href=href
+ copy(body)
+ location.href=href
 }

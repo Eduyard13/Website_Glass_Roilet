@@ -3,6 +3,7 @@ const $=s=>root.querySelector(s)
 const cards=[...root.querySelectorAll('.albums button')]
 const modal=$('#viewer'), photo=$('#large'), thumbs=$('#thumbs')
 let current,slide,series
+if(modal){
 function show(i){
  slide=(i+series.length)%series.length
  photo.src='v3.1/'+series[slide]
@@ -12,8 +13,8 @@ function show(i){
 }
 function openObject(el){
  current=el
- $('#spec').hidden=!el.dataset.case
- if(el.dataset.case)$('#spec').href='project-'+el.dataset.case+'.html'
+ $('#caseLink').hidden=!el.dataset.case
+ if(el.dataset.case)$('#caseLink').href='project-'+el.dataset.case+'.html'
  series=el.dataset.pics.split(',')
  $('#objectTitle').textContent=el.dataset.name
  $('#similar').dataset.request='Похожий проект — '+el.dataset.name
@@ -43,17 +44,8 @@ filters.forEach((b,i)=>b.onclick=()=>{
  filters.forEach(x=>x.setAttribute('aria-pressed',x===b))
  cards.forEach(c=>c.hidden=i===1?!c.dataset.case:i>1&&c.dataset.kind!==b.textContent)
 })
-function gallery(){
- const video=location.hash==='#video'
- $('#video').hidden=!video
- $('#photos').hidden=video
- root.querySelectorAll('.portals a').forEach(a=>a.setAttribute('aria-current',a.hash===(video?'#video':'#photos')))
- if(['#video','#photos'].includes(location.hash))requestAnimationFrame(()=>$(location.hash).scrollIntoView({behavior:'instant'}))
- if(!video)root.querySelectorAll('.film iframe').forEach(f=>f.replaceWith(originals.get(f.parentNode).cloneNode(true)))
 }
-const originals=new Map([...root.querySelectorAll('.film')].map(f=>[f,f.querySelector('.video')]))
-window.addEventListener('hashchange',gallery)
-gallery()
+if($("#video")){
 const rail=$('#video .grid')
 rail.insertAdjacentHTML('beforebegin','<div class="railnav"><button aria-label="Предыдущие видео">←</button><output></output><button aria-label="Следующие видео">→</button></div>')
 function range(){
@@ -70,3 +62,5 @@ root.querySelectorAll('.railnav button').forEach((b,i)=>b.onclick=()=>{
  const end=rail.scrollWidth-rail.clientWidth
  rail.scrollTo({left:i?(rail.scrollLeft>=end-2?0:rail.scrollLeft+dx):(rail.scrollLeft<2?end:rail.scrollLeft-dx),behavior:'smooth'})
 })
+
+}

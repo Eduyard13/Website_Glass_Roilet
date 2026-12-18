@@ -1,7 +1,7 @@
 .showcase [hidden]{display:none!important}
 .showcase section{width:min(90%,1360px);margin:auto;padding:clamp(36px,5vw,84px) 0}
 .opening,.ending{background:var(--pine);color:white}
-.opening{background:linear-gradient(90deg,#041f20ef,transparent 90%),url(v3.1/08-1.webp) center 54%/cover}
+.opening{background:linear-gradient(90deg,#041f20bf,transparent 75%),url(v3.1/08-1.webp) center 54%/cover}
 .opening section{display:block;align-content:center;min-height:clamp(470px,43vw,720px)}
 .opening small{color:#ffd3a6;letter-spacing:.18em}
 .opening h1{font-size:clamp(43px,6.6vw,104px);margin:18px 0}

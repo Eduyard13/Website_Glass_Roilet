@@ -103,7 +103,7 @@ ${documents?'<div class="documents">'+documents+'</div>':''}
 const page = (name, original, description, body, title=metadata[name]?.title||original,desc=metadata[name]?.description||description) =>
   write(
     name + ".html",
-    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="${process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,"/"):"/Website_Glass_Roilet/"}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}">${meta(name,title,desc)}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg">${name==="contacts"?'<link rel="stylesheet" href="leaf/leaflet.css"><script defer src="leaf/leaflet.js"></script>':""}<link rel="stylesheet" href="style.css?v=20"><script type="module" src="app.js?v=20"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
+    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="${process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,"/"):"/Website_Glass_Roilet/"}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}">${meta(name,title,desc)}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg">${name==="contacts"?'<link rel="stylesheet" href="leaf/leaflet.css"><script defer src="leaf/leaflet.js"></script>':""}<link rel="stylesheet" href="style.css?v=23"><script type="module" src="app.js?v=23"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
   );
 const symbol = (i) =>
   `<svg width="54" height="54" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="${
@@ -123,37 +123,7 @@ const facts =
 const objects = ["Терраса", "Веранда", "Беседка"],
   uses = (full = false) =>
     `<section><h2>Где установить рольставни?</h2><div class="grid">${objects.map((o, i) => `<a class="card" id="place${i}" href="${cfg}?building=${i}">${img([8, 12, 46][i], o)}<h3>${o} &#8599;︎</h3>${full ? "<p>" + ["Закройте открытый край настила от косого дождя.", "Сохраните вид на сад и защитите обеденную зону от ветра.", "Выберите, какие стороны оставить открытыми для проветривания."][i] + "</p><b>Подобрать систему →</b>" : ""}</a>`).join("")}</div></section>`;
-const faq =
-  "<section><h2>Частые вопросы</h2>" +
-  [
-    [
-      "Какой срок гарантии?",
-      "Мы даём 2 года гарантии на конструкции, которые установили сами. Условия фиксируем в договоре.",
-    ],
-    [
-      "Как ухаживать за полотном?",
-      "Смойте пыль водой, протрите мягкой влажной тканью без абразивов.",
-    ],
-    [
-      "Можно ли использовать зимой?",
-      "Не двигайте обледеневшее полотно. Дождитесь оттаивания и очистите направляющие.",
-    ],
-    [
-      "Что делать с царапинами?",
-      "Не шлифуйте защитный слой. Пришлите нам фото повреждения — подскажем, нужна ли замена ламели.",
-    ],
-    [
-      "Сколько занимает монтаж?",
-      "Срок зависит от количества и размеров проёмов. В карточках проектов указаны фактические сроки.",
-    ],
-    [
-      "Сохранится ли тепло?",
-      "Защита от дождя и ветра не заменяет тёплое остекление.",
-    ],
-  ]
-    .map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`)
-    .join("") +
-  "</section>";
+const faq = `<section class="answers"><small>GLASS ROLLET　 /　 КОНСУЛЬТАЦИЯ</small><h2>Частые вопросы</h2><div>${read("questions").map(([q,a,url,label],i)=>`<details><summary><span>${String(i+1).padStart(2,"0")}</span>${q}</summary><p>${a}</p><a href="${url}">${label} ↗</a></details>`).join("")}</div></section>`;
 const cta = `<article><div><h2>Запланировать замер</h2>${measure}</div></article>`;
 const scene = (mode) =>
   `<article><section id="scene" data-mode="${mode}"><h2>${mode === "part" ? "Как устроена система" : mode === "mini" ? "Посмотрите, как это работает" : "Визуализация"}</h2><div id="tools"></div><div class="studio"><div id="view"></div><div id="parts"></div></div><div id="controls"></div></section></article>`;
@@ -271,17 +241,20 @@ const tile=(n,featured=false)=>{
  return `<button data-case="${album.caseId??''}" data-kind="${kind}" data-name="${name}" data-pics="${pics.join(',')}"><img loading="lazy" src="${coverSrc}" alt=""><span><small>${pics.length} ФОТО</small>${name}</span><i aria-hidden="true">↗</i></button>`
 }
 page('projects','Реализованные проекты','Показываем рольставни на террасах, верандах и в беседках Москвы и Подмосковья. Фотографии и видео с объектов Glass Rollet.',
-`<link rel="stylesheet" href="showcase.css"><div class="showcase">
-<div class="opening"><section><small>GLASS ROLLET　 /　 ПОРТФОЛИО</small><h1>Наши проекты</h1><p>Пространства, в которых хочется жить.</p><a class="btn" href="projects.html#photos">Фотогалерея ↓</a> <a class="btn line" href="projects.html#video">Видеообзоры ↓</a></section></div>
+`<link rel="stylesheet" href="showcase.css?v=3"><div class="showcase">
+<div class="opening"><section><small>GLASS ROLLET　 /　 ПОРТФОЛИО</small><h1>Наши проекты</h1><p>Пространства, в которых хочется жить.</p><a class="btn" href="photos.html">Фотогалерея ↗</a> <a class="btn line" href="videos.html">Видеогалерея ↗</a></section></div>
 ${facts}
 <section><h2>Избранные проекты</h2><div class="picks">${[3,1,2,6,4].map(n=>tile(n,true)).join('')}</div></section>
 <article><section><h2>Вдохновитесь нашими работами</h2>
-<div class="portals"><a href="projects.html#photos">Фотогалерея <b>${albums.flatMap(a=>a.pics).length} фотографий ↘</b></a><a href="projects.html#video">Видеогалерея <b>Системы в движении ↘</b></a></div>
+<div class="portals"><a href="photos.html">Фотогалерея <b>${albums.flatMap(a=>a.pics).length} фотографий ↘</b></a><a href="videos.html">Видеогалерея <b>Системы в движении ↘</b></a></div>
 </section></article>
-<section id="photos"><h2>Галерея объектов</h2><div class="kinds">${['Все объекты','С комплектацией',...kinds].map((k,i)=>`<button aria-pressed="${!i}">${k}</button>`).join('')}</div>
+<dialog id="viewer" aria-labelledby="objectTitle"><button id="exit" aria-label="Закрыть">×</button><div class="stage"><img id="large" alt=""><button id="back" aria-label="Назад">←</button><button id="forward" aria-label="Вперёд">→</button></div><div class="viewerinfo"><strong id="objectTitle"></strong><output id="count"></output><a id="caseLink" hidden>Комплектация ↗</a><button id="similar">Хочу похожий проект</button></div><div id="thumbs"></div></dialog></div><script type="module" src="showcase.js?v=3"></script>`)
+page('photos','Фотогалерея проектов','Фотографии наших объектов с разных ракурсов, фильтрами и комплектациями.',
+`<link rel="stylesheet" href="showcase.css?v=3"><div class="showcase"><section id="photos"><a href="projects.html">← Проекты</a><h1>Фотогалерея</h1><div class="kinds">${['Все объекты','С комплектацией',...kinds].map((k,i)=>`<button aria-pressed="${!i}">${k}</button>`).join('')}</div>
 <div class="albums">${albums.map((a,i)=>tile(i+1)).join('')}</div></section>
-<div id="video" hidden>${videos}</div>
-<dialog id="viewer" aria-labelledby="objectTitle"><button id="exit" aria-label="Закрыть">×</button><div class="stage"><img id="large" alt=""><button id="back" aria-label="Назад">←</button><button id="forward" aria-label="Вперёд">→</button></div><div class="viewerinfo"><strong id="objectTitle"></strong><output id="count"></output><a id="spec" hidden>Комплектация ↗</a><button id="similar">Хочу похожий проект</button></div><div id="thumbs"></div></dialog></div><script type="module" src="showcase.js?v=2"></script>`)
+<dialog id="viewer" aria-labelledby="objectTitle"><button id="exit" aria-label="Закрыть">×</button><div class="stage"><img id="large" alt=""><button id="back" aria-label="Назад">←</button><button id="forward" aria-label="Вперёд">→</button></div><div class="viewerinfo"><strong id="objectTitle"></strong><output id="count"></output><a id="caseLink" hidden>Комплектация ↗</a><button id="similar">Хочу похожий проект</button></div><div id="thumbs"></div></dialog></div><script type="module" src="showcase.js?v=3"></script>`)
+page('videos','Видеогалерея проектов','Посмотрите, как поднимаются и опускаются рольставни на реальных объектах.',
+`<link rel="stylesheet" href="showcase.css?v=3"><div class="showcase"><div id="video">${videos.replace('<h2>Рольставни в движении</h2>','<a href="projects.html">← Проекты</a><h1>Видеогалерея</h1>')}</div></div><script type="module" src="showcase.js?v=3"></script>`)
 p.forEach((x, i) =>
   page(
     "project-" + i,

@@ -2182,3 +2182,17 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 .quotePanel{margin-bottom:56px}
 .quotePanel button{background:#fbf5eb;color:var(--pine)}
 @media(max-width:850px){.offerGrid,.offerTile.featured,.campaignInfo>div{grid-template-columns:100%}.offerTile img{height:auto}}
+
+/* A stationary light crossfade for visitors who reduce spatial motion. */
+@media(prefers-reduced-motion:reduce){
+ .gift .ribbon[data-season="new-year"]::after{animation:goldFade 3.6s ease-in-out infinite alternate}
+ .festiveSky i{animation:starFade 5s ease-in-out var(--delay) infinite}
+ @keyframes goldFade{from{opacity:.04}to{opacity:1}}
+ @keyframes starFade{0%,62%,100%{opacity:0}30%{opacity:1}}
+}
+.gift .ribbon[data-season="new-year"]::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(112deg,transparent 15%,#ffcc6277 32%,#fffdf3b3 63%,transparent 84%);animation:goldWash 2.4s ease-in-out infinite alternate}
+@keyframes goldWash{from{opacity:0}to{opacity:.88}}
+.gift .ribbon button.lightControl{position:absolute;bottom:2px;right:2px;display:grid;place-items:center;width:26px;height:26px;min-height:0;padding:0;margin:0;background:transparent;color:#80512f;border:0;border-radius:50%;font:600 11px Inter}
+.gift .ribbon button.lightControl:hover{background:#fffae7}
+.festiveSky i:nth-child(3){--x:87%}
+.gift .ribbon.paused,.gift .ribbon.paused::after,.gift .ribbon.paused::before,.gift .ribbon.paused .festiveSky i{animation-play-state:paused}

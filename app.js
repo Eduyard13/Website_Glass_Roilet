@@ -352,3 +352,18 @@ if(gift)gift.onsubmit=e=>{
  copy(body)
  location.href=href
 }
+
+for(const panel of all('.gift .ribbon[data-season="new-year"]')){
+ const control=document.createElement('button')
+ control.type='button'
+ control.className='lightControl'
+ function updateLight(paused){
+   panel.classList.toggle('paused',paused)
+   control.textContent=paused?'▶︎':'Ⅱ'
+   control.title=paused?'Включить перелив':'Приостановить перелив'
+   control.setAttribute('aria-label',control.title)
+ }
+ updateLight(false)
+ control.onclick=()=>updateLight(!panel.classList.contains('paused'))
+ panel.append(control)
+}

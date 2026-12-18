@@ -1,3 +1,4 @@
+import {gallery} from './gallery.js';
 import {navigation,meta,sitemap,publish,extraCatalog,reading,metadata} from "./editorial.js";
 import fs from "node:fs";
 import sharp from "sharp";
@@ -261,12 +262,9 @@ ${facts}
 <div class="portals"><a href="photos.html">Фотогалерея <b>${albums.flatMap(a=>a.pics).length} фотографий ↘</b></a><a href="videos.html">Видеогалерея <b>Системы в движении ↘</b></a></div>
 </section></article>
 <dialog id="viewer" aria-labelledby="objectTitle"><button id="exit" aria-label="Закрыть">×</button><div class="stage"><img id="large" alt=""><button id="back" aria-label="Назад">←</button><button id="forward" aria-label="Вперёд">→</button></div><div class="viewerinfo"><strong id="objectTitle"></strong><output id="count"></output><a id="caseLink" hidden>Комплектация ↗</a><button id="similar">Хочу похожий проект</button></div><div id="thumbs"></div></dialog></div><script type="module" src="showcase.js?v=3"></script>`)
-page('photos','Фотогалерея проектов','Фотографии наших объектов с разных ракурсов, фильтрами и комплектациями.',
-`<link rel="stylesheet" href="showcase.css?v=4"><div class="showcase"><section id="photos"><a href="projects.html">← Проекты</a><h1>Фотогалерея</h1><div class="kinds">${['Все объекты','С комплектацией',...kinds].map((k,i)=>`<button aria-pressed="${!i}">${k}</button>`).join('')}</div>
-<div class="albums">${albums.map((a,i)=>tile(i+1)).join('')}</div></section>
-<dialog id="viewer" aria-labelledby="objectTitle"><button id="exit" aria-label="Закрыть">×</button><div class="stage"><img id="large" alt=""><button id="back" aria-label="Назад">←</button><button id="forward" aria-label="Вперёд">→</button></div><div class="viewerinfo"><strong id="objectTitle"></strong><output id="count"></output><a id="caseLink" hidden>Комплектация ↗</a><button id="similar">Хочу похожий проект</button></div><div id="thumbs"></div></dialog></div><script type="module" src="showcase.js?v=3"></script>`)
-page('videos','Видеогалерея проектов','Посмотрите, как поднимаются и опускаются рольставни на реальных объектах.',
-`<link rel="stylesheet" href="showcase.css?v=4"><div class="showcase"><div id="video">${videos.replace('<h2>Рольставни в движении</h2>','<a href="projects.html">← Проекты</a><h1>Видеогалерея</h1>')}</div></div><script type="module" src="showcase.js?v=3"></script>`)
+const renderGallery=gallery(albums,categories,kinds,p)
+page('photos','Фотогалерея проектов','Фотографии наших объектов с разных ракурсов, фильтрами и комплектациями.',renderGallery(false))
+page('videos','Видеогалерея проектов','Посмотрите, как поднимаются и опускаются рольставни на реальных объектах.',renderGallery(true))
 p.forEach((x, i) =>
   page(
     "project-" + i,

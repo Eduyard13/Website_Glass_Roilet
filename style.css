@@ -2128,24 +2128,36 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 .gift .ribbon{position:relative;overflow:hidden;padding:15px 25px 15px 17px;border-radius:13px;border:1px solid var(--edge);background:linear-gradient(115deg,#fffaf0,var(--tint));align-self:stretch;align-content:center}
 .gift small{margin:0 0 3px;text-transform:uppercase}
 .gift .ribbon strong{font-size:clamp(19px,1.52vw,25px);text-wrap:balance}
-.ribbon i{position:absolute;right:9px;top:10%;color:#ac7720;font-style:normal;text-shadow:0 0 9px #f4ba4e}
-.ribbon i:nth-last-child(2){right:16px;top:73%;font-size:12px;animation-delay:-2s}
-.ribbon i:last-child{top:48%;font-size:9px;animation-delay:-1s}
 .ribbon[data-season="new-year"]{isolation:isolate;box-shadow:0 0 12px #dca54955}
-.ribbon[data-season="new-year"]::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(112deg,transparent 30%,#ffda8055 42%,#fffefaeb 50%,#ffedb788 58%,transparent 70%);transform:translateX(-130%)}
+.ribbon[data-season="new-year"]::after{content:"";position:absolute;inset:0 -300px 0 0;pointer-events:none;z-index:-1;background:linear-gradient(112deg,#fff1ce00 15%,#f4bd566b 31%,#ffedb9a6 42%,#fffef7 51%,#ffe8a997 60%,#efb6475c 69%,#fff1ce00 85%) 0 0/300px 100% repeat-x}
+.festiveSky{position:absolute;inset:0;margin:0;pointer-events:none;filter:drop-shadow(0 0 4px #ffbd36)}
+.festiveSky i{position:absolute;transform:translate(-50%,-50%);left:var(--x);top:var(--y);width:var(--size);aspect-ratio:1;background:radial-gradient(#fffde2 4%,#e0a01e 25%,#ac6506 70%);clip-path:polygon(50% 0,61% 34%,80% 20%,66% 39%,100% 50%,66% 61%,80% 80%,61% 66%,50% 100%,39% 66%,20% 80%,34% 61%,0 50%,34% 39%,20% 20%,39% 34%)}
+.festiveSky i:nth-child(1){--x:95%;--y:18%;--size:19px;--delay:-1s}
+.festiveSky i:nth-child(2){--x:96%;--y:54%;--size:12px;--delay:-2.7s}
+.festiveSky i:nth-child(3){--x:92%;--y:81%;--size:16px;--delay:-.3s}
+.festiveSky i:nth-child(4){--x:75%;--y:7%;--size:12px;--delay:-2s}
+.festiveSky i:nth-child(5){--x:54%;--y:92%;--size:11px;--delay:-1.6s}
+.festiveSky i:nth-child(6){--x:2%;--y:68%;--size:10px;--delay:-3.1s}
+.festiveSky i:nth-child(7){--x:86%;--y:13%;--size:9px;--delay:-3.6s}
+.festiveSky i:nth-child(8){--x:2%;--y:14%;--size:9px;--delay:-.6s}
 #primary a.holiday:after{content:"✦";display:inline-block;color:#c69946;margin-left:3px;font-size:12px}
 .ribbon[data-season="new-year"]:is(:hover,:focus-within){filter:drop-shadow(0 0 6px #dca54996)}
 @media(prefers-reduced-motion:no-preference){
  .ribbon[data-season="new-year"]{animation:lit 3.8s ease-in-out infinite;transition:filter .3s ease}
- .ribbon[data-season="new-year"]:after{animation:shine 9s ease-in-out infinite}
- .ribbon[data-season="new-year"] i{animation-name:glint;animation-duration:3s;animation-timing-function:ease-in-out;animation-iteration-count:infinite;pointer-events:none}
+ .ribbon[data-season="new-year"]:after{animation:shine 3.4s linear infinite}
+ .festiveSky i{animation:sparkle 3.8s ease-in-out var(--delay) infinite}
+ @keyframes sparkle{
+  0%,57%,100%{opacity:0;transform:translate(-50%,-50%) scale(0) rotate(-35deg)}
+  25%{opacity:1;transform:translate(-50%,-50%) scale(1.16) rotate(0)}
+  40%{opacity:.85;transform:translate(-50%,-50%) scale(.8) rotate(12deg)}
+ }
  #primary a.holiday:after{animation:glint 4.5s ease-in-out -1s infinite}
  @keyframes glint{
   0%,100%{opacity:.42;transform:scale(.78)}
   45%{opacity:1;transform:scale(1.32);color:#bd7919;text-shadow:0 0 5px #ffcf52,0 0 10px #ffc14c}
   65%{opacity:.9;transform:scale(1)}
  }
- @keyframes shine{0%,4%{transform:translateX(-130%)}30%,100%{transform:translateX(130%)}}
+ @keyframes shine{from{transform:translateX(-300px)}to{transform:translateX(0)}}
  @keyframes lit{
   0%,100%{border-color:#b78a42;box-shadow:0 0 6px #dca54955,inset 0 0 4px #ffcb6022}
   50%{border-color:#efb54b;box-shadow:0 0 0 1px #ffda84,0 0 22px #e4a032a6,inset 0 0 14px #ffcc6670}

@@ -216,7 +216,7 @@ const period = x => `С ${dateText(x.start)} по ${dateText(x.end)} включ�
 const banner = (x,detail) => `<div class="ribbon" data-banner="${x.id}" data-season="${x.season}" ${!detail&&x!==selected?"hidden":""}>
 <small>${x.label}</small><strong>${x.title}</strong>
 ${detail?anchor("offers","Все акции ↗"):anchor(x.id,"Условия акции ↗")+'<a class="otherOffers" href="offers.html" '+(live.length<2?'hidden':'')+'>Все акции ↗</a>'}
-${x.season==="new-year"?'<i aria-hidden="true">✦</i><i aria-hidden="true">✧</i><i aria-hidden="true">✦</i>':""}</div>`;
+${x.season==="new-year"?'<span class="festiveSky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>':""}</div>`;
 const promo = x=>`<form class="gift" data-detail="${x?.id||''}">
 ${x?banner(x,true):published.map(item=>banner(item,false)).join("")+`<div data-banner="" ${selected?"hidden":""}><small>Индивидуальный расчёт</small><strong>Узнайте стоимость вашего проекта</strong><a href="catalog.html">Выбрать рольставни ↗</a></div>`}
 <label>ФИО<input name="name" autocomplete="name" required maxlength="100" placeholder="Как к вам обращаться"></label>

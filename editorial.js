@@ -214,8 +214,8 @@ const related = (id) => posts.filter((x) => x.related === id);
 const dateText = value => new Date(value).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
 const period = x => `С ${dateText(x.start)} по ${dateText(x.end)} включительно`;
 const banner = (x,detail) => `<div class="ribbon" data-banner="${x.id}" data-season="${x.season}" ${!detail&&x!==selected?"hidden":""}>
-<small>${!detail&&x.id==="new-year"?"НОВОГОДНЯЯ АКЦИЯ":x.label}</small><strong>${!detail&&x.id==="new-year"?"Скидка 30%":x.title}</strong>
-${detail?anchor("offers","Все акции ↗"):anchor(x.id,"Условия акции ↗")+'<a class="otherOffers" href="offers.html" '+(live.length<2?'hidden':'')+'>Все акции ↗</a>'}
+<small>${!detail&&x.id==="new-year"?"НОВОГОДНЯЯ АКЦИЯ":x.label}</small><strong>${!detail&&x.id==="new-year"?'<span class="holidayDiscountLabel">Скидка</span> <span class="holidayDiscountValue">30%</span>':x.title}</strong>
+${detail?anchor("offers","Все акции ↗"):anchor(x.id,x.id==="new-year"?"Посмотреть условия акции ↗":"Условия акции ↗")+'<a class="otherOffers" href="offers.html" '+(live.length<2?'hidden':'')+'>Все акции ↗</a>'}
 ${x.season==="new-year"?'<span class="festiveSky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>':""}</div>`;
 const promo = x=>`<form class="gift" data-detail="${x?.id||''}">
 ${x?banner(x,true):published.map(item=>banner(item,false)).join("")+`<div data-banner="" ${selected?"hidden":""}><small>Индивидуальный расчёт</small><strong>Узнайте стоимость вашего проекта</strong><a href="catalog.html">Выбрать рольставни ↗</a></div>`}

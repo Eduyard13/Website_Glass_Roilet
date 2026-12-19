@@ -221,7 +221,7 @@ const promo = x=>`<form class="gift" data-detail="${x?.id||''}">
 ${x?banner(x,true):published.map(item=>banner(item,false)).join("")+`<div data-banner="" ${selected?"hidden":""}><small>Индивидуальный расчёт</small><strong>Узнайте стоимость вашего проекта</strong><a href="catalog.html">Выбрать рольставни ↗</a></div>`}
 <label>${x?"ФИО":"Имя"}<input name="name" autocomplete="name" required maxlength="100" placeholder="${x?"Как к вам обращаться":"Введите ваше имя"}"></label>
 <label>${x?"Телефон":"Номер телефона"}<input type="tel" autocomplete="tel" name="tel" required maxlength="25" placeholder="+7 (___) ___-__-__"></label>
-<button>${x?"Оставить заявку ↗︎":published.map(item=>`<span data-banner="${item.id}" ${item!==selected?"hidden":""}>${item.id==="new-year"?"Заказать со скидкой ↗":"Оставить заявку ↗︎"}</span>`).join("")+`<span data-banner="" ${selected?"hidden":""}>Оставить заявку ↗︎</span>`}</button>
+<button>${x?"Оставить заявку ↗︎":published.map(item=>`<span data-banner="${item.id}"${item.id==="new-year"?' style="color:inherit"':""} ${item!==selected?"hidden":""}>${item.id==="new-year"?"Заказать со скидкой ↗":"Оставить заявку ↗︎"}</span>`).join("")+`<span data-banner="" ${selected?"hidden":""}>Оставить заявку ↗︎</span>`}</button>
 <label class="permission"><input type="checkbox" required>Согласен на обработку персональных данных для обратной связи</label>
 ${x?"<span>Откроется почта. Отправьте готовое письмо.</span>":'<span aria-hidden="true"></span>'}</form>`;
 export const extraCatalog = () =>

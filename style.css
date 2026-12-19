@@ -2131,7 +2131,7 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 
 /* Homepage New Year offer typography; the existing light layers are unchanged. */
 .front .gift .ribbon[data-banner="new-year"]{
- gap:9px;justify-items:center;text-align:center;padding:20px clamp(13px,1.5vw,24px) 25px
+ gap:9px;justify-items:center;text-align:center;padding:20px clamp(13px,1.5vw,24px) 33px
 }
 .front .gift .ribbon[data-banner="new-year"]>small{
  justify-self:center;margin:0;padding:6px 10px;border-radius:4px;
@@ -2151,7 +2151,7 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 }
 .front .gift .ribbon[data-banner="new-year"]>a:first-of-type{
  justify-self:center;justify-content:center;text-align:center;
- color:#603718;font:750 clamp(16px,1.25vw,19px)/1.2 Inter;
+ color:#603718;font:750 clamp(16px,1.12vw,18px)/1.2 Inter;
  text-decoration:underline;text-underline-offset:3px
 }
 .front .gift .ribbon[data-banner="new-year"]>a:first-of-type:is(:hover,:focus-visible){color:#10383b}

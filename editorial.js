@@ -214,16 +214,16 @@ const related = (id) => posts.filter((x) => x.related === id);
 const dateText = value => new Date(value).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
 const period = x => `С ${dateText(x.start)} по ${dateText(x.end)} включительно`;
 const banner = (x,detail) => `<div class="ribbon" data-banner="${x.id}" data-season="${x.season}" ${!detail&&x!==selected?"hidden":""}>
-<small>${x.label}</small><strong>${x.title}</strong>
+<small>${!detail&&x.id==="new-year"?"НОВОГОДНЯЯ АКЦИЯ":x.label}</small><strong>${!detail&&x.id==="new-year"?"Скидка 30%":x.title}</strong>
 ${detail?anchor("offers","Все акции ↗"):anchor(x.id,"Условия акции ↗")+'<a class="otherOffers" href="offers.html" '+(live.length<2?'hidden':'')+'>Все акции ↗</a>'}
 ${x.season==="new-year"?'<span class="festiveSky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>':""}</div>`;
 const promo = x=>`<form class="gift" data-detail="${x?.id||''}">
 ${x?banner(x,true):published.map(item=>banner(item,false)).join("")+`<div data-banner="" ${selected?"hidden":""}><small>Индивидуальный расчёт</small><strong>Узнайте стоимость вашего проекта</strong><a href="catalog.html">Выбрать рольставни ↗</a></div>`}
-<label>ФИО<input name="name" autocomplete="name" required maxlength="100" placeholder="Как к вам обращаться"></label>
-<label>Телефон<input type="tel" autocomplete="tel" name="tel" required maxlength="25" placeholder="+7 (___) ___-__-__"></label>
-<button>Оставить заявку ↗︎</button>
+<label>${x?"ФИО":"Имя"}<input name="name" autocomplete="name" required maxlength="100" placeholder="${x?"Как к вам обращаться":"Введите ваше имя"}"></label>
+<label>${x?"Телефон":"Номер телефона"}<input type="tel" autocomplete="tel" name="tel" required maxlength="25" placeholder="+7 (___) ___-__-__"></label>
+<button>${x?"Оставить заявку ↗︎":published.map(item=>`<span data-banner="${item.id}" ${item!==selected?"hidden":""}>${item.id==="new-year"?"Заказать со скидкой ↗":"Оставить заявку ↗︎"}</span>`).join("")+`<span data-banner="" ${selected?"hidden":""}>Оставить заявку ↗︎</span>`}</button>
 <label class="permission"><input type="checkbox" required>Согласен на обработку персональных данных для обратной связи</label>
-<span>Откроется почта. Отправьте готовое письмо.</span></form>`;
+${x?"<span>Откроется почта. Отправьте готовое письмо.</span>":'<span aria-hidden="true"></span>'}</form>`;
 export const extraCatalog = () =>
   cards(home, "Для дома") +
   cards(business, "Для бизнеса") +

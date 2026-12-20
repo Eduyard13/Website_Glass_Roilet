@@ -1,4 +1,5 @@
 import {gallery} from './gallery.js';
+import {catalogIndex,productCatalog,publishExtraProductPages} from './catalog-products.js';
 import {navigation,meta,sitemap,publish,extraCatalog,reading,metadata} from "./editorial.js";
 import fs from "node:fs";
 import sharp from "sharp";
@@ -104,7 +105,7 @@ ${documents?'<div class="documents">'+documents+'</div>':''}
 const page = (name, original, description, body, title=metadata[name]?.title||original,desc=metadata[name]?.description||description) =>
   write(
     name + ".html",
-    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="${process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,"/"):"/Website_Glass_Roilet/"}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}">${meta(name,title,desc)}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg">${name==="contacts"?'<link rel="stylesheet" href="leaf/leaflet.css"><script defer src="leaf/leaflet.js"></script>':""}<link rel="stylesheet" href="style.css?v=32"><script type="module" src="app.js?v=27"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
+    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="${process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,"/"):"/Website_Glass_Roilet/"}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}">${meta(name,title,desc)}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg">${name==="contacts"?'<link rel="stylesheet" href="leaf/leaflet.css"><script defer src="leaf/leaflet.js"></script>':""}<link rel="stylesheet" href="style.css?v=33"><script type="module" src="app.js?v=27"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
   );
 const symbol = (i) =>
   `<svg width="54" height="54" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="${
@@ -158,12 +159,12 @@ page("catalog","Рольставни для дома и террасы","Сра�
   `<div class="collectionHero"><div class="cover panorama"><div><small>GLASS ROLLET　 /　 КОЛЛЕКЦИЯ</small><h1>Какие рольставни выбрать?</h1>
 <div aria-live="polite">${models.map(([slug,name,tag,copy],i)=>`<div data-option ${i?'hidden':''}><h2>${name}</h2><p>${copy}</p>${link(slug+'.html','Подробнее ↗')}${link(cfg+'?type='+i,'Настроить в 3D','btn line')}</div>`).join('')}</div></div>
 <aside class="visual">${art(0,"Терраса с прозрачным полотном")}${art(1,"Та же терраса со сплошным полотном")}<div class="switch" role="group" aria-label="Тип рольставней"><button aria-pressed="true">Прозрачные</button><button aria-pressed="false">Классические</button></div></aside></div></div>
-<noscript><section>${link("standard.html","Классические рольставни")}</section></noscript>`+extraCatalog()+facts+cta());
+<noscript><section>${link("standard.html","Классические рольставни")}</section></noscript>`+catalogIndex()+extraCatalog()+facts+cta());
 page(
   "shutters",
   "Прозрачные рольставни из монолитного поликарбоната",
   "Устройство прозрачной системы, оттенки полотна, управление и уход.",
-  heroModel(0)+guide("Свет и обзор при закрытом полотне",[
+  heroModel(0)+productCatalog("shutters")+guide("Свет и обзор при закрытом полотне",[
     ["Поликарбонат","Мы соединяем прозрачные полосы горизонтальными профилями. При подъёме полотно наматывается на вал внутри короба."],
     ["Тихий ход","В боковые направляющие мы устанавливаем щёточный уплотнитель. Он уменьшает вибрацию и шум при движении полотна."],
     ["Ровное опускание","Мы добавляем утяжелители в нижний профиль, чтобы полотно плавно опускалось по направляющим."]])+diagram+
@@ -172,7 +173,7 @@ page(
     reading("shutters")+faq + finish(0),
 );
 page("standard","Классические рольставни для дома","Подберём непрозрачные рольставни для окон, дверей и террас в Москве и области.",
-  heroModel(1)+guide("Где нужен закрытый обзор",[
+  heroModel(1)+productCatalog("standard")+guide("Где нужен закрытый обзор",[
     ["Окна","Для спальни или кабинета на первом этаже мы подберём полотно под цвет фасада и проверим, где разместить короб."],
     ["Дверные проёмы","Уточним, куда открывается дверь и насколько выступает ручка. Выберем место для направляющих, чтобы оставить проход свободным."],
     ["Террасы","Если терраса просматривается со стороны дороги, мы можем закрыть только эту сторону и оставить открытым вид на сад."]])+
@@ -334,7 +335,10 @@ page(
     link("index.html", "На главную") +
     "</section>",
 );
-fs.cpSync("assets", "dist/v3.1", { recursive: true });
+fs.cpSync("assets", "dist/v3.1", { recursive: true, filter: source=>source!=="assets/catalog" });
+fs.mkdirSync("dist/images", { recursive: true });
+fs.cpSync("assets/catalog", "dist/images/catalog", { recursive: true });
+publishExtraProductPages(page, cta);
 
 for(const [name,index] of [["manual-case",3],["auto-case",2]]){
   const photo=m.find(item=>item.file===p[index].photos[1]);

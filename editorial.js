@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import {catalogMenu,isExtraProductPage,productCatalog,referencePreview} from "./catalog-products.js";
 const data = JSON.parse(
   fs.readFileSync(process.env.CONTENT_FILE || "data/editorial.json", "utf8"),
 );
@@ -80,7 +81,7 @@ const parent = (id) =>
         ? destination(by(id))
         : (id.startsWith("project-") || ["photos","videos"].includes(id))
           ? "projects"
-          : ["standard", "shutters"].includes(id)
+          : (["standard", "shutters"].includes(id) || isExtraProductPage(id))
             ? "catalog"
             : null;
 const anchor = (id, title, cls = "") =>
@@ -99,15 +100,7 @@ export function navigation(name) {
     entry("index","Главная")+entry(
       "catalog",
       "Рольставни",
-      column(
-        "Продукция",
-        anchor("shutters", "Прозрачные") +
-          anchor("standard", "Классические") +
-          controls.map(label).join(""),
-      ) +
-        column("Для дома", home.map(label).join("")) +
-        column("Для бизнеса", business.map(label).join("")) +
-        anchor("catalog", "Сравнить системы →", "shortcut"),
+      catalogMenu(),
     ) +
     entry("configurator", "3D-студия") +
     entry(
@@ -131,7 +124,7 @@ export function navigation(name) {
 const url =
   process.env.SITE_URL?.replace(/\/?$/, "/") ||
   "https://eduyard13.github.io/Website_Glass_Roilet/";
-const indexed = !!process.env.SITE_URL;
+const indexed = !!process.env.SITE_URL && !referencePreview;
 const location = (id) => url + (id === "index" ? "" : id + ".html");
 const escapeJson = (o) => JSON.stringify(o).replaceAll("<", "\\u003c");
 const addresses = [];
@@ -350,7 +343,7 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
       id,
       x.title,
       x.intro,
-      hero(x, detail, crumb(up)) +
+      hero(x, detail, crumb(up)) + productCatalog(id) +
         `<section class="pairText"><div><small>01　 /　 ${catalog ? "ЗАДАЧА" : "ПЕРВЫЙ ШАГ"}</small><p>${x.first}</p></div><div><small>02　 /　 ${catalog ? "ПОДБОР" : "ДЕТАЛИ"}</small><p>${x.second}</p></div></section>` +
         (x.selection ? `<section class="choiceGuide"><h2>${x.selection[0]}</h2><div>${[1,3].map(i=>`<article><small>0${(i+1)/2}　 /　 ${x.label}</small><h3>${x.selection[i]}</h3><p>${x.selection[i+1]}</p></article>`).join("")}</div></section>` : "") +
         (["manual","automatic"].includes(id) ? `<section class="driveCases"><h2>Управление на примере наших работ</h2><div>${(id==="manual"?[3]:[0,2]).map(i=>card(p[i],i)).join("")}</div></section>` : "") +

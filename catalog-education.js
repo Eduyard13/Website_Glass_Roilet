@@ -61,6 +61,16 @@ const mounts={
  inset:['Встроенный','Короб и направляющие в пределах проёма: меньше выступают, но занимают часть его высоты и ширины.'],
  combined:['Комбинированный','Короб размещается в заранее подготовленной нише над проёмом, направляющие согласуются с рамой и отделкой.'],
 };
+const mountModes=[
+ ['overlay','Накладной','Короб над проёмом, направляющие на стене.','Подходит для готового фасада, если есть место для крепления.'],
+ ['inset','Встроенный','Короб и шины располагаются в пределах проёма.','Минимум выступающих деталей; учитываем уменьшение чистого просвета.'],
+ ['combined','Комбинированный','Короб в подготовленной нише, шины согласуются с рамой.','Для интеграции с отделкой; геометрию проверяем заранее.'],
+];
+// Keep the approved engineering cards identical in services and every catalog.
+export function renderMountCards(clear=false,{catalog=false}={}){
+ const tag=catalog?'h4':'h3';
+ return `<div class="serviceMountGrid">${mountModes.map(([mode,title,desc,extra])=>`<article data-mount-mode="${mode}">${mountDrawing(mode,clear)}<div><${tag}>${title}</${tag}><p>${desc}</p><small>${extra}</small></div></article>`).join('')}</div>`;
+}
 const tabs=[['colour','Палитра'],['drive','Управление'],['mount','Монтаж'],['docs','Документы'],['delivery','Доставка и оплата']];
 export function renderCatalogEducation(id,title){
  const transparent=['shutters','terrace','veranda','gazebo','cafe'].includes(id);
@@ -71,7 +81,7 @@ export function renderCatalogEducation(id,title){
  drive:`<h3>Комфорт управления в любом сценарии</h3><p>Выбор механизма зависит от размеров, веса полотна и интенсивности использования. Сравните ручные и автоматические решения.</p>
  <h4>Ручное управление</h4><div class="catalogGuideDiagramGrid">${['spring','belt','crank'].map(k=>`<figure>${controlDrawing(k)}<figcaption><strong>${drawings[k][0]}</strong><span>${drawings[k][1]}</span></figcaption></figure>`).join('')}</div>
  <h4>Автоматическое управление</h4><div class="catalogGuideDiagramGrid automatic">${['switch','remote'].map(k=>`<figure>${controlDrawing(k)}<figcaption><strong>${drawings[k][0]}</strong><span>${drawings[k][1]}</span></figcaption></figure>`).join('')}</div><p>При совместимой комплектации можно настроить групповое управление несколькими полотнами. Специалист проверит возможность установки выбранного механизма.</p><a href="control.html">Подробнее об управлении</a>`,
- mount:`<h3>Монтаж, продуманный до миллиметра</h3><p>Нажмите на разрез, чтобы рассмотреть короб, полотно и направляющие. Выбираем вариант при замере с учётом основания, наличников и необходимого просвета.</p><div class="catalogGuideDiagramGrid">${Object.entries(mounts).map(([k,[name,desc]])=>`<figure>${mountDrawing(k,transparent)}<figcaption><strong>${name}</strong><span>${desc}</span></figcaption></figure>`).join('')}</div><p>Схемы показывают принцип расположения, не служат инструкцией по сборке. Подготовку ниши согласуйте до отделки.</p><a href="mounting.html">Подробнее о монтаже</a>`,
+ mount:`<h3>Монтаж, продуманный до миллиметра</h3><p>Нажмите на разрез, чтобы рассмотреть короб, полотно и направляющие. Выбираем вариант при замере с учётом основания, наличников и необходимого просвета.</p>${renderMountCards(transparent,{catalog:true})}<p>Схемы показывают принцип расположения, не служат инструкцией по сборке. Подготовку ниши согласуйте до отделки.</p><a href="mounting.html">Подробнее о монтаже</a>`,
  docs:`<h3>Документы и инструкции производителя</h3>
  <div class="catalogGuideDocs">${certificateFiles.map(([id,name,desc,date])=>`<a href="${official+id}/" target="_blank" rel="noopener"><img src="v3.1/technical/alutech-${id}.webp" width="430" height="608" loading="lazy" decoding="async" alt="Сертификат производителя: ${name}"><div><strong>${name}</strong><span>${desc}</span><small>Срок по документу: ${date}</small><b>Открыть PDF</b></div></a>`).join('')}</div>
  <h4>Руководства по эксплуатации</h4><div class="catalogGuideManuals">

@@ -1,4 +1,4 @@
-import {mountDrawing} from './catalog-education.js';
+import {renderMountCards} from './catalog-education.js';
 import {pagesPreview,referencePreview} from './catalog-products.js';
 
 // Public competitor work rates verified 20 December 2026; the owner approved each less 25 ₽
@@ -68,12 +68,7 @@ const routes=[
 ];
 const checklistItems=['Общий вид фасада или помещения','Примерные размеры и число проёмов','Адрес объекта и удобное время','Фото отделки, препятствий и места под короб','Пожелания к цвету и управлению'];
 const checklist=()=>`<section class="serviceChecklist" id="service-checklist" data-service-checklist>${head('ПОДГОТОВЬТЕСЬ К ВЫЕЗДУ','Что можно подготовить к замеру','Отметьте готовые пункты. Если каких-то данных пока нет, это не препятствие для записи.')}<div class="serviceChecklistShell"><div class="serviceChecklistItems">${checklistItems.map((item,i)=>`<label><input type="checkbox" value="${esc(item)}"><span>${item}</span></label>`).join('')}</div><div class="serviceChecklistStatus"><small>ВАША ПОДГОТОВКА</small><strong data-checklist-count aria-live="polite">0 из ${checklistItems.length}</strong><progress value="0" max="${checklistItems.length}" aria-label="Готовность к замеру"></progress><p>Даже если размеры пока неизвестны, свяжитесь с нами. Инженер подскажет, с чего начать.</p><button type="button" data-service-checklist-action data-request="Вызвать замерщика&#10;Замер и проектирование">Вызвать замерщика</button></div></div></section>`;
-const mountModes=[
- ['overlay','Накладной','Короб над проёмом, направляющие на стене.','Подходит для готового фасада, если есть место для крепления.'],
- ['inset','Встроенный','Короб и шины располагаются в пределах проёма.','Минимум выступающих деталей; учитываем уменьшение чистого просвета.'],
- ['combined','Комбинированный','Короб в подготовленной нише, шины согласуются с рамой.','Для интеграции с отделкой; геометрию проверяем заранее.'],
-];
-const mountPanel=()=>`<section class="serviceMount" id="service-mount">${head('ТРИ ТЕХНОЛОГИИ','Монтаж, продуманный до миллиметра','На замере подбираем расположение короба и направляющих для вашего проёма.')}<div class="serviceMountGrid">${mountModes.map(([mode,t,d,extra])=>`<article data-mount-mode="${mode}">${mountDrawing(mode)}<div><h3>${t}</h3><p>${d}</p><small>${extra}</small></div></article>`).join('')}</div><p>Нажмите на разрез, чтобы рассмотреть детали алюминиевой роллеты. Фактический способ крепления определяет специалист после осмотра.</p></section>`;
+const mountPanel=()=>`<section class="serviceMount" id="service-mount">${head('ТРИ ТЕХНОЛОГИИ','Монтаж, продуманный до миллиметра','На замере подбираем расположение короба и направляющих для вашего проёма.')}${renderMountCards(false)}<p>Нажмите на разрез, чтобы рассмотреть детали алюминиевой роллеты. Фактический способ крепления определяет специалист после осмотра.</p></section>`;
 const issueCards=()=>cards('service-issues','ДИАГНОСТИКА','Когда стоит вызвать мастера',[
  ['power','Не поднимается или не опускается','Проверим механизм подъёма или электропривод и причину остановки.'],
  ['ruler','Заедает или перекашивается','Осмотрим направляющие, полотно и геометрию системы.'],

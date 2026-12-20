@@ -2735,8 +2735,8 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 .serviceTimeline{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .serviceTimeline li{min-width:0;display:flex;gap:15px;align-items:start;padding:clamp(16px,2vw,26px);border:1px solid #d6bea0;background:#fffcf6;border-radius:10px}
 .serviceTimeline li small{flex:none;padding:7px 8px;background:#e8d6bf;border-radius:6px;color:#82532e;font:650 16px/1.15 Manrope}
-.serviceTimeline li h3,.serviceCards h3,.serviceMount h3{margin:0 0 8px;font:650 clamp(19px,1.8vw,26px)/1.2 Manrope,system-ui,sans-serif;letter-spacing:-.02em}
-.serviceTimeline li p,.serviceCards p,.serviceMount p{font-size:15px;line-height:1.5;margin:0}
+.serviceTimeline li h3,.serviceCards h3,.serviceMount h3,.serviceMountGrid article :is(h3,h4){margin:0 0 8px;font:650 clamp(19px,1.8vw,26px)/1.2 Manrope,system-ui,sans-serif;letter-spacing:-.02em}
+.serviceTimeline li p,.serviceCards p,.serviceMount p,.serviceMountGrid article p{font-size:15px;line-height:1.5;margin:0}
 .serviceSplit{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);border-radius:14px;overflow:hidden;background:linear-gradient(120deg,#10383b,#184c4e);color:white;padding:0;margin:24px auto}
 .serviceSplit>div{padding:clamp(24px,3.5vw,48px)}
 .serviceSplit>div>small{color:#ebc99c}
@@ -2746,7 +2746,7 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 .serviceSplit img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .serviceSplit figcaption{position:absolute;bottom:0;left:0;right:0;padding:18px 14px;font-size:13px;background:linear-gradient(transparent,#09282bdc)}
 .serviceCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.serviceCards article,.serviceMount article{min-width:0;border:1px solid #d6bea0;background:#fffcf6;border-radius:10px;overflow:hidden}
+.serviceCards article,.serviceMountGrid article{min-width:0;border:1px solid #d6bea0;background:#fffcf6;border-radius:10px;overflow:hidden}
 .serviceCards article{padding:clamp(16px,2vw,24px)}
 .serviceCards svg{color:#9b6946;display:block;width:34px;height:34px;margin-bottom:14px}
 .serviceTextLink{color:inherit;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.2em;font-weight:600;font-size:15px;overflow-wrap:anywhere}
@@ -2761,7 +2761,9 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 .serviceProjects>.btn{margin-top:16px}
 .serviceMountGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .serviceMountGrid svg{display:block;width:100%;height:auto}
-.serviceMountGrid article>div{padding:17px}
+.serviceMountGrid article>div{padding:17px;display:grid;align-content:start;gap:0}
+.catalogEducationPanel .serviceMountGrid{margin:20px 0 25px}
+.serviceMountGrid article :is(h3,h4){overflow-wrap:anywhere}
 .serviceMountGrid article small{display:block;margin:12px 0 0;color:#82532e;font-size:13px;line-height:1.45}
 .serviceMount>p{margin-top:14px}
 .servicePriceTable{border:1px solid #c9b394;border-radius:12px;overflow:hidden;background:#fffcf6}

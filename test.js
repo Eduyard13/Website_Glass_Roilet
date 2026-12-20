@@ -116,7 +116,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=63')&&svc.includes('app.js?v=43'));
+assert(svc.includes('style.css?v=64')&&svc.includes('app.js?v=43'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -452,10 +452,23 @@ for(const x of offers){
  if(isPublic)assert(read('dist/'+x.id+'.html').includes('data-detail="'+x.id+'"'));
 }
 
+const mountRoutes=new Set([...Object.keys(catalogCopy),"terrace","veranda","gazebo","business","cafe","manual","equipment","services"].map(id=>id+'.html'));
+const clearMountRoutes=new Set(["shutters","terrace","veranda","gazebo","cafe"].map(id=>id+'.html'));
 for(const file of pages){
- const source=read("dist/"+file);
- if(!source.includes('class="grCut"'))continue;
- assert.equal(source.split('class="grCut"').length-1,3,file);
- assert(source.includes('engineering/detail.js') && source.includes('engineering/detail.css'),file);
- for(const mode of ['overlay','inset','combined'])assert(source.includes('engineering/'+mode+'-'),file);
+ const pageSource=read("dist/"+file);
+ const cuts=[...pageSource.matchAll(/class="grCut"/g)];
+ assert.equal(cuts.length,mountRoutes.has(file)?3:0,file+" exact mounting block coverage");
+ if(!mountRoutes.has(file))continue;
+ const mode=clearMountRoutes.has(file)?"clear":"metal";
+ assert.equal((pageSource.match(/class="serviceMountGrid"/g)||[]).length,1,file);
+ assert.deepEqual([...pageSource.matchAll(/data-mount-mode="([^"]+)"/g)].map(m=>m[1]),['overlay','inset','combined'],file);
+ assert(pageSource.includes('engineering/detail.js') && pageSource.includes('engineering/detail.css'),file);
+ for(const type of ['overlay','inset','combined']){
+  assert(pageSource.includes('engineering/'+type+'-'+mode+'.webp'),file);
+  assert(!pageSource.includes('engineering/'+type+'-'+(mode==="clear"?"metal":"clear")+'.webp'),file);
+ }
+ const grid=pageSource.split('class="serviceMountGrid"')[1].split('</article>').slice(0,3).join('</article>');
+ assert(grid.includes('Подходит для готового фасада')&&grid.includes('Минимум выступающих деталей')&&grid.includes('Для интеграции с отделкой'),file);
+ assert.equal((grid.match(/<dialog class="grDetail"/g)||[]).length,3,file);
 }
+console.log("Shared mounting cards verified on "+mountRoutes.size+" pages; all "+pages.length+" pages checked.");

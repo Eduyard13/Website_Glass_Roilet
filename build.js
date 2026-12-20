@@ -75,7 +75,7 @@ fs.copyFileSync("media/40520306.png","dist/mechanism.png")
 const concierge = `<aside id="grConcierge" aria-label="Персональный сервис">
 <button type="button" class="grLaunch" aria-expanded="false" aria-controls="grConsult" aria-label="Обсудить проект">
 <span class="grMedal"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H11l-5 4v-4H3zM7 9h10M7 12h6"/></svg></span>
-<span>Обсудить проект<small>Персональный сервис</small></span><span class="grUp" aria-hidden="true">↗</span></button>
+<span style="color:#ffdc94">Обсудить проект<small>Персональный сервис</small></span><span class="grUp" aria-hidden="true">↗</span></button>
 <div id="grConsult" role="dialog" aria-labelledby="grQuestion" inert hidden>
 <button type="button" class="grDismiss" aria-label="Закрыть консультацию">×</button>
 <div class="grBrand">Glass Rollet</div><h2 id="grQuestion">Обсудим ваш проект?</h2>

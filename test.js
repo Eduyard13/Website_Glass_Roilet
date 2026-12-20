@@ -1,4 +1,4 @@
-import {pricePages,gridAmount} from "./catalog-price.js";
+import {pricePages,gridAmount,catalogPriceGrid} from "./catalog-price.js";
 import {catalogQuoteResult,specialtyCatalog} from "./catalog-calculator.js";
 import {metalQuote,previewDeduction} from "./catalog-rates.js";
 import fs from "node:fs";
@@ -94,7 +94,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=30"));
+assert(read("dist/index.html").includes("app.js?v=31"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company','warranty']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -195,10 +195,14 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
     assert.equal(priceGrid?.length,1,route);
     assert.equal(html.slice(html.indexOf(works[0])+works[0].length,html.indexOf(priceGrid[0])).trim(),"",route+" price table after portfolio");
     const [factor,profile]=pricePages[route], part=priceGrid[0];
-    assert(part.includes(`из профиля ${profile} в стандартном цвете`),route);
-    assert(part.includes("подвес на тяговых пружинах и встроенный способ монтажа"),route);
+    if(profile) {
+      assert(part.includes(`из профиля ${profile} в стандартном цвете`),route);
+      assert(part.includes("подвес на тяговых пружинах и встроенный способ монтажа"),route);
+    } else assert(part.includes("В таблице цены для стандартных размеров въезда."),route);
+    if(route==="shutters") assert(part.includes("Прозрачное полотно не входит в эту таблицу"),route);
+    if(route==="printed-shutters") assert(part.includes("Фотопечать не учтена в этой таблице"),route);
     assert(part.includes("Суммы указаны в рублях для ориентира. Точная стоимость зависит от комплектации вашего заказа."),route);
-    const parsed=data("pd39-price-grid");
+    const parsed=catalogPriceGrid(route);
     const tables=[...part.matchAll(/data-price-grid="(manual|motor)"[^>]*>[\s\S]*?<table>([\s\S]*?)<\/table>/g)];
     assert.equal(tables.length,2,route);
     for(const [,mode,table] of tables) {

@@ -430,19 +430,22 @@ all("[data-catalog-price]").forEach((section)=>{
     const value=chosen?.dataset.priceAmount, size=width.value+" × "+height.value+" мм";
     const money=value?amountFormat.format(Number(value))+" ₽":"";
     out.textContent=money||"По запросу";
-    small.textContent=size+" · "+profile;
-    ask.dataset.request=["Расчёт по таблице",section.dataset.priceTitle,"Профиль: "+profile,"Размер: "+size,
+    small.textContent=size+(profile?" · "+profile:"");
+    ask.dataset.request=["Расчёт по таблице",section.dataset.priceTitle,...(profile?["Профиль: "+profile]:[]),"Размер: "+size,
       active.textContent.trim(),...(money?["Цена по таблице: "+money]:[])].join("\n");
   }
   modeButtons.forEach(b=>b.addEventListener("click",()=>{
     if(active===b)return;
-    const before=width.value;
+    const before=width.value, beforeHeight=height.value;
     active=b;
     modeButtons.forEach(btn=>btn.setAttribute("aria-pressed",String(btn===active)));
     grids.forEach(g=>g.hidden=g!==grid());
     const sizes=[...grid().querySelectorAll('thead [data-price-col]')].map(e=>e.dataset.priceCol);
     width.replaceChildren(...sizes.map(v=>new Option(v+" мм",v)));
     if(sizes.includes(before))width.value=before;
+    const heights=[...grid().querySelectorAll('[data-price-row]')].map(e=>e.dataset.priceRow);
+    height.replaceChildren(...heights.map(v=>new Option(v+" мм",v)));
+    if(heights.includes(beforeHeight))height.value=beforeHeight;
     paint();
   }));
   [width,height].forEach(field=>field.addEventListener("change",paint));

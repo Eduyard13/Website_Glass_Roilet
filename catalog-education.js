@@ -6,7 +6,6 @@ const certificateFiles=[
  ['134830','Экструдированные профили','Показатели пожарной опасности профилей AER и AEG производства АлюминТехно.','20.03.2026–19.03.2031'],
 ];
 const official='https://alutech-group.com/tdc/file/';
-const officialLibrary='https://alutech-group.com/ru-ru/chastnyy-domovladelec/podderzhka/dokumentaciya/rolletnye-sistemy/';
 const colors=[['white','Белый','#f5f2ea','#c9cbc6'],['beige','Бежевый','#dfcbb1','#ac967c'],['grey','Серый','#91a09c','#49565a'],['brown','Коричневый','#846451','#3d312a'],['silver','Серебро','#cbd0d0','#788488']];
 const line='#244e4c', brass='#9b6946';
 const svg=(body,viewBox='0 0 360 236')=>`<svg viewBox="${viewBox}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
@@ -71,13 +70,13 @@ export function renderCatalogEducation(id,title){
  <h4>Ручное управление</h4><div class="catalogGuideDiagramGrid">${['spring','belt','crank'].map(k=>`<figure>${controlDrawing(k)}<figcaption><strong>${drawings[k][0]}</strong><span>${drawings[k][1]}</span></figcaption></figure>`).join('')}</div>
  <h4>Автоматическое управление</h4><div class="catalogGuideDiagramGrid automatic">${['switch','remote'].map(k=>`<figure>${controlDrawing(k)}<figcaption><strong>${drawings[k][0]}</strong><span>${drawings[k][1]}</span></figcaption></figure>`).join('')}</div><p>При совместимой комплектации можно настроить групповое управление несколькими полотнами. Специалист проверит возможность установки выбранного механизма.</p><a href="control.html">Подробнее об управлении</a>`,
  mount:`<h3>Монтаж с учётом геометрии проёма</h3><p>Сравните, где располагаются короб и полотно в трёх схемах. Выбираем вариант при замере с учётом основания, наличников и необходимого просвета.</p><div class="catalogGuideDiagramGrid">${Object.entries(mounts).map(([k,[name,desc]])=>`<figure>${mountDrawing(k)}<figcaption><strong>${name}</strong><span>${desc}</span></figcaption></figure>`).join('')}</div><p>Схемы показывают принцип расположения, не служат инструкцией по сборке. Подготовку ниши согласуйте до отделки.</p><a href="mounting.html">Подробнее о монтаже</a>`,
- docs:`<h3>Документы и инструкции производителя</h3><p>Подлинные сертификаты из открытой документации ALUTECH. Их область распространяется только на перечисленные в документах изделия и профили изготовителей; комплектацию конкретного заказа проверяем отдельно.</p>
+ docs:`<h3>Документы и инструкции производителя</h3>
  <div class="catalogGuideDocs">${certificateFiles.map(([id,name,desc,date])=>`<a href="${official+id}/" target="_blank" rel="noopener"><img src="v3.1/technical/alutech-${id}.webp" width="430" height="608" loading="lazy" decoding="async" alt="Сертификат производителя: ${name}"><div><strong>${name}</strong><span>${desc}</span><small>Срок по документу: ${date}</small><b>Открыть PDF</b></div></a>`).join('')}</div>
  <h4>Руководства по эксплуатации</h4><div class="catalogGuideManuals">
  <a href="${official}136529/" target="_blank" rel="noopener">Инструкция по монтажу роллетных систем</a>
  <a href="${official}84525/" target="_blank" rel="noopener">Ручное управление: руководство</a>
  <a href="${official}2959/" target="_blank" rel="noopener">Автоматическое управление: руководство</a>
- <a href="${officialLibrary}" target="_blank" rel="noopener">Вся документация ALUTECH</a></div>`,
+</div>`,
  delivery:`<h3>От изготовления до установки</h3><p>Организуем выезд, изготовление и монтаж в Москве и Московской области. Договор, комплектность и стоимость согласуем до начала работ.</p>
  <div class="catalogGuideDetail catalogGuideDelivery"><div><h4>Доставка по Москве</h4><p>Доставка без доплаты, если монтаж выполняет Glass Rollet. Для самостоятельной установки стоимость доставки согласуем отдельно.</p></div><div><h4>Московская область</h4><p>Заранее согласуем маршрут, дату и условия доставки по вашему адресу. Размер и количество изделий важны для расчёта.</p></div><div><h4>Установка</h4><p>После изготовления согласуем удобный день, проверим работу конструкции и покажем, как ею пользоваться. Замер без доплаты при оформлении заказа.</p></div><div><h4>Самовывоз</h4><p>Если хотите получить комплект самостоятельно, уточним возможность, адрес и время выдачи.</p></div><div><h4>Оплата</h4><p>Способ оплаты, сумму и график платежей согласуем при оформлении договора.</p></div><div><h4>Сопровождение</h4><p>Обсудим требования к основанию и питанию заранее. Условия гарантии и комплектации зафиксируем в договоре.</p><a href="services.html">Наши услуги</a></div></div>`,
  };

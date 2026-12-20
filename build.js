@@ -106,7 +106,7 @@ ${documents?'<div class="documents">'+documents+'</div>':''}
 const page = (name, original, description, body, title=metadata[name]?.title||original,desc=metadata[name]?.description||description) =>
   write(
     name + ".html",
-    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="${process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,"/"):"/Website_Glass_Roilet/"}"><meta name="viewport" content="width=device-width,initial-scale=1">${Object.hasOwn(legacyTargets,name)?`<meta http-equiv="refresh" content="0;url=${legacyTargets[name]}">`:""}<title>${title} — Glass Rollet</title><meta name="description" content="${desc}">${meta(name,title,desc)}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg">${name==="contacts"?'<link rel="stylesheet" href="leaf/leaflet.css"><script defer src="leaf/leaflet.js"></script>':""}<link rel="stylesheet" href="style.css?v=50"><script type="module" src="app.js?v=36"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`.replace(/href="(measure|fabrication|installation|service|production|warranty|reviews)\.html"/g,(_,id)=>`href="${legacyTargets[id]}"`),
+    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="${process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,"/"):"/Website_Glass_Roilet/"}"><meta name="viewport" content="width=device-width,initial-scale=1">${Object.hasOwn(legacyTargets,name)?`<meta http-equiv="refresh" content="0;url=${legacyTargets[name]}">`:""}<title>${title} — Glass Rollet</title><meta name="description" content="${desc}">${meta(name,title,desc)}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg">${name==="contacts"?'<link rel="stylesheet" href="leaf/leaflet.css"><script defer src="leaf/leaflet.js"></script>':""}<link rel="stylesheet" href="style.css?v=51"><script type="module" src="app.js?v=37"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`.replace(/href="(measure|fabrication|installation|service|production|warranty|reviews)\.html"/g,(_,id)=>`href="${legacyTargets[id]}"`),
   );
 const symbol = (i) =>
   `<svg width="54" height="54" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="${
@@ -260,7 +260,7 @@ page("privacy","Политика обработки персональных д�
 page("consent","Согласие на обработку персональных данных","Отдельное согласие для обработки обращения через сайт Glass Rollet.",consentPage());
 fs.cpSync("node_modules/leaflet/dist","dist/leaf",{recursive:true,filter:f=>!f.endsWith(".map")&&!f.includes("leaflet-src")})
 write("leaf/LICENSE.txt",fs.readFileSync("node_modules/leaflet/LICENSE"))
-page("contacts","Контакты","Замер и монтаж в Москве и области",`<div class="residence">
+page("contacts","Контакты","Замер и монтаж в Москве, Подмосковье, Твери, Туле, Калуге и Рязани",`<div class="residence">
 <img src="v3.1/residence.webp" alt="Терраса загородного дома с прозрачными рольставнями" fetchpriority="high">
 <section><small>GLASS ROLLET　 /　 КОНТАКТЫ</small>
 <h1>Ваше пространство.<br>Наше внимание<br>к деталям.</h1>
@@ -285,17 +285,15 @@ page("contacts","Контакты","Замер и монтаж в Москве �
 <p>Покажем готовую заявку. Отправьте её из своей почты.</p>
 </form></section></div>${legalContact}<div class="geo"><section id="map">
 <div class="geo-label">Glass Rollet　 /　03 <span>География работ</span></div>
-<h2>Территория нашего присутствия</h2>
-<p>Работаем в Москве и по всей Московской области. Приедем на замер, поможем выбрать рольставни и установим их на вашем объекте.</p>
-<div class="places" role="group" aria-label="Выберите город">${[
-["Москва и область",55.752,37.617],["Истра",55.915,36.86],["Солнечногорск",56.185,36.977],["Домодедово",55.438,37.768],["Ногинск",55.855,38.442],["Павловский Посад",55.78,38.65]
-].map(([name,y,x],i)=>`<button data-city="${y},${x}" aria-pressed="${!i}">${name}</button>`).join("")}</div>
-<div class="atlas"><div id="region" aria-label="Карта выезда специалистов" role="region"></div>
-<div id="tile-note" hidden>Карта недоступна. Выберите город выше и откройте его по ссылке ниже.</div>
-<a class="location" href="https://yandex.ru/maps/?ll=37.617%2C55.752&amp;z=8" target="_blank" rel="noopener">
-<svg viewBox="0 0 24 24" width="30" fill="none" stroke="#a48762" stroke-width="1.5" aria-hidden="true"><path d="M12 22S4 14 4 10a8 8 0 1 1 16 0q0 4-8 12Z"/><circle cx="12" cy="10" r="3"/></svg>
-<span aria-live="polite"><b>Москва и область</b>Выезд специалиста на объект</span><strong>Открыть в Яндекс Картах</strong><i aria-hidden="true"></i></a></div>
-<div class="visit"><div><h3>Ваш проект начинается с замера.</h3>Согласуем удобное время выезда специалиста.</div>${measure}</div>
+<div class="geoIntro"><div><h2>Ваш объект.<br>В нашей географии.</h2><p>Проектируем, изготавливаем и устанавливаем рольставни в Москве, Подмосковье, Твери, Туле, Калуге и Рязани. Выберите город, согласуем выезд специалиста на ваш объект.</p></div><div class="geoStat"><strong>05</strong><span>направлений<br>выезда</span></div></div>
+<div class="atlas"><div id="region" aria-label="Интерактивная карта географии выезда специалистов" role="region"></div>
+<div class="geoLegend"><span></span>Основные направления выезда</div><button type="button" class="geoReset" aria-label="Показать все направления">Все направления <span aria-hidden="true">↗</span></button>
+<div id="tile-note" hidden>Подложка карты недоступна. Выберите направление ниже или откройте его в Яндекс Картах.</div>
+<div class="geoSelection"><div class="places" role="group" aria-label="Выберите направление выезда">${[
+["Москва и МО","Москва",55.752,37.617],["Тверь","Тверь",56.8587,35.9176],["Тула","Тула",54.193,37.6172],["Калуга","Калуга",54.5138,36.2612],["Рязань","Рязань",54.6296,39.7415]
+].map(([name,label,y,x],i)=>`<button type="button" data-city="${y},${x}" data-label="${label}" aria-pressed="${!i}"><span class="geoDot" aria-hidden="true"></span>${name}</button>`).join("")}</div>
+<div class="geoSelected"><div aria-live="polite"><small>Выбранное направление</small><h3 id="region-name">Москва и МО</h3><p>Замер, доставка и монтаж на вашем объекте.</p></div><div class="geoActions"><button type="button" data-geo-request data-request="Вызов специалиста — Москва и МО">Вызвать специалиста ↗</button><a class="location" href="https://yandex.ru/maps/?ll=37.617%2C55.752&amp;z=10" target="_blank" rel="noopener">Открыть в Яндекс Картах <i aria-hidden="true"></i></a></div></div></div></div>
+<div class="visit"><div><h3>Ваш проект начинается с замера.</h3>Согласуем удобное время и возможность выезда по вашему адресу.</div></div>
 </section></div>`);
 page(
   "404",

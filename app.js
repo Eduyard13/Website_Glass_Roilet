@@ -256,53 +256,73 @@ all('[data-chat]').forEach(b=>b.onclick=()=>{
  copy('+79852335855')
 })
 if ($("#region")) {
-  const tabs = [...all("[data-city]")], points = tabs.map(b=>b.dataset.city.split(",").map(Number))
-  const note = $("#tile-note"), link = $(".location"), L = window.L
-  const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches
-  let map, current = 0, pins = []
-  function select(i, animate = motion) {
-    current=i
+  const tabs=all("#map [data-city]"), points=tabs.map(b=>b.dataset.city.split(",").map(Number));
+  const note=$("#tile-note"), link=$("#map .location"), action=$("[data-geo-request]"), L=window.L;
+  let map, current=0, pins=[];
+  function select(i){
+    current=i;
     tabs.forEach((b,j)=>{
-      b.setAttribute("aria-pressed",j===i)
-      pins[j]?.getElement()?.classList.toggle("chosen",j===i)
-    })
-    $(".location b").textContent=tabs[i].textContent
-    link.href="https://yandex.ru/maps/?ll="+points[i].slice().reverse().join("%2C")+"&z="+(i?12:8)
-    if(!map)return
-    map.stop()
-    const opts={animate,duration:.85,padding:[32,46],maxZoom:9}
-    if(i)map.flyTo(points[i],12,opts)
-    else map.flyToBounds(points,opts)
+      b.setAttribute("aria-pressed",String(j===i));
+      const marker=pins[j]?.getElement();
+      marker?.classList.toggle("chosen",j===i);
+      marker?.setAttribute("aria-pressed",String(j===i));
+      pins[j]?.setZIndexOffset(j===i?1000:0);
+    });
+    const name=tabs[i].textContent.trim();
+    $("#region-name").textContent=name;
+    action.dataset.request="Вызов специалиста — "+name;
+    link.href="https://yandex.ru/maps/?ll="+points[i].slice().reverse().join("%2C")+"&z=10";
   }
-  tabs.forEach((b,i)=>b.onclick=()=>select(i))
-  $(".visit button").onclick=()=>{
-    const field=request.querySelectorAll("input")[2]
-    if(!field.value || field.value===field.dataset.auto){
-      field.value=field.dataset.auto=current?tabs[current].textContent:""
-    }
-  }
+  tabs.forEach((b,i)=>b.onclick=()=>select(i));
+  action.onclick=()=>{
+    const field=request.querySelectorAll("input")[2];
+    field.value=tabs[current].dataset.label;
+  };
   function init(){
-    if(!L){note.hidden=false;return}
-    map=L.map("region",{scrollWheelZoom:false,zoomControl:false,attributionControl:false,minZoom:4,maxZoom:18,dragging:!L.Browser.mobile})
-    L.control.attribution({prefix:false}).addTo(map)
-    L.control.zoom({position:"topright",zoomInTitle:"Приблизить",zoomOutTitle:"Отдалить"}).addTo(map)
-    select(current,false)
+    if(!L){note.hidden=false;return;}
+    map=L.map("region",{scrollWheelZoom:false,zoomControl:false,attributionControl:false,minZoom:4,maxZoom:18,zoomSnap:.25,zoomDelta:.75,dragging:!L.Browser.mobile});
+    L.control.attribution({prefix:false}).addTo(map);
+    L.control.zoom({position:"topright",zoomInTitle:"Приблизить",zoomOutTitle:"Отдалить"}).addTo(map);
+    // Illustrative envelope of the five service directions, not an administrative boundary.
+    const outline=[[56.99,35.77],[57.09,36.38],[56.82,37.15],[56.39,38.17],[55.83,39.2],[55.25,39.85],[54.8,40.13],[54.35,39.93],[54.04,39.03],[53.98,38.12],[53.99,37.22],[54.14,36.38],[54.42,35.83],[55.05,35.53],[55.75,35.49],[56.43,35.48],[56.86,35.56]];
+    const bounds=L.latLngBounds(outline);
+    function overview(){map.stop();map.fitBounds(bounds,{animate:false,padding:[18,24],maxZoom:9});}
+    overview();
     const tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
       attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    })
-    tiles.on("load",()=>note.hidden=!!$("#region .leaflet-tile-loaded"))
-    tiles.addTo(map)
-    pins=points.map((point,i)=>L.marker(point,{
-      title:tabs[i].textContent,keyboard:false,
-      icon:L.divIcon({className:"town-pin",html:"<span></span>",iconSize:[40,40]})
-    }).addTo(map).on("click",()=>select(i)))
-    pins[current].getElement().classList.add("chosen")
-    map.on("resize",()=>{if(!current)select(0,false)})
+    });
+    tiles.on("load",()=>note.hidden=!!$("#region .leaflet-tile-loaded"));
+    tiles.on("tileerror",()=>{if(!$("#region .leaflet-tile-loaded"))note.hidden=false;});
+    tiles.addTo(map);
+    const renderer=L.svg({padding:.8}).addTo(map);
+    const zone=L.polygon(outline,{renderer,className:"geoCoverage",color:"#ae916a",weight:1.6,opacity:.85,fillColor:"#276458",fillOpacity:.18,interactive:false}).addTo(map);
+    const svg=zone.getElement()?.ownerSVGElement;
+    if(svg){
+      const ns="http://www.w3.org/2000/svg",defs=document.createElementNS(ns,"defs"),gradient=document.createElementNS(ns,"radialGradient");
+      gradient.id="geoCoverageGradient";gradient.setAttribute("cx","51%");gradient.setAttribute("cy","46%");
+      for(const [offset,color,opacity] of [["0%","#174942",".25"],["70%","#397461",".15"],["100%","#83a18b",".06"]]){
+        const stop=document.createElementNS(ns,"stop");stop.setAttribute("offset",offset);stop.setAttribute("stop-color",color);stop.setAttribute("stop-opacity",opacity);gradient.append(stop);
+      }
+      defs.append(gradient);svg.prepend(defs);zone.getElement().style.fill="url(#geoCoverageGradient)";zone.getElement().style.fillOpacity="1";
+    }
+    pins=points.map((point,i)=>{
+      const marker=L.marker(point,{title:tabs[i].textContent.trim()+" — направление выезда",keyboard:true,autoPanOnFocus:false,
+        icon:L.divIcon({className:"town-pin"+(i===0?" capital-pin":""),html:'<span class="geoMarker"></span><span class="geoCityLabel">'+tabs[i].dataset.label+'</span>',iconSize:[34,34],iconAnchor:[17,17]})
+      }).addTo(map).on("click",()=>select(i));
+      const el=marker.getElement();el.setAttribute("aria-label",tabs[i].textContent.trim()+" — выбрать направление");
+      el.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")select(i);});
+      el.addEventListener("keydown",e=>{if(e.key===" "){e.preventDefault();select(i);}});
+      return marker;
+    });
+    select(current);
+    $(".geoReset").onclick=overview;
+    map.on("resize",overview);
   }
+  $(".geoReset").onclick=()=>select(0);
   const lazy=new IntersectionObserver(([entry])=>{
-    if(entry.isIntersecting){lazy.disconnect();init()}
-  },{rootMargin:"240px"})
-  lazy.observe($("#region"))
+    if(entry.isIntersecting){lazy.disconnect();init();}
+  },{rootMargin:"240px"});
+  lazy.observe($("#region"));
 }
 const nodes=all('[data-node]')
 function highlight(b){

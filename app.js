@@ -1,3 +1,4 @@
+import {mountHome} from "./home-client.js";
 import {mountCatalogCalculator} from "./catalog-calculator.js";
 const $ = (q) => document.querySelector(q),
   all = (q) => [...document.querySelectorAll(q)];
@@ -234,7 +235,7 @@ all("form:not(.gift)").forEach(
     }),
 );
 const scene = $("#scene");
-if (scene?.dataset.mode) {
+if (scene?.dataset.mode && !scene.hasAttribute("data-home-studio")) {
   const observer = new IntersectionObserver(
     (entries) => {
       if (entries[0].isIntersecting) {
@@ -398,6 +399,7 @@ for(const panel of all('.gift .ribbon[data-season="new-year"]')){
 }
 
 all("[data-catalog-calculator]").forEach(mountCatalogCalculator);
+mountHome(ask);
 
 all("[data-catalog-works]").forEach((section)=>{
   const items=JSON.parse(section.querySelector("[data-work-data]").textContent);

@@ -213,5 +213,17 @@ export function mountCatalogCalculator(root) {
     update();
     if(!row)root.querySelector('[data-calc-field="width"]').focus();
   });
+  const query=new URLSearchParams(location.search);
+  if(query.get('fromHome')==='1'){
+    for(const node of controls){
+      const value=query.get(node.dataset.calcField);
+      if(query.get('unknown')==='1'&&node instanceof HTMLInputElement){node.value='';continue;}
+      if(value===null)continue;
+      if(node instanceof HTMLInputElement){
+        const n=Number(value);
+        if(Number.isInteger(n)&&n>=1&&n<=20000)node.value=String(n);
+      }else if([...node.options].some(o=>o.value===value))node.value=value;
+    }
+  }
   update();
 }

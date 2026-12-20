@@ -1,0 +1,71 @@
+import fs from 'node:fs';
+import {catalogQuoteConfig} from './catalog-calculator.js';
+import {referencePreview,pagesPreview} from './catalog-products.js';
+import {contact} from './services-layout.js';
+
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const img=(src,alt,cls='')=>`<img class="${cls}" src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="21" height="21" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>';
+const btn=(href,label,cls='btn')=>`<a class="${cls}" href="${href}">${label} ${arrow}</a>`;
+const request=(text,label,cls='')=>`<button type="button" class="${cls}" data-request="${esc(text)}">${label} ${arrow}</button>`;
+const label=(n,t)=>`<small class="showroomEyebrow">GLASS ROLLET <span></span> ${n} / ${t}</small>`;
+const heading=(n,t,h,desc='')=>`<div class="showroomHead">${label(n,t)}<h2>${h}</h2>${desc?`<p>${desc}</p>`:''}</div>`;
+
+const productGroups=[
+ ['shutters','01','Прозрачные рольставни','Вид на сад, свет и защита от непогоды. Для террас, веранд и беседок.','v3.1/28-1.webp','Смотреть прозрачные'],
+ ['standard','02','Классические рольставни','Приватность и защита проёмов. Для окон, дверей, витрин и других задач.','v3.1/36-1.webp','Смотреть классические'],
+];
+const categories=[
+ ['terrace','Террасы','Открытое пространство','v3.1/s-01-1.webp','home'],
+ ['veranda','Веранды','Свет и комфорт','v3.1/s-12-1.webp','home'],
+ ['gazebo','Беседки','Отдых в любую погоду','v3.1/s-09-1.webp','home'],
+ ['windows','Окна','Приватность и защита','v3.1/s-31-1.webp','home'],
+ ['doors','Двери','Защита входных проёмов','v3.1/s-35-1.webp','home'],
+ ['shops','Магазины','Защита витрин и входов','images/catalog/v-magazin-1.webp','business'],
+ ['cafe','Кафе и рестораны','Пространство для гостей','v3.1/cafe.webp','business'],
+ ['rolling-doors','Рулонные ворота','Гаражи и въезды','images/catalog/rulonnye-vorota-1.webp','business'],
+ ['parking-cabinets','Шкафы в паркинг','Организация хранения','images/catalog/rolletnye-shkafy-1.webp','business'],
+];
+const systems=()=>`<section class="showroomSection" id="home-collections">${heading('01','Коллекции','Два характера. Один стандарт качества.','Выберите привычную приватность или открытый вид. Подберём конструкцию под архитектуру и задачу.')}<div class="showroomCollections">${productGroups.map(([route,num,title,copy,photo,action])=>`<a class="showroomCollection" href="${route}.html">${img(photo,title)}<div class="showroomCollectionCopy"><small>КОЛЛЕКЦИЯ ${num}</small><h3>${title}</h3><p>${copy}</p><strong>${action} ${arrow}</strong></div></a>`).join('')}</div>
+ <div class="showroomCategoryHead"><h3>Решения для вашего объекта</h3><div class="showroomFilters" role="group" aria-label="Направление"><button type="button" data-home-filter="all" aria-pressed="true">Все</button><button type="button" data-home-filter="home" aria-pressed="false">Для дома</button><button type="button" data-home-filter="business" aria-pressed="false">Для бизнеса</button></div></div>
+ <div class="showroomCategories">${categories.map(([route,title,copy,photo,group])=>`<a class="showroomCategory" data-home-category="${group}" href="${route}.html">${img(photo,title)}<div><h4>${title}</h4><p>${copy}</p>${arrow}</div></a>`).join('')}</div>${btn('catalog.html','Весь каталог','btn line')}</section>`;
+
+const studio=()=>`<section class="showroomSection showroomStudio" id="home-studio">${heading('02','3D-студия','Попробуйте сами.','Поверните модель террасы, опустите полотно и сравните оттенки. Затем откройте полный конфигуратор для своего проекта.')}
+ <div class="showroomStudioStage"><div class="showroomStudioPreview" data-home-studio-poster><div><small>ИНТЕРАКТИВНАЯ ВИЗУАЛИЗАЦИЯ</small><h3>Архитектура в движении</h3><p>Модель загрузится после нажатия.</p><button type="button" data-home-studio-start>Запустить 3D ${arrow}</button><a href="configurator.html">Сразу в полный конфигуратор ${arrow}</a></div><img src="v3.1/arch0.webp" alt="Визуализация террасы с прозрачными рольставнями" loading="lazy"></div>
+ <div data-home-studio-live hidden><div id="scene" data-mode="mini" data-home-studio><h3>Интерактивная модель террасы</h3><div id="tools"></div><div class="studio"><div id="view"></div><div id="parts"></div></div><div id="controls"></div></div><p data-home-studio-error hidden>Не удалось запустить 3D на этом устройстве. ${btn('configurator.html','Открыть конфигуратор')}</p></div></div>
+ <div class="showroomStudioHints"><span>01 · Вращение 360°</span><span>02 · Подъём и опускание</span><span>03 · Оттенки полотна</span></div></section>`;
+
+const quoteObject=[
+ ['terrace','Терраса','terrace','standard'],['veranda','Веранда','veranda','standard'],['gazebo','Беседка','gazebo','standard'],['windows','Окна','shutters','windows'],['doors','Двери','shutters','doors'],['shops','Магазин / витрина','shutters','shops'],['cafe','Кафе / ресторан','cafe','business'],['business','Другой объект','shutters','business']
+];
+const option=(v,t)=>`<option value="${v}">${t}</option>`;
+const quote=()=>{
+ const model=catalogQuoteConfig('standard',null,pagesPreview||referencePreview);
+ return `<section class="showroomSection showroomQuote" id="home-quote">${heading('03','Персональный расчёт','Сколько стоит ваш проект?','Выберите основные параметры одного проёма. Остальные детали согласуем при замере.')}
+ <div class="showroomQuoteGrid"><div class="showroomQuoteForm">
+ <div class="showroomQuoteFields">
+ <label>Тип рольставней<select data-home-quote="type">${option('glass','Прозрачные')}${option('metal','Классические')}${option('unknown','Пока не определился')}</select></label>
+ <label>Объект<select data-home-quote="object">${quoteObject.map(([v,t])=>option(v,t)).join('')}</select></label>
+ <label>Ширина проёма, мм<input type="number" min="1" max="20000" step="1" inputmode="numeric" placeholder="Например, 2000" data-home-quote="width"></label>
+ <label>Высота проёма, мм<input type="number" min="1" max="20000" step="1" inputmode="numeric" placeholder="Например, 2200" data-home-quote="height"></label>
+ <label>Управление<select data-home-quote="drive">${option('','Подобрать с инженером')}${option('manual','Ручное')}${option('switch','Электропривод с кнопкой')}${option('remote','Электропривод с пультом')}</select></label>
+ <label>Количество проёмов<input type="number" min="1" max="100" step="1" value="1" inputmode="numeric" data-home-quote="quantity"></label></div>
+ <label class="showroomUnknown"><input type="checkbox" data-home-quote="unknown"> Пока не знаю размеры</label>
+ <details class="showroomQuoteAdvanced" data-home-metal hidden><summary>Комплектация металлических рольставней</summary><div class="showroomQuoteFields">${model.fields.filter(([key])=>key!=='drive').map(([key,l,opts])=>`<label>${l}<select data-home-quote="${key}">${opts.map(([v,t])=>`<option value="${v}"${v===model.base[key]?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`).join('')}</div></details>
+ </div><aside class="showroomQuoteResult"><small>ВАШ ИНДИВИДУАЛЬНЫЙ РАСЧЁТ</small><output data-home-quote-total aria-live="polite">По запросу</output><p data-home-quote-note>Уточним стоимость прозрачной системы с учётом размеров, монтажа и управления.</p>${request('Расчёт проекта с главной страницы','Получить расчёт','showroomQuoteAsk')}<a data-home-quote-link href="shutters.html#catalog-calculator">Подробный калькулятор ${arrow}</a></aside></div>
+ <script type="application/json" data-home-quote-config>${JSON.stringify({metal:model,objects:quoteObject}).replaceAll('<','\\u003c')}</script></section>`;
+};
+const realProjects=(p,card)=>`<section class="showroomSection showroomProof" id="home-projects">${heading('04','Реальные объекты','Так выглядит результат.','Наши решения уже стали частью архитектуры загородных домов, террас и других объектов.')}
+ <div class="showroomCases">${[0,2,5].map(i=>{let x=p[i];const photo={0:'4-1280.webp',2:'12-1280.webp',5:'23-1280.webp'}[i];return `<article class="showroomCase"><a href="project-${i}.html">${img(photo,x.name)}<div><small>${esc(x.area)}</small><h3>${esc(x.name)}</h3><p>${x.quantity} изделий · ${esc(x.tint)} · ${esc(x.control)}</p><p><b>${x.productionDays} дней</b> изготовление · монтаж ${esc(x.installation)}</p></div></a>${request('Хочу похожий проект — '+x.name,'Хочу похожий проект','showroomCaseAsk')}</article>`}).join('')}</div>
+ <div class="showroomProjectLinks">${btn('projects.html','Все проекты','btn line')}${btn('photos.html','Фотогалерея','btn line')}${btn('videos.html','Видеообзоры','btn line')}</div>
+ <div class="showroomTransforms"><div class="showroomTransform"><small>ОДИН ОБЪЕКТ / ДВА СОСТОЯНИЯ</small><h3>Сохраняйте ощущение открытого пространства</h3><div class="showroomCompare"><img data-home-compare-image src="v3.1/28-1.webp" alt="Прозрачные рольставни опущены на крыльце кирпичного коттеджа" loading="lazy"><div class="showroomCompareTabs" role="group" aria-label="Положение полотна"><button type="button" data-home-compare="closed" aria-pressed="true">Опущены</button><button type="button" data-home-compare="open" aria-pressed="false">Подняты</button></div></div><p>Реальные фотографии одного крыльца: полотно закрывает проёмы или полностью скрывается в коробе.</p></div>
+ <div class="showroomTransform"><small>РЕАЛЬНОЕ ВИДЕО / 23 СЕКУНДЫ</small><h3>Посмотрите на работу конструкции</h3><video controls playsinline preload="none" poster="cinema/33.webp" aria-label="Подъём прозрачных рольставней на объекте с балконами и колоннами"><source src="cinema/33.mp4" type="video/mp4">Ваш браузер не поддерживает видео.</video><p>Прозрачные ламели поднимаются, освобождая проёмы веранды.</p></div></div></section>`;
+
+const engineering=()=>`<section class="showroomEngineering" id="home-engineering"><div>${label('05','Инженерия')}<h2>Качество в каждой детали.</h2><p>Не просто полотно, а система, которую проектируем под конкретный проём: от соединительного профиля до монтажа и обслуживания.</p><div class="showroomEngineeringPoints"><a href="company.html#production"><b>01</b><span>Собственное производство<small>Точная комплектация и контроль качества</small></span>${arrow}</a><a href="company.html#steps"><b>02</b><span>Продуманная конструкция<small>Профили, направляющие и механизм намотки</small></span>${arrow}</a><a href="services.html"><b>03</b><span>Монтаж и обслуживание<small>Замер, изготовление, доставка, установка</small></span>${arrow}</a><a href="company.html#warranty"><b>04</b><span>3 года гарантии на конструкции<small>С нашим монтажом, условия в договоре</small></span>${arrow}</a></div></div>${img('83-1280.webp','Детали прозрачной роллетной системы на нашем объекте')}</section>`;
+const geography=()=>`<section class="showroomSection showroomCoverage" id="home-geography">${heading('06','География работ','Ваш объект в нашей географии.','Выезжаем на замер, доставляем и монтируем в шести направлениях. Согласуем возможность выезда по вашему адресу.')}<div class="showroomCities">${['Москва и МО','Тверь','Тула','Калуга','Рязань','Владимир'].map((name,i)=>`<a href="contacts.html#map"><span>${String(i+1).padStart(2,'0')}</span>${name}${arrow}</a>`).join('')}</div>${btn('contacts.html#map','Открыть карту выезда','btn line')}</section>`;
+const questions=()=>{const q=JSON.parse(fs.readFileSync('data/questions.json','utf8'));return `<section class="showroomSection showroomQuestions" id="home-questions">${heading('07','Полезная информация','Ответы перед заказом.')}<div class="showroomFAQ">${[0,1,2,4,8,9].map((i,n)=>{let [question,answer,url,l]=q[i];return `<details><summary><span>${String(n+1).padStart(2,'0')}</span>${esc(question)}<i aria-hidden="true">+</i></summary><p>${esc(answer)}</p><a href="${url}">${esc(l)} ${arrow}</a></details>`}).join('')}</div><div class="showroomJournal"><div><h3>Журнал Glass Rollet</h3><p>Советы по выбору, уходу и эксплуатации рольставней.</p></div>${btn('blog.html','Читать журнал','btn line')}</div></section>`};
+export function renderHome({promo,facts,p,card}){
+ return `<div class="showroom"><div class="showroomHero" id="home-hero"><img class="showroomHeroPhoto" src="v3.1/05-1.webp" alt="Реальный объект Glass Rollet: длинная терраса кирпичного дома с панорамными прозрачными рольставнями" fetchpriority="high" decoding="async"><div class="showroomHeroInner"><small class="showroomEyebrow">СОБСТВЕННОЕ ПРОИЗВОДСТВО <span></span> С 2012 ГОДА</small><h1>Рольставни как часть архитектуры.</h1><p>Прозрачные и классические рольставни на заказ. Изготавливаем, доставляем и устанавливаем с вниманием к каждой детали.</p><div class="showroomHeroActions">${btn('index.html#home-quote','Рассчитать стоимость')}${btn('index.html#home-studio','Посмотреть в 3D','btn line')}</div></div></div>
+ <div class="showroomFacts">${facts}</div><section class="front showroomSeason" id="home-offer">${promo}</section>
+ ${systems()}${studio()}${quote()}${realProjects(p,card)}${engineering()}${geography()}${questions()}${contact('home','Ваш проект Glass Rollet').replace('id="service-contact"','id="home-contact"')}</div>`;
+}

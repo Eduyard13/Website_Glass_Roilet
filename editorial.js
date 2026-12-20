@@ -1,3 +1,4 @@
+import {renderHome} from "./home-layout.js";
 import fs from "node:fs";
 import {operator,consentLabel} from "./legal-content.js";
 import {renderServicePage} from "./services-layout.js";
@@ -260,37 +261,7 @@ function studioPanel(id, query=""){
   return `<section class="invitation"><div><small>Glass Rollet　 /　 3D-студия</small><h2>${heading}</h2></div><div><p>${text}</p>${prices[id] ? `<p>${prices[id]}</p>` : ""}<a class="btn" href="configurator.html${query?'?'+query:''}">${query?'Настроить в 3D':'Открыть 3D-студию'} ↗</a></div></section>`;
 }
 export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
-  const main = {
-    title: "Рольставни для дома и бизнеса",
-    image: "01",
-    intro:
-      "Изготавливаем рольставни в Москве и устанавливаем по всей области. Подберём полотно, которое сохранит вид на сад или закроет обзор с улицы.",
-  };
-  page(
-    "index",
-    "Рольставни на заказ в Москве и области",
-    main.intro,
-    hero(
-        main,
-        request("Расчёт стоимости") +
-          anchor("catalog", "Наши решения", "btn line"),
-        "МОСКВА И ОБЛАСТЬ　 /　 С 2012 ГОДА",
-      ).replace('class="panorama"','class="panorama front"').replace("</div></div>", "</div>"+promo()+"</div>") +
-      facts +
-      cards(systems, "Выберите полотно", "duo") +
-      cards(
-        group("terrace veranda gazebo windows cafe shops"),
-        "Где установим рольставни?",
-      ) +
-      `<section class="survey">${picture(by("equipment"), true)}<div><small>УСТРОЙСТВО СИСТЕМЫ</small><h2>Что скрывает короб</h2><p>При подъёме прозрачные ламели наматываются на вал. Посмотрите, как мы соединяем полотно и что помогает ему двигаться ровно.</p><a class="btn" href="shutters.html#scene">Изучить конструкцию</a></div></section>
- <section><h2>Наши проекты</h2><div class="two">${card(p[0], 0) + card(p[2], 2)}</div>${btn("projects", "Все проекты")}</section>` +
-      cards(steps, "От замера до установки") +
-      studioPanel("index") +
-      cards(group("winter-care terrace-guide cost"), "Журнал Glass Rollet") +
-      faq +
-      reviewBlock +
-      cta("index"),
-  );
+  page("index","Рольставни на заказ от производителя","Прозрачные и классические рольставни для дома и бизнеса. Производство, доставка и монтаж в Москве, МО, Твери, Туле, Калуге, Рязани и Владимире.",renderHome({promo:promo(),facts,p,card}));
   page("services","Услуги Glass Rollet","Замер, производство, доставка, монтаж и обслуживание рольставней в Москве и области.",renderServicePage("services",{p,card}),"Услуги по изготовлению, монтажу и ремонту рольставней");
   for (const x of pages) {
     const id = x.id,

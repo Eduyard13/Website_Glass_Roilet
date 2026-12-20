@@ -30,7 +30,7 @@ function controlDrawing(type) {
  };
  return svg(shell+hardware[type]);
 }
-function mountDrawing(mode){
+export function mountDrawing(mode){
  const pos={overlay:[56,39],inset:[135,94],combined:[135,39]}[mode], [x,y]=pos;
  const wall=mode==='combined'?'M128 18H322V94H204V39H128Z':'M128 18H322V94H128Z';
  const curtain=x+33;

@@ -1,3 +1,4 @@
+import {serviceRates,servicePriceAmount} from "./services-layout.js";
 import {pricePages,gridAmount,catalogPriceGrid} from "./catalog-price.js";
 import {catalogQuoteResult,specialtyCatalog} from "./catalog-calculator.js";
 import {metalQuote,previewDeduction} from "./catalog-rates.js";
@@ -25,7 +26,7 @@ for (const file of pages) {
   );
   assert(!/archiveOnly/.test(html));
   if(!referencePreview){
-    const outsideProductCards=html.replace(/<article class="catalogProduct"[^>]*>.*?<\/article>/gs,'').replace(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs,'').replace(/<section class="catalogPrice"[^>]*>.*?<\/section>/gs,'');
+    const outsideProductCards=html.replace(/<article class="catalogProduct"[^>]*>.*?<\/article>/gs,'').replace(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs,'').replace(/<section class="catalogPrice"[^>]*>.*?<\/section>/gs,'').replace(/<section class="servicePrice"[^>]*>.*?<\/section>/gs,'');
     assert(!/8990|13500|12500|12400|12200|11800|₽/.test(outsideProductCards));
     assert(!html.includes('Ориентир конкурента'));
   }
@@ -39,6 +40,40 @@ for (const file of pages) {
   }
 }
 assert.equal(titles.size, pages.length);
+const serviceMenu=read("dist/services.html").split('menu-services">')[1].split('</details>')[0];
+assert.deepEqual([...serviceMenu.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),["measure.html","installation.html","service.html"]);
+const alias=read("dist/fabrication.html");
+assert(alias.includes('http-equiv="refresh" content="0;url=production.html"'));
+assert(alias.includes('rel="canonical" href="'+(process.env.SITE_URL?.replace(/\/?$/,"/")||"https://eduyard13.github.io/Website_Glass_Roilet/")+'production.html"'));
+assert(!read("dist/sitemap.xml").includes("fabrication.html"));
+const svc=read("dist/services.html");
+assert.deepEqual([...svc.matchAll(/data-service-card="([^"]+)"/g)].map(m=>m[1]),["measure","production","installation","service"]);
+for(const route of ["services","measure","installation","service","production"]){
+ const html=read("dist/"+route+".html");
+ assert(html.includes('data-service-hero="'+route+'"'));
+ assert(html.includes('id="service-contact"')&&html.includes('id="service-faq"'));
+ assert((html.match(/data-catalog-contact-action/g)||[]).length===2,route);
+ assert(!html.includes('href="fabrication.html"'),route);
+ assert(html.includes('style.css?v=47')&&html.includes('app.js?v=34'),route);
+}
+const measurement=read("dist/measure.html");
+assert(measurement.includes('data-service-checklist')&&measurement.includes('0 из 5'));
+assert.equal((measurement.match(/<input type="checkbox" value=/g)||[]).length,5);
+const install=read("dist/installation.html");
+assert.equal((install.match(/data-mount-mode=/g)||[]).length,3);
+assert.equal(serviceRates.installation.length,4);
+assert.equal(serviceRates.service.length,14);
+assert.deepEqual(serviceRates.installation.map(servicePriceAmount),[3475,3475,3975,6975]);
+assert.deepEqual(serviceRates.service.map(servicePriceAmount),[1975,975,2975,3975,625,875,1275,625,1175,1275,3975,1275,2975,1475]);
+for(const route of ["installation","service"]){
+ const block=read("dist/"+route+".html").match(/<section class="servicePrice"[^>]*>.*?<\/section>/s)[0];
+ for(const row of serviceRates[route]){
+  const body=block.split('data-service-rate="'+row.id+'"')[1].split("</tr>")[0];
+  const amount=pagesPreview||referencePreview?`<strong>${row.minimum?"от ":""}${new Intl.NumberFormat("ru-RU").format(servicePriceAmount(row))} ₽${row.unit}</strong>`:"<strong>По запросу</strong>";
+  assert(body.includes(amount),row.id+" "+amount);
+ }
+}
+
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -94,7 +129,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=33"));
+assert(read("dist/index.html").includes("app.js?v=34"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company','warranty']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')

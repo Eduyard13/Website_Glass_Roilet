@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import {renderServicePage} from "./services-layout.js";
 import {catalogMenu,isExtraProductPage,renderCatalog,referencePreview} from "./catalog-products.js";
 const data = JSON.parse(
   fs.readFileSync(process.env.CONTENT_FILE || "data/editorial.json", "utf8"),
@@ -64,10 +65,10 @@ const group = (key) => key.split(" ").map(by);
 const home = group("terrace veranda gazebo cottage windows doors"),
   business = group("cafe shops business"),
   controls = group("automatic manual equipment"),
-  work = group("measure fabrication installation service"),
+  work = group("measure installation service"),
   about = group("production warranty reviews");
 const destination = (x) =>
-  work.includes(x) ? "services" : about.includes(x) ? "company" : "catalog";
+  work.includes(x) ? "services" : about.includes(x) || x?.id==="fabrication" ? "company" : "catalog";
 const sectionNames = {
   projects: "Проекты",
   catalog: "Рольставни",
@@ -135,8 +136,8 @@ const addresses = [];
 export function meta(id, title, desc) {
   const x = by(id),
     up = parent(id),
-    canonical = location(id);
-  if (id !== "404" && (!promotions.includes(x) || live.includes(x)))
+    canonical = location(id==="fabrication"?"production":id);
+  if (id !== "404" && id !== "fabrication" && (!promotions.includes(x) || live.includes(x)))
     addresses.push(canonical);
   const path = [
     ["index", "Главная"],
@@ -170,7 +171,7 @@ export function meta(id, title, desc) {
       image: url + src(x.image),
       mainEntityOfPage: canonical,
     });
-  return `<meta name="robots" content="${indexed && addresses.includes(canonical) ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${canonical}"><script type="application/ld+json">${escapeJson({ "@context": "https://schema.org", "@graph": schema })}</script>`;
+  return `<meta name="robots" content="${indexed && id!=="fabrication" && addresses.includes(canonical) ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${canonical}"><script type="application/ld+json">${escapeJson({ "@context": "https://schema.org", "@graph": schema })}</script>`;
 }
 export function sitemap(write) {
   write(
@@ -202,7 +203,7 @@ const systems = [
   { id: "shutters", image: "arch0", label: "Прозрачные рольставни" },
   { id: "standard", image: "arch1", label: "Классические рольставни" },
 ];
-const steps = work.slice(0, 3);
+const steps = group("measure production installation");
 const reviewBlock = reviews
   .filter((x) => x.approved)
   .map((x) => `<blockquote>${x.text}<br>— ${x.author}</blockquote>`)
@@ -284,34 +285,26 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
       reviewBlock +
       cta("index"),
   );
-  page(
-    "services",
-    "Услуги Glass Rollet",
-    "Замер, изготовление, монтаж и обслуживание рольставней в Москве и области.",
-    hero(
-      {
-        title: "От замера до обслуживания",
-        intro:
-          "Согласуем размеры, изготовим комплект в Москве и установим его на объекте. После монтажа остаёмся на связи.",
-        image: "arch4",
-      },
-      measure,
-    ) +
-      `<section class="catalogAdvice serviceSteps">
-      <h2>Как проходит заказ</h2>
-      <ol>${["Замер","Комплектация и смета","Изготовление","Доставка и монтаж","Сервис"].map(t=>`<li>${t}</li>`).join("")}</ol>
-      <p>Замер без доплаты при оформлении заказа. Доставка без доплаты, если монтаж выполняет Glass Rollet.</p>
-      <h2>Накладной, встроенный или комбинированный монтаж</h2>
-      <p>При накладном монтаже короб и направляющие крепятся на стену, при встроенном — внутри проёма. Для комбинированного монтажа заранее проверим нишу под короб и место для направляющих.</p>
-      <h2>Ручное и автоматическое управление</h2>
-      <p>Для ручного управления проверим вес полотна и доступ к механизму. Для электропривода согласуем подключение питания и выберем настенную кнопку или пульт.</p></section>` +
-      cards(work, "Наши услуги", "duo") +
-      cta("services"),
-  );
+  page("services","Услуги Glass Rollet","Замер, производство, доставка, монтаж и обслуживание рольставней в Москве и области.",renderServicePage("services",{p,card}),"Услуги по изготовлению, монтажу и ремонту рольставней");
   for (const x of pages) {
     const id = x.id,
       up = destination(x),
       catalog = up === "catalog";
+    if(id==="fabrication"){
+      page(id,"Изготовление рольставней","Изготовление объединено с разделом производства.",'<section><h1>Изготовление рольставней</h1><p>Информация об изготовлении теперь в разделе «Производство».</p><a class="btn" href="production.html">Перейти к производству</a></section>');
+      continue;
+    }
+    const serviceMeta={
+      measure:["Замер и проектирование рольставней в Москве","Инженерный выезд, точные размеры, подбор комплектации и смета для рольставней."],
+      installation:["Доставка и монтаж рольставней в Москве и области","Способы установки, стоимость монтажных работ, доставка, настройка и приёмка."],
+      service:["Ремонт и обслуживание рольставней в Москве и области","Диагностика, ремонт полотна, механизма и управления, обслуживание роллетных систем."],
+      production:["Производство и изготовление рольставней на заказ в Москве","Собственное производство Glass Rollet с 2012 года, комплектация по индивидуальным размерам и реальные проекты."]
+    };
+    if(serviceMeta[id]){
+      const [title,desc]=serviceMeta[id];
+      page(id,title,desc,renderServicePage(id,{p,card}));
+      continue;
+    }
     const detail =
       id === "reviews"
         ? '<a class="btn" href="mailto:vdomrol@yandex.ru?subject=Отзыв">Написать отзыв</a>'

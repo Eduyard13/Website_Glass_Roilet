@@ -2700,3 +2700,144 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 .catalogPassportTip p+p{margin-top:7px}
 .catalogReading ul a{gap:7px;max-width:100%;overflow-wrap:anywhere}
 .catalogReading ul a::after{content:"";flex:none;width:12px;height:12px;background:center/12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2310383b' stroke-width='1.7'%3E%3Cpath d='M3 17 17 3M4 3h13v13'/%3E%3C/svg%3E")}
+
+/* Glass Rollet — engineering service. Full-bleed headers, warm metal accents and compact mobile layouts. */
+.serviceHero{position:relative;isolation:isolate;min-height:clamp(380px,40vw,590px);display:grid;align-items:center;color:#fff;background:#10383b}
+.serviceHeroPhoto{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.serviceHeroPhoto img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--service-position,center)}
+.serviceHeroPhoto:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,33,35,.91) 0%,rgba(8,33,35,.7) 41%,rgba(8,33,35,.18) 76%,rgba(8,33,35,.06))}
+.serviceHero section{width:min(90%,1360px);padding-block:clamp(38px,6vw,80px)}
+.serviceHero section>div{max-width:760px}
+.serviceHero small{font:650 clamp(10px,1vw,13px)/1.4 Inter,system-ui,sans-serif;letter-spacing:.13em;color:#f1d2aa;display:block;margin-bottom:16px}
+.serviceHero h1{font:650 clamp(35px,5.6vw,78px)/1.05 Manrope,system-ui,sans-serif;letter-spacing:-.05em;color:white;margin:0 0 17px;text-wrap:balance;text-shadow:0 2px 15px #08202340}
+.serviceHero p{max-width:58ch;color:#fff;font-size:clamp(16px,1.55vw,21px);line-height:1.55;margin:0}
+.serviceActions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+.serviceActions button{background:#e8c39a;color:#10383b;border:1px solid #e8c39a;margin:0;padding:14px 20px;min-height:50px;border-radius:8px;font-weight:650}
+.serviceHeroSecondary{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 20px;color:#fff;border:1px solid #f4e3cdab;border-radius:8px;text-decoration:none}
+.serviceHeroSecondary:hover{background:#ffffff20}
+.serviceFacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#d6bea0;border:1px solid #d6bea0;border-radius:10px;overflow:hidden;margin:26px auto 0;padding:0}
+.serviceFacts>div{padding:clamp(14px,2.1vw,28px);background:#fffcf6;display:grid;gap:7px;min-width:0}
+.serviceFacts strong{font:650 clamp(24px,3vw,42px)/1.08 Manrope,system-ui,sans-serif;color:var(--pine);letter-spacing:-.035em}
+.serviceFacts span{font-size:clamp(13px,1.17vw,17px);line-height:1.4}
+.serviceHeading{margin:0 0 clamp(16px,2vw,26px)}
+.serviceHeading>small,.serviceSplit>div>small{font:650 12px/1.35 Inter,system-ui,sans-serif;letter-spacing:.12em;color:#82532e;display:block;margin:0 0 9px}
+.serviceHeading h2,.serviceSplit h2{display:block;margin:0 0 10px;font:650 clamp(26px,3.8vw,52px)/1.13 Manrope,system-ui,sans-serif;letter-spacing:-.042em;color:inherit;text-wrap:balance}
+.serviceHeading h2::after,.serviceSplit h2::after{display:none}
+.serviceHeading p{margin:0;max-width:78ch;font-size:clamp(15px,1.3vw,19px);line-height:1.55}
+.serviceDirectory,.serviceStepsBlock,.serviceCardsBlock,.serviceMount,.servicePrice,.serviceProjects,.serviceChecklist,.serviceFaq{padding-block:clamp(24px,4vw,48px)}
+.serviceDirectory>div:not(.serviceHeading){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.serviceDirectory>.serviceHeading{display:block}
+.serviceDirectory a{border:1px solid #d6bea0;border-radius:12px;box-shadow:none}
+.serviceDirectory a img{aspect-ratio:1.56}
+.serviceDirectory a>div{padding:16px!important;align-content:start!important}
+.serviceDirectory a p{font-size:15px;line-height:1.45;margin:10px 0 0;color:inherit}
+.serviceDirectory small{margin-bottom:8px;font-size:11px}
+.serviceTimeline{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.serviceTimeline li{min-width:0;display:flex;gap:15px;align-items:start;padding:clamp(16px,2vw,26px);border:1px solid #d6bea0;background:#fffcf6;border-radius:10px}
+.serviceTimeline li small{flex:none;padding:7px 8px;background:#e8d6bf;border-radius:6px;color:#82532e;font:650 16px/1.15 Manrope}
+.serviceTimeline li h3,.serviceCards h3,.serviceMount h3{margin:0 0 8px;font:650 clamp(19px,1.8vw,26px)/1.2 Manrope,system-ui,sans-serif;letter-spacing:-.02em}
+.serviceTimeline li p,.serviceCards p,.serviceMount p{font-size:15px;line-height:1.5;margin:0}
+.serviceSplit{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);border-radius:14px;overflow:hidden;background:linear-gradient(120deg,#10383b,#184c4e);color:white;padding:0;margin:24px auto}
+.serviceSplit>div{padding:clamp(24px,3.5vw,48px)}
+.serviceSplit>div>small{color:#ebc99c}
+.serviceSplit p{font-size:clamp(15px,1.25vw,18px);line-height:1.55;max-width:70ch}
+.serviceSplit .btn.line{color:#fff;border-color:#e6c6a0;background:transparent}
+.serviceSplit figure{position:relative;margin:0;min-height:290px}
+.serviceSplit img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.serviceSplit figcaption{position:absolute;bottom:0;left:0;right:0;padding:18px 14px;font-size:13px;background:linear-gradient(transparent,#09282bdc)}
+.serviceCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.serviceCards article,.serviceMount article{min-width:0;border:1px solid #d6bea0;background:#fffcf6;border-radius:10px;overflow:hidden}
+.serviceCards article{padding:clamp(16px,2vw,24px)}
+.serviceCards svg{color:#9b6946;display:block;width:34px;height:34px;margin-bottom:14px}
+.serviceTextLink{color:inherit;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.2em;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.serviceProjectGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.serviceProject{overflow:hidden;background:#fffcf6;border:1px solid #d6bea0;border-radius:10px}
+.serviceProject .card.project{margin:0;border-radius:0;box-shadow:none;width:100%}
+.serviceProject .card.project img{height:auto;max-height:240px;aspect-ratio:1.7;object-fit:cover;width:100%}
+.serviceProjectStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 15px;border-top:1px solid #d6bea0}
+.serviceProjectStats span{display:grid;gap:4px}
+.serviceProjectStats small{font-size:12px;color:#82532e;margin:0}
+.serviceProjectStats strong{font-size:15px;color:var(--pine)}
+.serviceProjects>.btn{margin-top:16px}
+.serviceMountGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.serviceMountGrid svg{display:block;width:100%;height:auto}
+.serviceMountGrid article>div{padding:17px}
+.serviceMountGrid article small{display:block;margin:12px 0 0;color:#82532e;font-size:13px;line-height:1.45}
+.serviceMount>p{margin-top:14px}
+.servicePriceTable{border:1px solid #c9b394;border-radius:12px;overflow:hidden;background:#fffcf6}
+.servicePrice table{border-collapse:collapse;width:100%;table-layout:fixed;margin:0}
+.servicePrice thead{background:#10383b;color:#fff}
+.servicePrice th,.servicePrice td{text-align:left;padding:14px 20px;border:0;border-bottom:1px solid #dfcfbb;vertical-align:middle;line-height:1.35;font-size:16px;overflow-wrap:anywhere}
+.servicePrice thead th{font-weight:600;color:#fff}
+.servicePrice thead th:first-child{width:54%}
+.servicePrice thead th:nth-child(2){width:27%}
+.servicePrice tbody th{font-weight:500}
+.servicePrice tbody tr:last-child>*{border-bottom:0}
+.servicePrice tbody tr:nth-child(even){background:#f7f1e7}
+.servicePrice td strong{white-space:nowrap;color:#10383b;font:650 clamp(15px,1.4vw,21px)/1.2 Manrope}
+.servicePrice td:last-child{text-align:right}
+.serviceRateAction{font-size:14px;margin:0;min-height:44px;color:#10383b;border:1px solid #b79670;background:transparent;border-radius:7px;padding:9px 14px}
+.serviceRateAction:is(:hover,:focus-visible){background:#10383b;color:white}
+.servicePriceTerms{font-size:14px;line-height:1.5;margin:12px 0 0;max-width:88ch}
+.serviceSrOnly{position:absolute;clip:rect(0,0,0,0);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+.serviceChecklistShell{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.85fr);gap:16px}
+.serviceChecklistItems{display:grid;gap:8px}
+.serviceChecklistItems label{display:flex;align-items:center;gap:12px;background:#fffcf6;border:1px solid #d6bea0;padding:13px 15px;border-radius:8px;cursor:pointer;min-height:50px}
+.serviceChecklistItems input{accent-color:#10383b;width:20px;min-height:20px;height:20px;flex:none;margin:0}
+.serviceChecklistItems label:has(input:checked){background:#edf1e9;border-color:#7f9a87}
+.serviceChecklistStatus{background:linear-gradient(120deg,#10383b,#184c4e);color:#fff;display:grid;align-content:center;gap:13px;border-radius:10px;padding:clamp(20px,3vw,35px)}
+.serviceChecklistStatus small{font:650 12px/1.3 Inter;letter-spacing:.1em;color:#e8c39a;margin:0}
+.serviceChecklistStatus strong{font:650 clamp(26px,4vw,44px)/1.1 Manrope;letter-spacing:-.035em;color:#f1d5b1}
+.serviceChecklistStatus progress{width:100%;height:9px;border:0;accent-color:#e9c39a}
+.serviceChecklistStatus p{margin:0;font-size:15px;line-height:1.5}
+.serviceChecklistStatus button{background:#e8c39a;color:#10383b;min-height:48px;margin:0;font-weight:650}
+.serviceFaq>.serviceHeading{display:block;margin-bottom:16px}
+.serviceFaq>.serviceHeading h2{margin:0}
+.serviceFaq>div:not(.serviceHeading){grid-template-columns:1fr}
+.serviceLinks{border-top:1px solid #d6bea0;padding:12px 0 22px}
+.serviceLinks>small{font-size:12px;color:#82532e;font-weight:650;margin-bottom:4px}
+.serviceLinks>div{display:flex;flex-wrap:wrap;gap:0 20px}
+.serviceContact{padding-top:10px!important}
+@media(min-width:761px) and (hover:hover) and (prefers-reduced-motion:no-preference){.serviceCards article{transition:transform .2s,border-color .2s}.serviceCards article:hover{transform:translateY(-3px);border-color:#9b6946}}
+@media(max-width:980px){.serviceDirectory>div:not(.serviceHeading),.serviceTimeline,.serviceCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:670px){
+ .serviceHero{min-height:420px;align-items:end}
+ .serviceHeroPhoto:after{background:linear-gradient(180deg,#08212320 0%,#08212370 24%,#082123e0 70%,#082123f5)}
+ .serviceHero h1{font-size:clamp(32px,8.5vw,44px);text-wrap:initial}
+ .serviceHero small{font-size:10px}
+ .serviceHero section{padding-block:42px 28px}
+ .serviceActions{display:grid;grid-template-columns:1fr;margin-top:18px;gap:7px}
+ .serviceFacts{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+ .serviceFacts>div{padding:12px}
+ .serviceFacts strong{font-size:23px}
+ .serviceDirectory>div:not(.serviceHeading),.serviceTimeline,.serviceCards,.serviceMountGrid,.serviceProjectGrid,.serviceChecklistShell,.serviceSplit{grid-template-columns:1fr}
+ .serviceDirectory>div:not(.serviceHeading)>a:not([hidden]){display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+ .serviceDirectory>div:not(.serviceHeading)>a>img{width:100%;height:100%;aspect-ratio:1;min-height:120px}
+ .serviceDirectory>div:not(.serviceHeading)>a>div{padding:12px!important}
+ .serviceDirectory strong{font-size:17px;gap:5px}
+ .serviceDirectory strong:after{width:26px;height:26px;background-size:12px}
+ .serviceDirectory small{font-size:10px}
+ .serviceDirectory a p{font-size:13px}
+ .serviceTimeline li{padding:14px;gap:10px}
+ .serviceSplit figure{aspect-ratio:1.65;min-height:0}
+ .servicePrice th,.servicePrice td{padding:10px 8px;font-size:14px}
+ .servicePrice thead th:first-child{width:52%}
+ .servicePrice thead th:nth-child(2){width:31%}
+ .servicePrice td strong{font-size:14px;white-space:normal}
+ .serviceRateAction{font-size:12px;padding:5px 7px;min-height:42px}
+ .servicePrice table{table-layout:auto}
+ .servicePrice th:nth-child(3),.servicePrice td:nth-child(3){width:70px}
+ .serviceLinks>div{display:grid}
+ .serviceProjectStats{padding:12px}
+}
+.serviceRateAction svg{display:none;width:19px;height:19px}
+@media(max-width:670px){
+ .serviceHeroPhoto:after{background:linear-gradient(180deg,#08212367 0%,#08212380 24%,#082123e0 70%,#082123f5)}
+ .servicePrice table{table-layout:fixed}
+ .servicePrice thead th:first-child{width:auto}
+ .servicePrice thead th:nth-child(2){width:34%}
+ .servicePrice th:nth-child(3),.servicePrice td:nth-child(3){width:56px;padding-inline:5px}
+ .serviceRateAction{width:44px;height:44px;padding:0;display:grid;place-items:center}
+ .serviceRateAction span{display:none}
+ .serviceRateAction svg{display:block}
+}

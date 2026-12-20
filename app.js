@@ -487,3 +487,15 @@ all("[data-catalog-education]").forEach(section=>{
   });
  });
 });
+
+all('[data-service-checklist]').forEach(section=>{
+ const items=all('[data-service-checklist] input[type="checkbox"]'), counter=section.querySelector('[data-checklist-count]'), progress=section.querySelector('progress'), button=section.querySelector('[data-service-checklist-action]');
+ function update(){
+   const selected=items.filter(input=>input.checked).map(input=>input.value);
+   counter.textContent=selected.length+" из "+items.length;
+   progress.value=selected.length;
+   button.dataset.request=["Вызвать замерщика","Замер и проектирование",selected.length?"Подготовлено к выезду: "+selected.join("; "):"Данные уточнить при консультации"].join("\n");
+ }
+ items.forEach(item=>item.addEventListener("change",update));
+ update();
+});

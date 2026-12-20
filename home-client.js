@@ -71,3 +71,55 @@ export function mountHome(ask){
  Object.values(fields).forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update);});
  update();
 }
+
+// Preserve the original calendar, form controls, consent and animated ribbon.
+export function mountHomeOffer(){
+ const section=document.querySelector('.showroom #home-offer');
+ const inner=document.querySelector('.showroomHeroInner');
+ const gift=section?.querySelector('form.gift');
+ const ribbon=gift?.querySelector('.ribbon[data-banner="new-year"]');
+ if(!inner||!ribbon||typeof HTMLDialogElement==='undefined')return;
+ const phone=gift.querySelector('input[type="tel"]');
+ phone?.addEventListener('input',()=>{
+   const digits=phone.value.replace(/\D/g,'').replace(/^[78]/,'').slice(0,10);
+   const parts=[digits.slice(0,3),digits.slice(3,6),digits.slice(6,8),digits.slice(8)];
+   phone.value=digits?'+7 ('+parts[0]+(parts[1]?') '+parts.slice(1).filter(Boolean).join('-'):''):'';
+ });
+ const original=document.createComment('home offer');
+ section.before(original);
+ const dialog=document.createElement('dialog');
+ dialog.className='seasonRequest';
+ dialog.id='season-request';
+ dialog.setAttribute('aria-labelledby','season-title');
+ dialog.innerHTML='<button type="button" class="seasonClose" aria-label="Закрыть">×</button><h2 id="season-title">Скидка 30%</h2>';
+ const open=document.createElement('button');
+ open.type='button';
+ open.className='seasonOpen';
+ open.setAttribute('aria-haspopup','dialog');
+ open.setAttribute('aria-controls',dialog.id);
+ open.setAttribute('aria-label','Новогодняя акция. Заказать со скидкой 30%');
+ const fields=[...gift.children].filter(el=>!el.hasAttribute('data-banner'));
+ open.onclick=()=>dialog.showModal();
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.addEventListener('click',e=>{
+   if(e.target!==dialog)return;
+   const r=dialog.getBoundingClientRect();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+ });
+ function sync(){
+   if(ribbon.hidden){
+     if(dialog.open)dialog.close();
+     open.remove();
+     gift.append(...fields);
+     dialog.remove();
+     original.after(section);
+     return;
+   }
+   inner.append(section);
+   ribbon.append(open);
+   dialog.append(...fields);
+   gift.append(dialog);
+ }
+ new MutationObserver(()=>{if(ribbon.hidden===dialog.isConnected)sync()}).observe(ribbon,{attributes:true,attributeFilter:['hidden']});
+ sync();
+}

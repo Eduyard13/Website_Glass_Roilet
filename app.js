@@ -1,4 +1,4 @@
-import {mountHome} from "./home-client.js";
+import {mountHome,mountHomeOffer} from "./home-client.js";
 import {mountCatalogCalculator} from "./catalog-calculator.js";
 const $ = (q) => document.querySelector(q),
   all = (q) => [...document.querySelectorAll(q)];
@@ -399,6 +399,7 @@ for(const panel of all('.gift .ribbon[data-season="new-year"]')){
 }
 
 all("[data-catalog-calculator]").forEach(mountCatalogCalculator);
+mountHomeOffer();
 mountHome(ask);
 
 all("[data-catalog-works]").forEach((section)=>{

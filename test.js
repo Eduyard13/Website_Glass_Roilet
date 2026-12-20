@@ -106,6 +106,8 @@ assert(contacts.includes("Романова Екатерина Александр
 const companyMenu=["company.html#about","company.html#production","company.html#steps","company.html#warranty","company.html#trust"];
 for(const file of pages){
  const html=read("dist/"+file);
+ assert.equal((html.match(/id="grConcierge"/g)||[]).length,1,file);
+ assert(html.includes('aria-controls="grConsult"')&&html.includes('<form data-concierge>'),file);
  const menu=html.split('menu-company">')[1].split('</details>')[0];
  assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),companyMenu,file);
  assert(!/href="(?:production|warranty|reviews)\.html"/.test(html),file);
@@ -114,7 +116,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=62')&&svc.includes('app.js?v=42'));
+assert(svc.includes('style.css?v=63')&&svc.includes('app.js?v=43'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -170,7 +172,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=42"));
+assert(read("dist/index.html").includes("app.js?v=43"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')

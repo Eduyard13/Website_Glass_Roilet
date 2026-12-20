@@ -211,15 +211,16 @@ all("form:not(.gift)").forEach(
   (f) =>
     (f.onsubmit = (e) => {
       e.preventDefault();
-      const [name, tel, city] = [...f.querySelectorAll("input")].map((i) =>
+      const compact=f.hasAttribute("data-concierge");
+      const [name, tel, city] = [...f.querySelectorAll("input:not([type=checkbox])")].map((i) =>
         i.value.trim(),
       );
-      if (!name || !city || /[^+0-9 ()-]/.test(tel) || tel.replace(/\D/g, "").length < 7) {
-        show("Проверьте имя, телефон и населённый пункт.");
+      if (!name || (!compact && !city) || /[^+0-9 ()-]/.test(tel) || tel.replace(/\D/g, "").length < 7) {
+        show(compact?"Проверьте имя и телефон.":"Проверьте имя, телефон и населённый пункт.");
         return;
       }
       const text =
-        (f.closest("dialog") ? subject : "Обратный звонок") +
+        (compact ? "Консультация по проекту" : f.closest("dialog") ? subject : "Обратный звонок") +
         "\n" +
         [name, tel, city, f.elements.solution?.value, "Согласие на обработку персональных данных для ответа на заявку (ред. 20.12.2026): дано."].filter(Boolean).join("\n");
       show(
@@ -551,3 +552,46 @@ all('[data-copy-requisites]').forEach(button=>button.addEventListener('click',as
   status.textContent='Скопируйте выделенные сведения вручную.';
  }
 }));
+
+function mountConcierge(){
+ const widget=$('#grConcierge');
+ if(!widget)return;
+ const toggle=widget.querySelector('.grLaunch'),panel=$('#grConsult'),phone=panel.querySelector('[name=tel]');
+ function display(open,restore=false){
+  toggle.setAttribute('aria-expanded',String(open));
+  panel.inert=!open;
+  panel.hidden=!open;
+  if(open)panel.querySelector('.grDismiss').focus({preventScroll:true});
+  else if(restore)toggle.focus({preventScroll:true});
+ }
+ toggle.onclick=()=>display(panel.hidden);
+ panel.querySelector('.grDismiss').onclick=()=>display(false,true);
+ document.addEventListener('click',e=>{
+  if(!panel.hidden&&!widget.contains(e.target)&&!e.target.closest('dialog'))display(false);
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!panel.hidden&&!document.querySelector('dialog[open]'))display(false,true);
+ });
+ phone.addEventListener('input',()=>{
+  let n=phone.value.replace(/\D/g,'').replace(/^[78]/,'').slice(0,10);
+  phone.value=n?'+7 ('+n.slice(0,3)+(n.length>3?') '+n.slice(3,6):'')+(n.length>6?'-'+n.slice(6,8):'')+(n.length>8?'-'+n.slice(8):''):'';
+  phone.setCustomValidity(n.length===10?'':'Введите номер полностью');
+ });
+ const obstacles=all('#scene, .grPlayer, .showroomHeroActions, #home-offer, .showroomCompareTabs, .grSwitch, video, #map');
+ let pending=false;
+ function place(){
+  pending=false;
+  const r=toggle.getBoundingClientRect();
+  const compact=innerWidth<1024&&obstacles.some(el=>{
+   const box=el.getBoundingClientRect();
+   return box.bottom>r.top-10&&box.top<r.bottom+10&&box.right>r.right-265;
+  });
+  widget.classList.toggle('grCompact',compact);
+ }
+ function schedule(){if(!pending){pending=true;requestAnimationFrame(place)}}
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule);
+ window.addEventListener('load',schedule);
+ place();
+}
+mountConcierge();

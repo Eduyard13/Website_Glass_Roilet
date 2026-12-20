@@ -206,6 +206,18 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   assert.equal((education[0].match(/v3.1\/technical\/alutech-\d+\.webp/g)||[]).length,3,route);
   for(const id of [130128,18367,134830,136529,84525,2959])assert(education[0].includes("https://alutech-group.com/tdc/file/"+id+"/"),route);
   assert(!education[0].includes("rollmag.ru"),route);
+  const passport=html.match(/<section class="catalogPassport"[^>]*>.*?<\/section>/gs);
+  assert.equal(passport?.length,1,route);
+  assert.equal(html.slice(html.indexOf(education[0])+education[0].length,html.indexOf(passport[0])).trim(),"",route+" architectural passport after guide");
+  assert.deepEqual([...passport[0].matchAll(/data-passport-stage="([^"]+)"/g)].map(m=>m[1]),["benefits","production","estimate","profiles"],route);
+  assert(passport[0].includes(`data-catalog-passport="${route}"`),route);
+  assert(passport[0].includes(`href="${route}.html#catalog-calculator"`),route);
+  assert(passport[0].includes('64-720.webp'),route);
+  assert((passport[0].match(/data-passport-profile=/g)||[]).length>=2,route);
+  if(route==="shops")assert(["foam","extruded","grille"].every(k=>passport[0].includes('data-passport-profile="'+k+'"')),route);
+  if(route==="shutters")assert(passport[0].includes('data-passport-profile="clear"')&&!passport[0].includes('data-passport-profile="foam"'),route);
+  if(route==="rolling-doors")assert(passport[0].includes('data-passport-profile="gate77"'),route);
+
   if(!wantsGrid) assert(!priceGrid,route);
   else {
     assert.equal(priceGrid?.length,1,route);

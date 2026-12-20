@@ -1,3 +1,4 @@
+import {renderCatalogPassport} from "./catalog-passport.js";
 import {renderCatalogEducation} from "./catalog-education.js";
 import {renderCatalogPrice} from "./catalog-price.js";
 import {renderCatalogWorks} from "./catalog-works.js";
@@ -77,7 +78,7 @@ export function catalogLayout(
     requestOnly = false,
   },
 ) {
-  const { title, intro, heading, advice, profiles, cost } = copy;
+  const { title, intro, heading } = copy;
   const request = (label, reason = label, cls = "") =>
     `<button type="button" class="${cls}" data-request="${reason}&#10;${title}">${label}</button>`;
   const target = products
@@ -91,15 +92,7 @@ export function catalogLayout(
  ${request("Заказать со скидкой", "Новогодняя акция — Скидка 30%")}
  <a href="new-year.html">Условия акции</a></aside>`
     : "";
-  const selection = heading
-    ? `<div class="catalogAdvice"><h2>${heading}</h2><p>${advice}</p>${productGuide ? `<a href="${id}.html#guide">Как выбрать ↓</a>` : ""}
- ${
-   profiles
-     ? `<h2>Три профиля для разных задач</h2><div class="catalogProfiles">${profiles.map(([label, body], i) => `<div><small>0${i + 1}</small><h3>${label}</h3><p>${body}</p></div>`).join("")}</div>
- <h2>Из чего складывается стоимость</h2><p>${cost}</p>`
-     : ""
- }</div>`
-    : "";
+  const selection = ""; // The selection advice is integrated into the illustrated passport.
   return `<div class="catalogHead"><div class="catalogBackdrop" aria-hidden="true">${image}</div><section>
  <div class="catalogCover"><div>
  <small>${id === "catalog" ? "GLASS ROLLET" : '<a href="catalog.html">Каталог</a>　/　Glass Rollet'}</small>
@@ -116,6 +109,7 @@ export function catalogLayout(
  ${renderCatalogPrice(id,title,pricePreview)}
  ${contactPanel(title)}
  ${renderCatalogEducation(id,title)}
+ ${renderCatalogPassport(id,copy)}
  ${products || journey
    ? renderCatalogJourney(id,{selection,guide,studio,title,productGuide,...journey,requestOnly})
    : `${selection}${productGuide || (!heading ? guide : "")}

@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import {catalogMenu,isExtraProductPage,productCatalog,referencePreview} from "./catalog-products.js";
+import {catalogMenu,isExtraProductPage,renderCatalog,referencePreview} from "./catalog-products.js";
 const data = JSON.parse(
   fs.readFileSync(process.env.CONTENT_FILE || "data/editorial.json", "utf8"),
 );
@@ -55,6 +55,10 @@ for (const item of all) {
 const by = (id) => all.find((x) => x.id === id);
 const today = new Date(Date.now() + 10800000).toISOString().slice(0, 10);
 const live = published.filter(x=>x.start<=today && today<=x.end);
+const newYear=published.find(x=>x.id==="new-year");
+export function catalogPage(id, options={}){
+  return renderCatalog(id,{...options,newYear:newYear && {active:live.includes(newYear)}});
+}
 const selected = live[0];
 const group = (key) => key.split(" ").map(by);
 const home = group("terrace veranda gazebo cottage windows doors"),
@@ -293,6 +297,14 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
       },
       measure,
     ) +
+      `<section class="catalogAdvice serviceSteps">
+      <h2>Как проходит заказ</h2>
+      <ol>${["Замер","Комплектация и смета","Изготовление","Доставка и монтаж","Сервис"].map(t=>`<li>${t}</li>`).join("")}</ol>
+      <p>Замер без доплаты при оформлении заказа. Доставка без доплаты, если монтаж выполняет Glass Rollet.</p>
+      <h2>Накладной, встроенный или комбинированный монтаж</h2>
+      <p>При накладном монтаже короб и направляющие крепятся на стену, при встроенном — внутри проёма. Для комбинированного монтажа заранее проверим нишу под короб и место для направляющих.</p>
+      <h2>Ручное и автоматическое управление</h2>
+      <p>Для ручного управления проверим вес полотна и доступ к механизму. Для электропривода согласуем подключение питания и выберем настенную кнопку или пульт.</p></section>` +
       cards(work, "Наши услуги", "duo") +
       cta("services"),
   );
@@ -303,9 +315,7 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
     const detail =
       id === "reviews"
         ? '<a class="btn" href="mailto:vdomrol@yandex.ru?subject=Отзыв">Написать отзыв</a>'
-        : catalog
-          ? request(x.title)
-          : '<button data-request="' + x.title + '">Связаться с нами</button>';
+        : '<button data-request="' + x.title + '">Связаться с нами</button>';
     const more = related(id);
     const examples = {
       terrace: "05 14 25",
@@ -339,13 +349,9 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
         manual: "drive=0",
         automatic: "drive=2",
       }[id] || "type=0";
-    page(
-      id,
-      x.title,
-      x.intro,
-      hero(x, detail, crumb(up)) + productCatalog(id) +
-        `<section class="pairText"><div><small>01　 /　 ${catalog ? "ЗАДАЧА" : "ПЕРВЫЙ ШАГ"}</small><p>${x.first}</p></div><div><small>02　 /　 ${catalog ? "ПОДБОР" : "ДЕТАЛИ"}</small><p>${x.second}</p></div></section>` +
-        (x.selection ? `<section class="choiceGuide"><h2>${x.selection[0]}</h2><div>${[1,3].map(i=>`<article><small>0${(i+1)/2}　 /　 ${x.label}</small><h3>${x.selection[i]}</h3><p>${x.selection[i+1]}</p></article>`).join("")}</div></section>` : "") +
+    const details = `<section class="pairText"><div><small>01　 /　 ПЕРВЫЙ ШАГ</small><p>${x.first}</p></div><div><small>02　 /　 ДЕТАЛИ</small><p>${x.second}</p></div></section>`;
+    const choice = x.selection ? `<section class="choiceGuide"><h2>${x.selection[0]}</h2><div>${[1,3].map(i=>`<article><small>0${(i+1)/2}　 /　 ${x.label}</small><h3>${x.selection[i]}</h3><p>${x.selection[i+1]}</p></article>`).join("")}</div></section>` : "";
+    const relatedContent =
         (["manual","automatic"].includes(id) ? `<section class="driveCases"><h2>Управление на примере наших работ</h2><div>${(id==="manual"?[3]:[0,2]).map(i=>card(p[i],i)).join("")}</div></section>` : "") +
         (id === "reviews" ? reviewBlock : "") +
         (catalog
@@ -359,9 +365,15 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
           : cards(
               up === "company" ? steps : group("cost mounting control"),
               "Вам пригодится",
-            )) +
-        cta(id),
-    );
+            ));
+    const body = catalog
+      ? catalogPage(id,{
+          editorial:x, image:picture(x), studio:"configurator.html?"+pref,
+          guide:choice,
+          related:relatedContent,
+        })
+      : hero(x,detail,crumb(up))+details+choice+relatedContent+cta(id);
+    page(id,x.title,x.intro,body);
   }
   const categories = ["Все статьи", ...new Set(posts.map((x) => x.category))];
   page(

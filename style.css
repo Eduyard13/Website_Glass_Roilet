@@ -2260,3 +2260,77 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 @media(max-width:740px){.catalogJump>div{grid-template-columns:1fr}}
 @media(max-width:580px){.catalogProducts>ul{grid-template-columns:1fr}.catalogProductAction button{flex:0 1 auto}}
 @media(max-width:350px){.catalogProductAction button{width:100%}}
+
+/* Каталог: шапка, преимущества, сезонное предложение и выбор */
+.catalogHead{background:var(--pine);color:#fff}
+.catalogHead section{padding-block:clamp(24px,3vw,46px) 28px}
+.catalogCover{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:4%}
+.catalogCover>div:only-child{grid-column:1/-1;max-width:970px}
+.catalogCover>img{width:100%;height:100%;max-height:390px;object-fit:cover;border-radius:4px}
+.catalogCover small,.catalogCover small a{color:#f3c599;letter-spacing:.13em;text-transform:uppercase;font:600 12px Inter;margin:0}
+.catalogCover small a{min-height:28px}
+.catalogCover h1{font:650 clamp(32px,3.8vw,60px)/1.07 Manrope;letter-spacing:-.043em;max-width:23ch;margin:12px 0 16px;color:inherit;text-wrap:balance}
+.catalogCover p{font-size:clamp(16px,1.3vw,20px);color:#f7f6f2;max-width:56ch;margin:0}
+.catalogActions{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;margin-top:24px}
+.catalogActions button{margin:0}
+.catalogCover .catalogActions button{background:var(--milk);color:var(--pine);border-color:transparent}
+.catalogCover .catalogActions button:hover{background:#f4d2ad}
+.catalogActions a,.catalogBenefits a{color:inherit;text-decoration:underline;text-underline-offset:.25em;font-size:15px}
+.catalogBenefits{display:grid;grid-template-columns:repeat(5,1fr);margin:32px 0 0;padding:24px 0 0;border-top:1px solid #c2976b;list-style:none;gap:24px}
+.catalogBenefits li{display:flex;align-items:flex-start;gap:12px;color:#dbe7e2;font-size:14px;line-height:1.45}
+.catalogBenefits svg{width:26px;flex:none;color:#edba8a}
+.catalogBenefits strong{display:block;color:white;font:650 17px/1.26 Manrope;letter-spacing:-.02em;margin:0 0 6px}
+.catalogBenefits a{display:inline;min-height:0;font-size:inherit}
+.catalogHighlights{display:grid;grid-template-columns:repeat(3,1fr) minmax(255px,1.05fr);gap:clamp(15px,2vw,28px);padding-block:36px 12px}
+.catalogHighlights:not(:has(.miniHoliday:not([hidden]))){grid-template-columns:repeat(3,1fr)}
+.catalogHighlights>div,.catalogProfiles>div{border-top:1px solid var(--c);padding:16px 12px 10px 0}
+.catalogHighlights small,.catalogProfiles small{display:block;font:600 13px Inter;letter-spacing:.12em;color:#8a512e;margin:0 0 12px}
+.catalogHighlights h3,.catalogProfiles h3{margin:0;font:650 clamp(19px,1.6vw,25px)/1.16 Manrope;letter-spacing:-.03em}
+.catalogHighlights p,.catalogProfiles p{font-size:16px;margin:10px 0 0}
+.miniHoliday{position:relative;isolation:isolate;display:grid;justify-items:center;align-content:center;gap:6px;padding:20px 10px 8px;background:radial-gradient(ellipse at 50% 0%,#8c3341,#551623 85%);color:#ffe1a3;border:1px solid #ba914d;border-radius:6px;box-shadow:inset 0 0 0 4px #621e2c,inset 0 0 0 5px #cca76599}
+.miniHoliday small{color:inherit;margin:0;font-size:12px}
+.miniHoliday strong{font:700 clamp(28px,2.4vw,36px)/1.16 Manrope;letter-spacing:-.035em;margin:0 0 6px}
+.miniHoliday button{color:#501421;background:#ffdea0;border:0;padding:12px 17px}
+.miniHoliday button:hover{background:#fff0c8}
+.miniHoliday a{color:#ffedc7;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.miniHoliday:before,.miniHoliday:after{content:"✦";position:absolute;top:21%;left:5%;z-index:-1;font-size:17px}
+.miniHoliday:after{left:auto;right:5%;top:12%;font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+ .miniHoliday:before,.miniHoliday:after{animation:catalogStar 2.2s ease-in-out 2}
+}
+@keyframes catalogStar{50%{opacity:.42;transform:scale(.75)}}
+.catalogHighlights+.catalogProducts,.catalogHighlights+.catalogJump{padding-block:40px}
+.catalogProductsIntro{max-width:960px}
+.catalogProductsIntro p,.catalogAdvice>p{max-width:78ch;font-size:clamp(16px,1.35vw,19px)}
+.catalogAdvice,.catalogConsult{width:min(90%,1360px);margin:0 auto}
+.catalogAdvice{padding-block:32px 20px}
+.catalogAdvice h2{margin-bottom:14px}
+.catalogAdvice p+h2,.catalogProfiles+h2{margin-top:42px}
+.catalogProfiles{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:26px}
+.catalogConsult{padding:10px 0 54px;gap:12px}
+.serviceSteps ol{list-style:none;display:flex;flex-wrap:wrap;gap:12px;padding:0;font:650 20px Manrope}
+.serviceSteps li+li:before{content:"→";color:var(--c);margin-right:12px}
+@media(max-width:1100px){
+ .catalogBenefits{grid-template-columns:repeat(3,1fr)}
+ .catalogHighlights{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+ .catalogCover,.catalogBenefits,.catalogHighlights,.catalogProfiles,.catalogHighlights:not(:has(.miniHoliday:not([hidden]))){grid-template-columns:100%;gap:16px}
+ .catalogCover h1{font-size:clamp(28px,7vw,38px);text-wrap:initial}
+ .catalogCover>img{height:clamp(136px,46vw,260px)}
+ .catalogCover small a{min-height:36px}
+ .catalogActions{gap:4px 14px;margin-top:14px}
+ .catalogCover .catalogActions button{padding:10px;font-size:14px}
+ .catalogActions a{font-size:14px}
+ .catalogBenefits{padding-top:18px;margin-top:20px}
+ .catalogBenefits strong{font-size:16px;margin-bottom:2px}
+ .catalogHighlights{padding-block:26px 0}
+ .catalogHighlights>div{display:grid;grid-template-columns:30px auto;gap:0 6px;padding:14px 0 2px}
+ .catalogHighlights small{margin:3px 0}
+ .catalogHighlights p{grid-column:2;margin-top:6px}
+ .catalogAdvice h2,.catalogProductsIntro h2,.catalogJump h2{font-size:clamp(25px,6.6vw,34px);display:block;overflow-wrap:anywhere}
+ .catalogConsult{gap:10px}
+ .catalogConsult button{width:100%}
+ .serviceSteps ol{display:grid;font-size:17px}
+ .serviceSteps li+li:before{content:"↓"}
+}

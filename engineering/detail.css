@@ -1,0 +1,15 @@
+button.grCut{display:block;position:relative;cursor:zoom-in;width:100%;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#f4f1ea}
+button.grCut img,.grScene img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:contain}
+button.grCut span{position:absolute;bottom:10px;right:10px;display:grid;place-items:center;background:#103c3d;color:#ffe1ad;font:22px/1 Arial;width:36px;height:36px;border-radius:50%}
+.serviceMountGrid article:has(.grCut),.catalogGuideDiagramGrid figure:has(.grCut){overflow:hidden;border:1px solid #d8cbb6;border-radius:12px;background:#fcfaf5;transition:box-shadow .3s}
+:is(article,figure):has(.grCut:is(:hover,:focus-visible)){box-shadow:0 0 0 1px #a48359,0 9px 22px #67431a18}
+@media(prefers-reduced-motion:no-preference){button.grCut img{transition:transform .45s}button.grCut:hover img{transform:scale(1.035)}}
+dialog.grDetail:has(img){width:min(96vw,1040px);max-width:96vw;max-height:94dvh;padding:clamp(12px,2vw,26px);border-radius:16px;background:#fcfaf5;color:#103c3d;overflow:auto;overscroll-behavior:contain}
+.grDetail .grBar{display:flex;align-items:center;justify-content:space-between;font:700 clamp(18px,2vw,28px)/1.2 Manrope,sans-serif;margin-bottom:12px}
+.grBar button{min-width:44px;padding:0;color:white;background:#103c3d;font-size:26px;height:44px;border-radius:50%}
+.grDetail .grScene{position:relative;width:min(100%,80vh);margin:auto}
+.grDetail .grScene svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.grDetail ol{display:flex;gap:6px 26px;flex-wrap:wrap;justify-content:center;padding:0;list-style-position:inside;font:600 16px/1.5 Manrope,sans-serif}
+.grDetail li::marker{color:#845b32}
+.grDetail p{font:400 15px/1.5 Inter,sans-serif;text-align:center;margin:0 auto;color:#355454}
+@media(max-width:600px){.grDetail ol{display:grid;justify-content:start}.grDetail p{text-align:left}}

@@ -451,3 +451,11 @@ for(const x of offers){
  assert.equal(read('dist/index.html').includes('data-banner="'+x.id+'"'),isPublic);
  if(isPublic)assert(read('dist/'+x.id+'.html').includes('data-detail="'+x.id+'"'));
 }
+
+for(const file of pages){
+ const source=read("dist/"+file);
+ if(!source.includes('class="grCut"'))continue;
+ assert.equal(source.split('class="grCut"').length-1,3,file);
+ assert(source.includes('engineering/detail.js') && source.includes('engineering/detail.css'),file);
+ for(const mode of ['overlay','inset','combined'])assert(source.includes('engineering/'+mode+'-'),file);
+}

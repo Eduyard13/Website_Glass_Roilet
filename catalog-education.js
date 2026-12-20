@@ -30,22 +30,24 @@ function controlDrawing(type) {
  };
  return svg(shell+hardware[type]);
 }
-export function mountDrawing(mode){
- const pos={overlay:[56,39],inset:[135,94],combined:[135,39]}[mode], [x,y]=pos;
- const wall=mode==='combined'?'M128 18H322V94H204V39H128Z':'M128 18H322V94H128Z';
- const curtain=x+33;
- return svg(`<rect width="360" height="236" fill="#eee9df"/><path d="M23 18H335M23 94H335M23 218H335" stroke="#d1c2a8" stroke-dasharray="4 5"/>
- <path d="${wall}" fill="#bca991" stroke="#806c57" stroke-width="1.5"/><path d="M235 20v40h-38m70-40v40h55m-14-2v36m-60-34v34" fill="none" stroke="#9e8c75"/>
- <path d="M128 18v76" stroke="#8a694b" stroke-width="1.6" stroke-dasharray="4 3"/>
- <rect x="218" y="94" width="20" height="124" fill="#526f68" stroke="${line}"/><rect x="227" y="104" width="3" height="110" fill="#cfdbd6"/>
- <path d="M238 103h38v114h-38" fill="#dbe7e0" opacity=".7"/>
- <rect x="${x}" y="${y}" width="67" height="54" rx="4" fill="#234f4d" stroke="#163c3b" stroke-width="2"/>
- <circle cx="${x+33}" cy="${y+26}" r="22" fill="#b3c2b9" stroke="#486c66" stroke-width="2"/><circle cx="${x+33}" cy="${y+26}" r="16" fill="none" stroke="#688981" stroke-width="3"/><circle cx="${x+33}" cy="${y+26}" r="7" fill="#244e4c"/>
- <path d="M${curtain+14} ${y+26}Q${curtain+16} ${y+42} ${curtain} ${y+54}v${218-y-54}" stroke="${line}" stroke-width="9" fill="none"/><path d="M${curtain+14} ${y+26}Q${curtain+16} ${y+42} ${curtain} ${y+54}v${218-y-54}" stroke="#c3d0c8" stroke-width="5" fill="none"/>
- <path d="M${x-5} ${y+27}H${Math.max(14,x-40)}" stroke="${brass}" stroke-width="2"/>
- <circle cx="${x-40}" cy="${y+27}" r="3" fill="${brass}"/>
- <path d="M${curtain-17} 209v-45m-5 5 5-5 5 5" stroke="${brass}" stroke-width="2" fill="none"/>
- </svg>`.replace('</svg>',''));
+export function mountDrawing(mode,clear=false){
+ const name=mounts[mode][0]+' монтаж';
+ const points={
+  overlay:[[730,358],[481,402],[548,555],[882,730]],
+  inset:[[590,485],[376,530],[473,678],[735,697]],
+  combined:[[590,311],[376,356],[473,505],[735,697]]
+ }[mode];
+ const ends=[[1070,265],[112,415],[182,730],[1040,780],[1050,110]];
+ const src='engineering/'+mode+'-'+(clear?'clear':'metal')+'.webp';
+ const alt=name+' • '+(clear?'прозрачное':'алюминиевое')+' полотно';
+ return `<button class="grCut" type="button" aria-haspopup="dialog" aria-label="Увеличить разрез — ${alt}"><img width="1200" height="900" loading="lazy" src="${src}" alt="${alt}"><span aria-hidden="true">⤢</span></button>
+ <template><dialog class="grDetail" aria-label="${alt}"><div class="grBar"><strong>${name}</strong><button type="button" aria-label="Закрыть разрез">×</button></div>
+ <div class="grScene"><svg viewBox="0 0 1200 900" aria-hidden="true">${[...points,[778,181]].map(([x,y],i)=>{
+ const [a,b]=ends[i];
+ return `<path d="M${x} ${y} L${a} ${b}" stroke="#fff9ed" stroke-width="8"/><path d="M${x} ${y} L${a} ${b}" stroke="#926b40" stroke-width="4"/><circle cx="${x}" cy="${y}" r="9" stroke="#fff" stroke-width="3" fill="#946537"/><circle cx="${a}" cy="${b}" r="35" fill="#103c3d"/><text x="${a}" y="${b+15}" fill="white" text-anchor="middle" font-size="44">${i+1}</text>`;
+ }).join('')}</svg></div>
+ <ol><li>Защитный короб</li><li>Вал</li><li>${clear?'Прозрачное':'Алюминиевое'} полотно</li><li>Направляющая</li><li>Стена</li></ol>
+ <p>${mounts[mode][1]} Показан фрагмент со стороны улицы. Размеры и крепления уточняются при замере.</p></dialog></template>`;
 }
 const drawings={
  spring:['Пружинно-инерционный','Пружина компенсирует вес полотна; поднимается и опускается за нижний профиль.'],
@@ -69,7 +71,7 @@ export function renderCatalogEducation(id,title){
  drive:`<h3>Комфорт управления в любом сценарии</h3><p>Выбор механизма зависит от размеров, веса полотна и интенсивности использования. Сравните ручные и автоматические решения.</p>
  <h4>Ручное управление</h4><div class="catalogGuideDiagramGrid">${['spring','belt','crank'].map(k=>`<figure>${controlDrawing(k)}<figcaption><strong>${drawings[k][0]}</strong><span>${drawings[k][1]}</span></figcaption></figure>`).join('')}</div>
  <h4>Автоматическое управление</h4><div class="catalogGuideDiagramGrid automatic">${['switch','remote'].map(k=>`<figure>${controlDrawing(k)}<figcaption><strong>${drawings[k][0]}</strong><span>${drawings[k][1]}</span></figcaption></figure>`).join('')}</div><p>При совместимой комплектации можно настроить групповое управление несколькими полотнами. Специалист проверит возможность установки выбранного механизма.</p><a href="control.html">Подробнее об управлении</a>`,
- mount:`<h3>Монтаж с учётом геометрии проёма</h3><p>Сравните, где располагаются короб и полотно в трёх схемах. Выбираем вариант при замере с учётом основания, наличников и необходимого просвета.</p><div class="catalogGuideDiagramGrid">${Object.entries(mounts).map(([k,[name,desc]])=>`<figure>${mountDrawing(k)}<figcaption><strong>${name}</strong><span>${desc}</span></figcaption></figure>`).join('')}</div><p>Схемы показывают принцип расположения, не служат инструкцией по сборке. Подготовку ниши согласуйте до отделки.</p><a href="mounting.html">Подробнее о монтаже</a>`,
+ mount:`<h3>Монтаж, продуманный до миллиметра</h3><p>Нажмите на разрез, чтобы рассмотреть короб, полотно и направляющие. Выбираем вариант при замере с учётом основания, наличников и необходимого просвета.</p><div class="catalogGuideDiagramGrid">${Object.entries(mounts).map(([k,[name,desc]])=>`<figure>${mountDrawing(k,transparent)}<figcaption><strong>${name}</strong><span>${desc}</span></figcaption></figure>`).join('')}</div><p>Схемы показывают принцип расположения, не служат инструкцией по сборке. Подготовку ниши согласуйте до отделки.</p><a href="mounting.html">Подробнее о монтаже</a>`,
  docs:`<h3>Документы и инструкции производителя</h3>
  <div class="catalogGuideDocs">${certificateFiles.map(([id,name,desc,date])=>`<a href="${official+id}/" target="_blank" rel="noopener"><img src="v3.1/technical/alutech-${id}.webp" width="430" height="608" loading="lazy" decoding="async" alt="Сертификат производителя: ${name}"><div><strong>${name}</strong><span>${desc}</span><small>Срок по документу: ${date}</small><b>Открыть PDF</b></div></a>`).join('')}</div>
  <h4>Руководства по эксплуатации</h4><div class="catalogGuideManuals">

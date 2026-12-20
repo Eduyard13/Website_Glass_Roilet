@@ -22,11 +22,11 @@ export function mountHome(ask){
   compare.alt='Прозрачные рольставни '+(open?'подняты':'опущены')+' на крыльце кирпичного коттеджа';
   all('[data-home-compare]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
  });
- const launch=$('[data-home-studio-start]'),poster=$('[data-home-studio-poster]'),live=$('[data-home-studio-live]');
- launch.addEventListener('click',async()=>{
-  if(launch.disabled)return;
-  launch.disabled=true;
-  launch.textContent='Загружаем 3D…';
+ const poster=$('[data-home-studio-poster]'),live=$('[data-home-studio-live]'),loading=$('[data-home-studio-loading]');
+ let started=false;
+ async function startStudio(){
+  if(started)return;
+  started=true;loading.textContent='Загружаем интерактивную модель…';
   try{
    const model=await import('./model.js');
    poster.hidden=true;live.hidden=false;
@@ -35,7 +35,13 @@ export function mountHome(ask){
    poster.hidden=true;live.hidden=false;
    $('#scene').hidden=true;$('[data-home-studio-error]').hidden=false;
   }
- });
+ }
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+   if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();startStudio();}
+  },{rootMargin:'320px',threshold:0});
+  observer.observe($('#home-studio'));
+ }else startStudio();
  const cfg=JSON.parse($('[data-home-quote-config]').textContent);
  const fields=Object.fromEntries(all('[data-home-quote]').map(el=>[el.dataset.homeQuote,el]));
  const total=$('[data-home-quote-total]'),note=$('[data-home-quote-note]'),link=$('[data-home-quote-link]'),request=$('.showroomQuoteAsk'),advanced=$('[data-home-metal]');

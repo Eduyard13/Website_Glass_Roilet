@@ -3347,3 +3347,8 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 }
 @media(min-width:761px){.showroomCategory{grid-template-rows:minmax(0,128px)}.showroomCategory img{height:128px}}
 @media(max-width:360px){.showroomHero .showroomEyebrow{gap:5px;font-size:9px;letter-spacing:.06em}.showroomHero .showroomEyebrow span{width:15px;margin-right:0}}
+
+.showroomStudioLoading{display:inline-flex;align-items:center;gap:12px;padding:12px 0;color:#f4dfbb;font-weight:650;font-size:14px;letter-spacing:.015em}
+.showroomStudioLoading:before{content:"";width:13px;height:13px;border:2px solid #bca27b;border-right-color:transparent;border-radius:50%;animation:showroomLoad 1s linear infinite;flex:none}
+@keyframes showroomLoad{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.showroomStudioLoading:before{animation:none}}

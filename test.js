@@ -113,7 +113,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=53')&&svc.includes('app.js?v=39'));
+assert(svc.includes('style.css?v=54')&&svc.includes('app.js?v=40'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -169,7 +169,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=39"));
+assert(read("dist/index.html").includes("app.js?v=40"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -212,7 +212,7 @@ const seasonal = offers.some(x => x.id === "new-year" && x.status === "published
 const homepage=read('dist/index.html');
 const homeBlocks=['home-hero','home-offer','home-collections','home-studio','home-quote','home-projects','home-engineering','home-geography','home-questions','home-contact'];
 assert(homeBlocks.every((id,i)=>homepage.includes('id="'+id+'"')&&(!i||homepage.indexOf('id="'+id+'"')>homepage.indexOf('id="'+homeBlocks[i-1]+'"'))));
-assert(homepage.includes('data-home-studio-start')&&homepage.includes('data-home-studio-live hidden')&&homepage.includes('data-mode="mini"'));
+assert(homepage.includes('data-home-studio-loading')&&homepage.includes('data-home-studio-live hidden')&&homepage.includes('data-mode="mini"'));
 assert(homepage.includes('v3.1/28-1.webp')&&homepage.includes('data-home-compare="open"')&&homepage.includes('cinema/33.mp4'));
 assert(homepage.includes('data-home-quote-config')&&homepage.includes('data-home-quote-total')&&homepage.includes('Владимир'));
 assert(!read("dist/index.html").includes("miniHoliday"));

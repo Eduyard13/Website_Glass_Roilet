@@ -86,7 +86,14 @@ document.addEventListener("click", (e) => {
     );
     copy(t.textContent);
   }
-  if (t.dataset.request) ask(t.dataset.request);
+  if (t.dataset.request) {
+    if(t.hasAttribute("data-catalog-contact-action")){
+      const source=t.closest("[data-catalog-contact-card]").querySelector('input[type="tel"]');
+      const target=request.querySelector('input[type="tel"]');
+      target.value=source.value.trim();
+    }
+    ask(t.dataset.request);
+  }
   if (t.matches(".video"))
     t.outerHTML =
       '<iframe title="Видео Glass Rollet" allowfullscreen src="https://www.youtube-nocookie.com/embed/' +
@@ -451,3 +458,10 @@ all("[data-catalog-price]").forEach((section)=>{
   [width,height].forEach(field=>field.addEventListener("change",paint));
   paint();
 });
+
+all('[data-catalog-contact-card] input[type="tel"]').forEach(input=>input.addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&!event.isComposing){
+    event.preventDefault();
+    input.closest("[data-catalog-contact-card]").querySelector("[data-catalog-contact-action]").click();
+  }
+}));

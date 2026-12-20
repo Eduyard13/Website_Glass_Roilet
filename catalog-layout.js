@@ -44,6 +44,19 @@ const highlights = [
 const icon = (d) =>
   `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
 
+// Shared two-way contact panel, using the site's existing nextStep/bookingPanel design.
+const contactPanel = (title) => {
+  const category=String(title).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const card=(cls,tag,heading,description,label,reason,path)=>`<div class="${cls}" data-catalog-contact-card>
+    <div><small>${icon(path)} Glass Rollet / ${tag}</small><h2>${heading}</h2><p>${description}</p></div>
+    <div class="catalogContactFields"><label>Номер телефона<input type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="+7 (___) ___-__-__"></label>
+    <button type="button" data-catalog-contact-action data-request="${reason}&#10;${category}">${label}</button></div></div>`;
+  return `<section class="nextStep catalogContactPair" id="catalog-contact" aria-label="Консультация и замер">
+    ${card('consultPanel','Консультация','Обсудим ваше решение?','Поможем подобрать комплектацию и ответим на вопросы. Укажите телефон для обратной связи.','Перезвоните мне','Обратный звонок','M7 3H4Q2 3 2 6q0 7 6 13 6 5 10 3l3-3-5-5-3 3q-4-2-6-6l3-3z')}
+    ${card('bookingPanel','Выезд специалиста','Запланируем замер','Проверим размеры и особенности монтажа на вашем объекте. Оставьте телефон, чтобы согласовать время выезда.','Вызвать замерщика','Вызвать замерщика','M3 8h18v8H3zM6 8v5m4-5v3m4-3v5m4-5v3')}
+  </section>`;
+};
+
 export function catalogLayout(
   id,
   copy,
@@ -100,6 +113,7 @@ export function catalogLayout(
  ${calculator}
  ${renderCatalogWorks(id)}
  ${renderCatalogPrice(id,title,pricePreview)}
+ ${contactPanel(title)}
  ${products || journey
    ? renderCatalogJourney(id,{selection,guide,studio,title,productGuide,...journey,requestOnly})
    : `${selection}${productGuide || (!heading ? guide : "")}

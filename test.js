@@ -94,7 +94,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=31"));
+assert(read("dist/index.html").includes("app.js?v=32"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company','warranty']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -190,6 +190,13 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   if(route==="shops")assert(projects[0].id==="commercial-opening"&&projects.every(w=>w.match==="related"),route);
   const priceGrid = html.match(/<section class="catalogPrice"[^>]*>.*?<\/section>/gs);
   const wantsGrid = (pagesPreview||referencePreview) && Object.hasOwn(pricePages,route);
+  const contact=html.match(/<section class="nextStep catalogContactPair"[^>]*>.*?<\/section>/gs);
+  assert.equal(contact?.length,1,route);
+  const preceding=(wantsGrid?priceGrid:works)[0];
+  assert.equal(html.slice(html.indexOf(preceding)+preceding.length,html.indexOf(contact[0])).trim(),"",route+" contact panel after price or portfolio");
+  assert.equal((contact[0].match(/data-catalog-contact-card>/g)||[]).length,2,route);
+  assert.equal((contact[0].match(/<input type="tel"/g)||[]).length,2,route);
+  for(const action of ["Обратный звонок","Вызвать замерщика"])assert(contact[0].includes(`data-request="${action}&#10;${title}"`),route);
   if(!wantsGrid) assert(!priceGrid,route);
   else {
     assert.equal(priceGrid?.length,1,route);

@@ -115,7 +115,7 @@ for(const [slug,route] of Object.entries(catalogRoutes)){
  for(const c of x.cards){
   const product=html.split('data-product-id="'+c.id+'"')[1]?.split('</article>')[0];
   assert(product,c.id);
-  assert(product.includes('src="images/catalog/'+c.id+'.webp"'),c.id);
+  assert(product.includes('src="images/catalog/'+c.id+'.webp?v=2"'),c.id);
   assert(!product.includes("<figcaption")&&!product.includes(">Иллюстрация комплектации<"),c.id);
   assert.equal((product.match(/<button /g)||[]).length,1,c.id);
   assert(product.includes('class="catalogProductRequest" aria-label="Запросить расчёт: '),c.id);

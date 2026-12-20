@@ -2344,3 +2344,13 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
  .serviceSteps ol{display:grid;font-size:17px}
  .serviceSteps li+li:before{content:"↓"}
 }
+
+/* Product category: a repeatable sequence below the specifications. */
+[data-catalog-stage] { min-width: 0; }
+.catalogJourneyExamples > ul { display: flex; flex-wrap: wrap; gap: .65rem 1.6rem; list-style: none; margin: 1.15rem 0 0; padding: 0; }
+.catalogJourneyExamples > ul a { display: inline-flex; align-items: center; min-height: 44px; color: var(--pine); text-underline-offset: .24em; }
+[data-catalog-stage="configure"] .invitation p { font: 400 clamp(16px,1.35vw,19px)/1.55 Inter,system-ui,sans-serif; margin: 0 0 12px; }
+[data-catalog-stage="configure"] .invitation button { color: #10383b; background: #faf7ef; }
+[data-catalog-stage="configure"] .invitation button:is(:hover,:focus-visible) { background: #e2bf92; }
+.catalogJourneyFinal .catalogConsult { width: 100%; padding: 8px 0; }
+.catalogJourneyFinal .catalogConsult button.line { background: transparent; color: var(--pine); border: 1px solid currentColor; }

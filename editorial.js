@@ -369,8 +369,13 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
     const body = catalog
       ? catalogPage(id,{
           editorial:x, image:picture(x), studio:"configurator.html?"+pref,
-          guide:choice,
-          related:relatedContent,
+          guide:id==="windows" ? choice.replace('Где разместить короб','Два способа установки') : choice || (["terrace","veranda","gazebo","business","cafe","manual","equipment"].includes(id)?details:""),
+          journey:{
+            studioContent:studioPanel(id,pref),
+            examples:album + (["automatic","manual"].includes(id) ? `<section class="driveCases"><h2>Управление на примере наших работ</h2><div>${(id==="manual"?[3]:[0,2]).map(i=>card(p[i],i)).join("")}</div></section>` : ""),
+            questions:{items:data.pages.filter(item=>item.id===id).map(item=>[item.question,item.answer])},
+            resources:cards(systems, "Варианты полотна", "duo") + (more.length ? cards(more, "По теме") : cards(group("cost mounting control"),"Вам пригодится")),
+          },
         })
       : hero(x,detail,crumb(up))+details+choice+relatedContent+cta(id);
     page(id,x.title,x.intro,body);

@@ -139,14 +139,19 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   assert.equal(highlights.includes("Скидка 30%"), seasonal, route);
   if (seasonal) assert(highlights.includes('href="new-year.html"'), route);
   const grid = Object.values(catalogRoutes).includes(route);
+  const stages=[...html.matchAll(/data-catalog-stage="([a-z]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(stages,route==="catalog"?[]:["guide","configure","examples","faq","resources","cta"],route);
   assert.equal(html.includes('id="configurations"'), grid, route);
   if (grid) {
     assert(html.includes(`href="${route}.html#configurations"`), route);
+    assert(html.lastIndexOf("data-product-id=") < html.indexOf('data-catalog-stage="guide"'),route);
+    if(route==="shutters") for(const id of ["guide","scene","place0","place1","place2"])assert(html.includes('id="'+id+'"'),id);
     assert(html.indexOf("Популярные размеры и цены") < html.indexOf("data-product-id="), route);
     assert(html.lastIndexOf("data-product-id=") < html.indexOf("catalogAdvice"), route);
   } else {
     assert(html.includes("Подберите комплектацию под ваш проём"), route);
     assert(!html.includes("data-product-id="), route);
+
   }
   for (const action of ["Обсудить комплектацию", "Вызвать замерщика", "Расчёт стоимости"])
     assert(html.includes(`data-request="${action}&#10;${title}"`), route);

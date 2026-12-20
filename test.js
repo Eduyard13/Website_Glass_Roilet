@@ -84,7 +84,7 @@ for(const route of ["installation","service"]){
  }
 }
 assert(read("dist/production.html").includes('data-service-hero="production"'));
-assert(svc.includes('style.css?v=48')&&svc.includes('app.js?v=35'));
+assert(svc.includes('style.css?v=49')&&svc.includes('app.js?v=35'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");

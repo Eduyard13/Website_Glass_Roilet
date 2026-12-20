@@ -55,12 +55,13 @@ export const categoryMeasure=id=>`<button data-request="Вызвать заме�
 export function renderCatalog(id,options){
  const content=copy[id]||options.editorial;
  const category=byRoute.get(id);
- const fallback=category?'images/catalog/'+category.cards[0].id+'.webp':'v3.1/01-1.webp';
+ const fallback=isExtraProductPage(id)?`v3.1/hero-${id}.webp`:category?'images/catalog/'+category.cards[0].id+'.webp':'v3.1/01-1.webp';
  return catalogLayout(id,content,{
    ...options,
    image:options.image||`<img src="${fallback}" alt="" fetchpriority="high">`,
    index:id==='catalog'?catalogIndex():'',
-   products:productCatalog(id)
+   products:productCatalog(id),
+   requestOnly:isExtraProductPage(id)
  });
 }
 export function publishExtraProductPages(page,catalogPage){

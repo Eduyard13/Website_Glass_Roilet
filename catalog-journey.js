@@ -22,17 +22,17 @@ const data = {
   'rolling-doors':{studio:['Уточните габариты въезда','Сообщите ширину и высоту свободного проёма, место над въездом и режим работы.'],examples:['Смежные решения для проёмов',[['automatic.html','Автоматическое управление'],['installation.html','Замер и монтаж']]],faq:[['Что измерить перед расчётом ворот?','Свободные ширину и высоту въезда, запас над проёмом под короб и расстояние по бокам под направляющие.'],['Что учитывать при выборе привода?','Укажите габариты полотна, как часто открываете ворота и как удобнее ими управлять. Аварийный подъём требует совместимой комплектации.']]},
 };
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-export function renderCatalogJourney(id,{selection,guide,studioContent,examples,questions,resources,closing,studio,title,productGuide}){
+export function renderCatalogJourney(id,{selection,guide,studioContent,examples,questions,resources,studio,title,productGuide,requestOnly}){
  const x=data[id];
  if(!x) throw Error(`Missing catalog journey: ${id}`);
  const stage=(name,body)=>`<div data-catalog-stage="${name}">${body}</div>`;
- const ask=(label,cls='')=>`<button type="button" class="${cls}" data-request="${label}&#10;${esc(title)}">${label}</button>`;
- const canModel=['shutters','standard'].includes(id);
- const studioLabel=canModel?'Открыть 3D-студию ↗':'Запросить предварительный расчёт';
- const design=studioContent || `<section class="invitation"><div><small>GLASS ROLLET　/　ПОДБОР</small><h2>${x.studio[0]}</h2></div><div><p>${x.studio[1]}</p>${canModel?`<a class="btn" href="${studio}">${studioLabel}</a>`:ask(studioLabel)}</div></section>`;
+ const ask=(label,cls='',reason=label)=>`<button type="button" class="${cls}" data-request="${reason}&#10;${esc(title)}">${label}</button>`;
+ const canModel=!requestOnly && ['shutters','standard'].includes(id);
+ const studioLabel=canModel?'Открыть 3D-студию ↗':'Запросить расчёт';
+ const design=studioContent || `<section class="invitation"><div><small>GLASS ROLLET　/　ПОДБОР</small><h2>${x.studio[0]}</h2></div><div><p>${x.studio[1]}</p>${canModel?`<a class="btn" href="${studio}">${studioLabel}</a>`:ask(studioLabel,"","Расчёт стоимости")}</div></section>`;
  const references=x.examples ? `<section class="catalogAdvice catalogJourneyExamples"><h2>${x.examples[0]}</h2><ul>${x.examples[1].map(([href,text])=>`<li><a href="${href}">${text} ↗</a></li>`).join('')}</ul></section>` : '';
  const faq=[...(questions?.items||[]),...(x.faq||[])];
- const faqBlock=questions?.html||`<section class="answers catalogJourneyAnswers" id="category-faq"><h2>Частые вопросы</h2><div>${faq.map(([q,a],i)=>`<details><summary><span>${String(i+1).padStart(2,'0')}</span>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>`;
+ const faqBlock=`<section class="answers catalogJourneyAnswers" id="category-faq"><h2>Частые вопросы</h2><div>${faq.map(([q,a,href,label],i)=>`<details><summary><span>${String(i+1).padStart(2,'0')}</span>${esc(q)}</summary><p>${esc(a)}</p>${href&&label?`<a href="${esc(href)}">${esc(label)} ↗</a>`:""}</details>`).join('')}</div></section>`;
  const materialLinks={
    'bathroom-shutters':[['measure.html','Что подготовить к замеру'],['warranty.html','Гарантия и обслуживание']],
    'alutech-shutters':[['control.html','Варианты управления рольставнями'],['warranty.html','Гарантия и обслуживание']],
@@ -42,6 +42,6 @@ export function renderCatalogJourney(id,{selection,guide,studioContent,examples,
    'rolling-doors':[['installation.html','Как проходит монтаж'],['service.html','Сервис и ремонт']],
  };
  const material=resources||`<section class="catalogAdvice catalogJourneyExamples"><h2>Полезно перед заказом</h2><ul>${materialLinks[id].map(([href,text])=>`<li><a href="${href}">${text} ↗</a></li>`).join('')}</ul></section>`;
- const final=closing||`<section class="catalogJourneyFinal"><div class="catalogActions catalogConsult">${ask('Обсудить комплектацию')}${ask('Вызвать замерщика','line')}</div></section>`;
+ const final=`<section class="catalogJourneyFinal"><div class="catalogActions catalogConsult">${ask('Обсудить комплектацию')}${ask('Вызвать замерщика','line')}</div></section>`;
  return stage('guide',selection+(productGuide||guide||''))+stage('configure',design)+stage('examples',(examples||'')+references)+stage('faq',faqBlock)+stage('resources',material)+stage('cta',final);
 }

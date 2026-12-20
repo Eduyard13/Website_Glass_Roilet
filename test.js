@@ -139,6 +139,24 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   assert.equal(highlights.includes("Скидка 30%"), seasonal, route);
   if (seasonal) assert(highlights.includes('href="new-year.html"'), route);
   const grid = Object.values(catalogRoutes).includes(route);
+  if (route!=="catalog") {
+    assert.equal((html.match(/class="answers catalogJourneyAnswers"/g)||[]).length,1,route);
+    assert.equal((html.match(/class="catalogJourneyFinal"/g)||[]).length,1,route);
+  }
+  if (["bathroom-shutters","alutech-shutters","parking-cabinets","grille-shutters","printed-shutters","rolling-doors"].includes(route)) {
+    const header=html.split('<div class="catalogHead">')[1].split('<section class="catalogHighlights">')[0];
+    const configure=html.split('data-catalog-stage="configure"')[1].split('data-catalog-stage="examples"')[0];
+    assert(header.includes(`v3.1/hero-${route}.webp`),route);
+    assert(header.includes('class="catalogBenefitRequest"'),route);
+    assert(!header.includes("configurator.html")&&!configure.includes("configurator.html"),route);
+    assert(configure.includes(`data-request="Расчёт стоимости&#10;${title}"`),route);
+  }
+  if (route==="shutters"||route==="standard") {
+    const faq=html.split('data-catalog-stage="faq"')[1].split('data-catalog-stage="resources"')[0];
+    assert.equal((faq.match(/<details>/g)||[]).length,route==="shutters"?data("questions").length:3,route);
+    if(route==="shutters") for (const [,,href] of data("questions")) assert(faq.includes(`href="${href}"`),href);
+    assert(html.includes(`configurator.html?type=${route==="shutters"?0:1}#options`),route);
+  }
   const stages=[...html.matchAll(/data-catalog-stage="([a-z]+)"/g)].map(m=>m[1]);
   assert.deepEqual(stages,route==="catalog"?[]:["guide","configure","examples","faq","resources","cta"],route);
   assert.equal(html.includes('id="configurations"'), grid, route);

@@ -191,7 +191,10 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   const priceGrid = html.match(/<section class="catalogPrice"[^>]*>.*?<\/section>/gs);
   const wantsGrid = (pagesPreview||referencePreview) && Object.hasOwn(pricePages,route);
   const contact=html.match(/<section class="nextStep catalogContactPair"[^>]*>.*?<\/section>/gs);
-  assert.equal(contact?.length,1,route);
+  assert.equal(contact?.length,2,route);
+  assert(contact[0].includes('id="catalog-contact"'),route);
+  assert(contact[1].includes('id="catalog-contact-after-passport"'),route);
+  assert.equal(contact[1],contact[0].replace('id="catalog-contact"','id="catalog-contact-after-passport"'),route+" matching consultation panels");
   const preceding=(wantsGrid?priceGrid:works)[0];
   assert.equal(html.slice(html.indexOf(preceding)+preceding.length,html.indexOf(contact[0])).trim(),"",route+" contact panel after price or portfolio");
   assert.equal((contact[0].match(/data-catalog-contact-card>/g)||[]).length,2,route);
@@ -211,6 +214,7 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   assert.equal(html.slice(html.indexOf(education[0])+education[0].length,html.indexOf(passport[0])).trim(),"",route+" architectural passport after guide");
   assert.deepEqual([...passport[0].matchAll(/data-passport-stage="([^"]+)"/g)].map(m=>m[1]),["benefits","production","estimate","profiles"],route);
   assert(passport[0].includes(`data-catalog-passport="${route}"`),route);
+  assert.equal(html.slice(html.indexOf(passport[0])+passport[0].length,html.indexOf(contact[1])).trim(),"",route+" contact panel directly after architectural passport");
   assert(passport[0].includes(`href="${route}.html#catalog-calculator"`),route);
   assert(passport[0].includes('64-720.webp'),route);
   assert((passport[0].match(/data-passport-profile=/g)||[]).length>=2,route);

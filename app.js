@@ -1,3 +1,4 @@
+import {mountCatalogCalculator} from "./catalog-calculator.js";
 const $ = (q) => document.querySelector(q),
   all = (q) => [...document.querySelectorAll(q)];
 const menu = $("#menu"),
@@ -367,3 +368,5 @@ for(const panel of all('.gift .ribbon[data-season="new-year"]')){
  control.onclick=()=>updateLight(!panel.classList.contains('paused'))
  panel.append(control)
 }
+
+all("[data-catalog-calculator]").forEach(mountCatalogCalculator);

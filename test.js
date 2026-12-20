@@ -1,3 +1,5 @@
+import {catalogQuoteResult,specialtyCatalog} from "./catalog-calculator.js";
+import {metalQuote,previewDeduction} from "./catalog-rates.js";
 import fs from "node:fs";
 import {catalogRoutes,extraProductPages,referencePreview,pagesPreview} from "./catalog-products.js";
 import assert from "node:assert/strict";
@@ -22,7 +24,7 @@ for (const file of pages) {
   );
   assert(!/archiveOnly/.test(html));
   if(!referencePreview){
-    const outsideProductCards=html.replace(/<article class="catalogProduct"[^>]*>.*?<\/article>/gs,'');
+    const outsideProductCards=html.replace(/<article class="catalogProduct"[^>]*>.*?<\/article>/gs,'').replace(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs,'');
     assert(!/8990|13500|12500|12400|12200|11800|₽/.test(outsideProductCards));
     assert(!html.includes('Ориентир конкурента'));
   }
@@ -91,7 +93,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=27"));
+assert(read("dist/index.html").includes("app.js?v=28"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company','warranty']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -160,6 +162,41 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   followupDescriptions.add(description);
   assert(block.includes(`data-request="Индивидуальный расчёт&#10;${title}"`), route);
   assert(block.includes('href="tel:+74952335855"'), route);
+  const calc = html.match(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs);
+  assert.equal(calc?.length, 1, route);
+  assert.equal(html.slice(html.indexOf(block)+block.length, html.indexOf(calc[0])).trim(),"",route+" calculator right after follow-up");
+  assert(calc[0].includes(`data-catalog-calculator="${route}"`),route);
+  const c = JSON.parse(calc[0].match(/<script type="application\/json" data-calc-config>(.*?)<\/script>/s)[1]);
+  assert.equal(c.title,title,route);
+  assert.equal(c.priced, referencePreview||pagesPreview,route);
+  assert(!calc[0].includes("rollmag.ru"),route);
+  const initialPrice = catalogQuoteResult(c,c.base);
+  const output = initialPrice==null?"По запросу":new Intl.NumberFormat("ru-RU").format(initialPrice)+" ₽";
+  assert(calc[0].includes(`<output data-calc-total aria-live="polite">${output}</output>`),route);
+  const choices=Object.fromEntries(c.fields.map(([k,,opts])=>[k,opts.map(o=>o[0])]));
+  if(c.type==="examples"){
+    const category = data("catalog-products").find(g=>catalogRoutes[g.slug]===specialtyCatalog[route]);
+    assert.deepEqual(c.rows.map(v=>v.id),category.cards.map(card=>card.id),route);
+    assert.deepEqual(c.rows.map(v=>v.price),category.cards.map(card=>card.glassPrice??((pagesPreview||referencePreview)&&card.price!=null?card.price-previewDeduction:null)),route);
+    assert.equal(catalogQuoteResult(c,{...c.base,width:c.base.width+1}),null,route);
+    if(route==="parking-cabinets"){
+      assert(c.depth && c.rows.every(v=>Number.isInteger(v.depth)&&v.depth>0),route);
+      assert(choices.shelf.length>1&&choices.cladding.length>1,route);
+    }
+    if(route==="shutters") assert.deepEqual(choices.profile,["Прозрачный поликарбонат"]);
+    if(route==="grille-shutters") assert(choices.profile.includes("AEG56"));
+    if(route==="rolling-doors") assert(choices.profile.includes("PD77"));
+  } else {
+    assert(!specialtyCatalog[route],route);
+    if(route==="automatic") assert.deepEqual(choices.drive,["switch","remote"]);
+    if(route==="manual"||route==="bathroom-shutters") assert.deepEqual(choices.drive,["manual"]);
+    if(route==="printed-shutters") assert.deepEqual(choices.finish,["print"]);
+    if(route==="shops"){
+      assert.equal(initialPrice,pagesPreview||referencePreview?6784:null);
+      assert.equal(choices.finish.length,7);
+    }
+  }
+
   assert.equal(block.includes("Цены в каталоге относятся"),grid && / ₽<\/strong>/.test(before),route);
 
   if (route!=="catalog") {
@@ -197,6 +234,11 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   for (const action of ["Обсудить комплектацию", "Вызвать замерщика", "Расчёт стоимости"])
     assert(html.includes(`data-request="${action}&#10;${title}"`), route);
 }
+const defaultShop = {width:630,height:400,profile:"foam",drive:"manual",mount:"overlay",finish:"beige"};
+assert.equal(metalQuote(defaultShop),6784);
+assert.equal(metalQuote({...defaultShop,finish:"ral"}),10054);
+assert.equal(metalQuote({...defaultShop,width:400,drive:"switch"}),null);
+assert.equal(metalQuote({...defaultShop,width:3001}),null);
 for(const x of offers){
  const isPublic=x.status==='published';
  assert.equal(read('dist/offers.html').includes('data-offer="'+x.id+'"'),isPublic);

@@ -55,6 +55,7 @@ export function catalogLayout(
     journey = null,
     products,
     hasPrices = false,
+    calculator = "",
     newYear,
     requestOnly = false,
   },
@@ -93,6 +94,7 @@ export function catalogLayout(
  <section class="catalogHighlights">${highlights.map(([label, text], i) => `<div><small>0${i + 1}</small><h3>${label}</h3><p>${text}</p></div>`).join("")}${promotion}</section>
  ${products || `<section class="catalogJump" id="categories"><h2>Подберите комплектацию под ваш проём</h2>${index || `<a class="btn" href="${studio}">Открыть 3D-студию</a>`}</section>`}
  ${renderCatalogFollowup(id, title, {hasCards: Boolean(products), hasPrices})}
+ ${calculator}
  ${products || journey
    ? renderCatalogJourney(id,{selection,guide,studio,title,productGuide,...journey,requestOnly})
    : `${selection}${productGuide || (!heading ? guide : "")}

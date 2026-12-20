@@ -1,3 +1,4 @@
+import {catalogQuoteConfig,renderCatalogCalculator,specialtyCatalog} from "./catalog-calculator.js";
 import {catalogLayout} from "./catalog-layout.js";
 import fs from 'node:fs';
 const source = JSON.parse(fs.readFileSync('data/catalog-products.json','utf8'));
@@ -66,6 +67,7 @@ export function renderCatalog(id,options){
    index:id==='catalog'?catalogIndex():'',
    products:productCatalog(id),
    hasPrices:category?.cards.some(c=>displayAmount(c)!=null)??false,
+   calculator:renderCatalogCalculator(id,content.title,catalogQuoteConfig(id,byRoute.get(specialtyCatalog[id])?.cards,pagesPreview||referencePreview)),
    requestOnly:isExtraProductPage(id)
  });
 }

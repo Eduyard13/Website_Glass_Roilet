@@ -23,7 +23,11 @@ for (const x of source){
 }
 if(bySlug.size!==Object.keys(catalogRoutes).length)throw Error('Incomplete catalog categories');
 const rub=new Intl.NumberFormat('ru-RU');
-const price=c=>c.glassPrice!=null?'<strong>'+rub.format(c.glassPrice)+' ₽</strong><small>Для указанной комплектации</small>':(referencePreview||pagesPreview)&&c.price!==null?'<strong>'+rub.format(c.price)+' ₽</strong>'+(referencePreview?'<small>Ориентир конкурента</small>':''):'<strong>По запросу</strong><small>Индивидуальный расчёт</small>';
+const displayAmount=c=>c.glassPrice??((referencePreview||pagesPreview)?c.price:null);
+const price=c=>{
+ const amount=displayAmount(c);
+ return amount==null?'<strong>По запросу</strong><small>Индивидуальный расчёт</small>':'<strong>'+rub.format(amount)+' ₽</strong>'+(c.glassPrice!=null?'<small>Для указанной комплектации</small>':referencePreview?'<small>Ориентир конкурента</small>':'');
+};
 const byRoute=new Map(source.map(x=>[catalogRoutes[x.slug],x]));
 function card(x,c,i){
  const specs=Object.entries(c.specs).filter(([,v])=>v!=null&&String(v).trim());
@@ -61,6 +65,7 @@ export function renderCatalog(id,options){
    image:options.image||`<img src="${fallback}" alt="" fetchpriority="high">`,
    index:id==='catalog'?catalogIndex():'',
    products:productCatalog(id),
+   hasPrices:category?.cards.some(c=>displayAmount(c)!=null)??false,
    requestOnly:isExtraProductPage(id)
  });
 }

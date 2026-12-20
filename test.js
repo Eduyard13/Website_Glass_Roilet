@@ -132,6 +132,7 @@ const offers=JSON.parse(read(process.env.PROMOTIONS_FILE || 'data/promotions.jso
 const catalogCopy = data("catalog-copy");
 const seasonal = offers.some(x => x.id === "new-year" && x.status === "published");
 assert(!read("dist/index.html").includes("miniHoliday"));
+const followupHeadings = new Set(), followupDescriptions = new Set();
 for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo", "business", "cafe", "manual", "equipment"]) {
   const html = read(`dist/${route}.html`);
   const {title, intro} = catalogCopy[route] || source.pages.find(x => x.id === route);
@@ -144,6 +145,23 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   assert.equal(highlights.includes("Скидка 30%"), seasonal, route);
   if (seasonal) assert(highlights.includes('href="new-year.html"'), route);
   const grid = Object.values(catalogRoutes).includes(route);
+  const followup = html.match(/<section class="catalogFollowup"[^>]*>.*?<\/section>/gs);
+  assert.equal(followup?.length, 1, route);
+  const block = followup[0];
+  const gridId = grid ? "configurations" : "categories";
+  const before = html.slice(html.indexOf('id="'+gridId+'"'), html.indexOf(block));
+  assert.match(before, /<\/section>\s*$/, route);
+  assert.equal(before.match(/<\/section>/g)?.length, 1, route + " immediately after the catalogue");
+  const parts = [block.indexOf("catalogFollowupNote"), block.indexOf("catalogFollowupDescription"), block.indexOf("catalogFollowupCall")];
+  assert(parts[0]>=0 && parts[0]<parts[1] && parts[1]<parts[2], route);
+  const [,heading,description] = block.match(/<h2 id="catalog-followup-title">([^<]+)<\/h2><p>([^<]+)<\/p>/);
+  assert(!followupHeadings.has(heading) && !followupDescriptions.has(description), route);
+  followupHeadings.add(heading);
+  followupDescriptions.add(description);
+  assert(block.includes(`data-request="Индивидуальный расчёт&#10;${title}"`), route);
+  assert(block.includes('href="tel:+74952335855"'), route);
+  assert.equal(block.includes("Цены в каталоге относятся"),grid && / ₽<\/strong>/.test(before),route);
+
   if (route!=="catalog") {
     assert.equal((html.match(/class="answers catalogJourneyAnswers"/g)||[]).length,1,route);
     assert.equal((html.match(/class="catalogJourneyFinal"/g)||[]).length,1,route);

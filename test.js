@@ -116,6 +116,11 @@ for(const [slug,route] of Object.entries(catalogRoutes)){
   const product=html.split('data-product-id="'+c.id+'"')[1]?.split('</article>')[0];
   assert(product,c.id);
   assert(product.includes('src="images/catalog/'+c.id+'.webp"'),c.id);
+  assert(!product.includes("<figcaption")&&!product.includes(">Иллюстрация комплектации<"),c.id);
+  assert.equal((product.match(/<button /g)||[]).length,1,c.id);
+  assert(product.includes('class="catalogProductRequest" aria-label="Запросить расчёт: '),c.id);
+  assert(product.includes('data-request="Расчёт комплектации&#10;'),c.id);
+
   const amount=c.glassPrice??((referencePreview||pagesPreview)?c.price:null);
   assert.equal(product.includes(' ₽'),amount!=null,c.id);
   if(amount!=null) assert(product.includes(new Intl.NumberFormat('ru-RU').format(amount)+' ₽'),c.id);

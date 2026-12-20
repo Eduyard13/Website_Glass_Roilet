@@ -131,6 +131,7 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   const html = read(`dist/${route}.html`);
   const {title, intro} = catalogCopy[route] || source.pages.find(x => x.id === route);
   assert(html.includes(`<h1>${title}</h1><p>${intro}</p>`), route);
+  assert.match(html, /class="catalogBackdrop" aria-hidden="true"><img src="[^"]+"/, route + " full-bleed catalogue photo");
   const benefits = html.split('class="catalogBenefits">')[1].split("</ul>")[0];
   assert.equal(benefits.match(/<li>/g).length, 5, route);
   const highlights = html.split('class="catalogHighlights">')[1].split("</section>")[0];

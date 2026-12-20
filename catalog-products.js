@@ -54,8 +54,11 @@ function catalogIndex(){return `<div>${groups.map(([title,slugs])=>`<div><h3>${t
 export const categoryMeasure=id=>`<button data-request="Вызвать замерщика&#10;${copy[id].title}">Вызвать замерщика</button>`;
 export function renderCatalog(id,options){
  const content=copy[id]||options.editorial;
+ const category=byRoute.get(id);
+ const fallback=category?'images/catalog/'+category.cards[0].id+'.webp':'v3.1/01-1.webp';
  return catalogLayout(id,content,{
    ...options,
+   image:options.image||`<img src="${fallback}" alt="" fetchpriority="high">`,
    index:id==='catalog'?catalogIndex():'',
    products:productCatalog(id)
  });

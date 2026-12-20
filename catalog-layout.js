@@ -76,12 +76,12 @@ export function catalogLayout(
      : ""
  }</div>`
     : "";
-  return `<div class="catalogHead"><section>
+  return `<div class="catalogHead"><div class="catalogBackdrop" aria-hidden="true">${image}</div><section>
  <div class="catalogCover"><div>
  <small>${id === "catalog" ? "GLASS ROLLET" : '<a href="catalog.html">Каталог</a>　/　Glass Rollet'}</small>
  <h1>${title}</h1><p>${intro}</p>
  <div class="catalogActions">${request("Рассчитать стоимость", "Расчёт стоимости")}<a href="${target}">К комплектациям ↓</a></div>
- </div>${image}</div>
+ </div></div>
  <ul class="catalogBenefits">${benefits.map(([label, text, path], i) => `<li>${icon(path)}<div><strong>${label}</strong>${i === 4 ? `<a href="${studio}">${text}</a>` : text}</div></li>`).join("")}</ul>
  </section></div>
  <section class="catalogHighlights">${highlights.map(([label, text], i) => `<div><small>0${i + 1}</small><h3>${label}</h3><p>${text}</p></div>`).join("")}${promotion}</section>

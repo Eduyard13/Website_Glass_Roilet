@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import {operator,consentLabel} from "./legal-content.js";
 import {renderServicePage} from "./services-layout.js";
 import {catalogMenu,isExtraProductPage,renderCatalog,referencePreview} from "./catalog-products.js";
 const data = JSON.parse(
@@ -68,6 +69,9 @@ const home = group("terrace veranda gazebo cottage windows doors"),
   work = group("measure installation service"),
   about = group("production warranty reviews");
 export const serviceTargets={measure:"services.html#measure",fabrication:"services.html#fabrication",installation:"services.html#installation",service:"services.html#repair"};
+export const companyTargets={production:"company.html#production",warranty:"company.html#warranty",reviews:"company.html#trust"};
+export const legacyTargets={...serviceTargets,...companyTargets};
+
 const destination = (x) =>
   work.includes(x) || x?.id==="fabrication" ? "services" : about.includes(x) ? "company" : "catalog";
 const sectionNames = {
@@ -120,9 +124,7 @@ export function navigation(name) {
     entry(
       "company",
       "Компания",
-      anchor("company", "О компании") +
-        about.map(label).join("") +
-        '<a href="company.html#steps">Инженерные решения</a>',
+      '<a href="company.html#about">О компании</a><a href="company.html#production">Производство</a><a href="company.html#steps">Инженерные решения</a><a href="company.html#warranty">Гарантия и документы</a><a href="company.html#trust">Нам доверяют</a>'
     ) +
     entry("contacts", "Контакты")
   );
@@ -137,8 +139,8 @@ const addresses = [];
 export function meta(id, title, desc) {
   const x = by(id),
     up = parent(id),
-    canonical = location(Object.hasOwn(serviceTargets,id)?"services":id);
-  if (id !== "404" && !Object.hasOwn(serviceTargets,id) && (!promotions.includes(x) || live.includes(x)))
+    canonical = location(Object.hasOwn(serviceTargets,id)?"services":Object.hasOwn(companyTargets,id)?"company":id);
+  if (id !== "404" && !Object.hasOwn(legacyTargets,id) && (!promotions.includes(x) || live.includes(x)))
     addresses.push(canonical);
   const path = [
     ["index", "Главная"],
@@ -149,6 +151,9 @@ export function meta(id, title, desc) {
     {
       "@type": "Organization",
       name: "Glass Rollet",
+      legalName: operator.name,
+      taxID: operator.inn,
+      identifier: {"@type":"PropertyValue",propertyID:"ОГРНИП",value:operator.ogrnip},
       url,
       telephone: "+74952335855",
     },
@@ -172,7 +177,7 @@ export function meta(id, title, desc) {
       image: url + src(x.image),
       mainEntityOfPage: canonical,
     });
-  return `<meta name="robots" content="${indexed && !Object.hasOwn(serviceTargets,id) && addresses.includes(canonical) ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${canonical}"><script type="application/ld+json">${escapeJson({ "@context": "https://schema.org", "@graph": schema })}</script>`;
+  return `<meta name="robots" content="${indexed && !Object.hasOwn(legacyTargets,id) && addresses.includes(canonical) ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${canonical}"><script type="application/ld+json">${escapeJson({ "@context": "https://schema.org", "@graph": schema })}</script>`;
 }
 export function sitemap(write) {
   write(
@@ -221,7 +226,7 @@ ${x?banner(x,true):published.map(item=>banner(item,false)).join("")+`<div data-b
 <label>${x?"ФИО":"Имя"}<input name="name" autocomplete="name" required maxlength="100" placeholder="${x?"Как к вам обращаться":"Введите ваше имя"}"></label>
 <label>${x?"Телефон":"Номер телефона"}<input type="tel" autocomplete="tel" name="tel" required maxlength="25" placeholder="+7 (___) ___-__-__"></label>
 <button>${x?"Оставить заявку ↗︎":published.map(item=>`<span data-banner="${item.id}"${item.id==="new-year"?' style="color:inherit"':""} ${item!==selected?"hidden":""}>${item.id==="new-year"?"Заказать со скидкой ↗":"Оставить заявку ↗︎"}</span>`).join("")+`<span data-banner="" ${selected?"hidden":""}>Оставить заявку ↗︎</span>`}</button>
-<label class="permission"><input type="checkbox" required>Согласен на обработку персональных данных для обратной связи</label>
+<label class="permission"><input type="checkbox" required>${consentLabel}</label>
 ${x?"<span>Откроется почта. Отправьте готовое письмо.</span>":'<span aria-hidden="true"></span>'}</form>`;
 export const extraCatalog = () =>
   cards(home, "Для дома") +
@@ -291,12 +296,8 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
     const id = x.id,
       up = destination(x),
       catalog = up === "catalog";
-    if(Object.hasOwn(serviceTargets,id)){
-      page(id,x.title,"Этот раздел входит в единую страницу услуг Glass Rollet.",`<section><h1>${x.title}</h1><p>Информация находится в соответствующем блоке страницы «Услуги».</p><a class="btn" href="${serviceTargets[id]}">Перейти к разделу</a></section>`);
-      continue;
-    }
-    if(id==="production"){
-      page(id,"Производство и изготовление рольставней на заказ в Москве","Собственное производство Glass Rollet с 2012 года, комплектация по индивидуальным размерам и реальные проекты.",renderServicePage(id,{p,card}));
+    if(Object.hasOwn(legacyTargets,id)){
+      page(id,x.title,"Этот раздел входит в единую страницу Glass Rollet.",`<section><h1>${x.title}</h1><p>Информация находится в соответствующем блоке страницы «${Object.hasOwn(serviceTargets,id)?"Услуги":"О компании"}».</p><a class="btn" href="${legacyTargets[id]}">Перейти к разделу</a></section>`);
       continue;
     }
     const detail =

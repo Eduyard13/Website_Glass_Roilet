@@ -220,7 +220,7 @@ all("form:not(.gift)").forEach(
       const text =
         (f.closest("dialog") ? subject : "Обратный звонок") +
         "\n" +
-        [name, tel, city, f.elements.solution?.value].filter(Boolean).join("\n");
+        [name, tel, city, f.elements.solution?.value, "Согласие на обработку персональных данных для ответа на заявку (ред. 20.12.2026): дано."].filter(Boolean).join("\n");
       show(
         '<h2>Ваша заявка</h2><pre></pre><p>Чтобы мы получили заявку, отправьте письмо на vdomrol@yandex.ru.</p><a class="btn">Открыть письмо</a> <button id="copy">Скопировать заявку</button> <a href="tel:+74952335855">Позвонить</a>',
       );
@@ -352,7 +352,7 @@ if(gift)gift.onsubmit=e=>{
  const topic=current.querySelector("strong").textContent
  const form=new FormData(gift),name=form.get('name').trim(),tel=form.get('tel').trim()
  if(!name||!/^[+0-9 ()-]+$/.test(tel)||!/^([78]?\d{10})$/.test(tel.replace(/\D/g,'')))return show("Проверьте ФИО и номер телефона с кодом города или оператора.")
- const body=[topic,name,tel,'Прошу связаться со мной для расчёта.'].join('\n')
+ const body=[topic,name,tel,'Прошу связаться со мной для расчёта.','Согласие на обработку персональных данных для ответа на заявку (ред. 20.12.2026): дано.'].join('\n')
  const href='mailto:vdomrol@yandex.ru?subject='+encodeURIComponent('Заявка — '+topic)+'&body='+encodeURIComponent(body)
  show('<h2>Подтвердите отправку в почте</h2><p>Если приложение не открылось, скопируйте заявку и отправьте её на vdomrol@yandex.ru.</p><pre></pre><a class="btn">Открыть почту</a> <button id="copy">Скопировать заявку</button>')
  popup.querySelector('pre').textContent=body
@@ -507,3 +507,23 @@ all('[data-service-price-disclosure]').forEach(disclosure=>{
  function revealPrice(){if(location.hash==='#'+section.id)disclosure.open=true;}
  window.addEventListener('hashchange',revealPrice);
 });
+
+all('[data-copy-requisites]').forEach(button=>button.addEventListener('click',async()=>{
+ const panel=button.closest('#details');
+ const name=panel.querySelector('[data-requisite-name]').textContent.trim();
+ const inn=panel.querySelector('[data-requisite-inn]').textContent.trim();
+ const ogrnip=panel.querySelector('[data-requisite-ogrnip]').textContent.trim();
+ const value=[name,"ИНН: "+inn,"ОГРНИП: "+ogrnip].join("\n");
+ const status=panel.querySelector('[data-copy-status]');
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(value);
+  else{
+   const temp=document.createElement('textarea');temp.value=value;temp.style.position='fixed';temp.style.opacity='0';document.body.append(temp);temp.select();
+   const ok=document.execCommand('copy');temp.remove();if(!ok)throw Error('copy unavailable');
+  }
+  status.textContent='Реквизиты скопированы';button.textContent='Скопировано';
+ }catch{
+  const range=document.createRange();range.selectNodeContents(panel);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+  status.textContent='Скопируйте выделенные сведения вручную.';
+ }
+}));

@@ -1,11 +1,11 @@
 // Original technical illustrations for the catalogue. Geometry is explanatory,
 // not an installation drawing. Certificate previews are unmodified official pages.
-const certificateFiles=[
+export const certificateFiles=[
  ['130128','Соответствие ГОСТ Р 52502-2012','Жалюзи-роллеты ALUTECH: серии и размеры, перечисленные в сертификате.','19.05.2025–18.05.2028'],
  ['18367','Показатели пожарной опасности','Пенонаполненные алюминиевые профили, в том числе PD/39N, PD/45N, PD/55mN и PD/77.','31.05.2023–30.05.2028'],
  ['134830','Экструдированные профили','Показатели пожарной опасности профилей AER и AEG производства АлюминТехно.','20.03.2026–19.03.2031'],
 ];
-const official='https://alutech-group.com/tdc/file/';
+export const official='https://alutech-group.com/tdc/file/';
 const colors=[['white','Белый','#f5f2ea','#c9cbc6'],['beige','Бежевый','#dfcbb1','#ac967c'],['grey','Серый','#91a09c','#49565a'],['brown','Коричневый','#846451','#3d312a'],['silver','Серебро','#cbd0d0','#788488']];
 const line='#244e4c', brass='#9b6946';
 const svg=(body,viewBox='0 0 360 236')=>`<svg viewBox="${viewBox}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;

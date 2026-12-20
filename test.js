@@ -10,7 +10,7 @@ const read = (n) => fs.readFileSync(n, "utf8");
 const data = (n) => JSON.parse(read("data/" + n + ".json"));
 const pages = fs.readdirSync("dist").filter((n) => n.endsWith(".html"));
 const source = JSON.parse(read(process.env.CONTENT_FILE || 'data/editorial.json'));
-assert.equal(pages.length, 20 + extraProductPages.length + source.pages.length + source.posts.length + JSON.parse(read(process.env.PROMOTIONS_FILE || 'data/promotions.json')).filter(x=>x.status==='published').length);
+assert.equal(pages.length, 22 + extraProductPages.length + source.pages.length + source.posts.length + JSON.parse(read(process.env.PROMOTIONS_FILE || 'data/promotions.json')).filter(x=>x.status==='published').length);
 const titles = new Set();
 for (const file of pages) {
   const html = read("dist/" + file);
@@ -67,7 +67,7 @@ assert(svc.includes('data-service-checklist')&&svc.includes('0 из 5'));
 assert.equal((svc.match(/<input type="checkbox" value=/g)||[]).length,5);
 assert.equal((svc.match(/data-mount-mode=/g)||[]).length,3);
 assert.equal((svc.match(/data-service-price-disclosure/g)||[]).length,2);
-assert(svc.includes('href="production.html"'));
+assert(svc.includes('href="company.html#production"'));
 const serviceIds=[...svc.matchAll(/(?:^|\s)id="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(serviceIds.length,new Set(serviceIds).size,"no duplicate anchors");
 assert.equal(serviceRates.installation.length,4);
@@ -83,8 +83,34 @@ for(const route of ["installation","service"]){
   assert(body.includes(amount),row.id+" "+amount);
  }
 }
-assert(read("dist/production.html").includes('data-service-hero="production"'));
-assert(svc.includes('style.css?v=49')&&svc.includes('app.js?v=35'));
+const companyLinks={production:"company.html#production",warranty:"company.html#warranty",reviews:"company.html#trust"};
+const company=read("dist/company.html");
+for(const [id,target] of Object.entries(companyLinks)){
+ const alias=read("dist/"+id+".html");
+ assert(alias.includes(`http-equiv="refresh" content="0;url=${target}"`),id);
+ assert(alias.includes(`rel="canonical" href="${(process.env.SITE_URL?.replace(/\/?$/,"/")||"https://eduyard13.github.io/Website_Glass_Roilet/")+"company.html"}"`),id);
+ assert(!read("dist/sitemap.xml").includes(id+".html"),id);
+}
+for(const anchor of ["about","production","steps","warranty","company-documents","trust","service-contact"])assert.equal((company.match(new RegExp('id="'+anchor+'"','g'))||[]).length,1,anchor);
+assert.equal((company.match(/data-company-tech=/g)||[]).length,4);
+assert.equal((company.match(/v3.1\/technical\/alutech-\d+\.webp/g)||[]).length,3);
+for(const id of [130128,18367,134830,136529,84525,2959])assert(company.includes("https://alutech-group.com/tdc/file/"+id+"/"),id);
+assert(!company.includes("<blockquote>")&&company.includes("Оставить отзыв"));
+const contacts=read("dist/contacts.html");
+assert(contacts.includes('id="details"')&&contacts.includes('data-copy-requisites'));
+assert(contacts.includes("Романова Екатерина Александровна")&&contacts.includes("772603659249")&&contacts.includes("322774600268892"));
+const companyMenu=["company.html#about","company.html#production","company.html#steps","company.html#warranty","company.html#trust"];
+for(const file of pages){
+ const html=read("dist/"+file);
+ const menu=html.split('menu-company">')[1].split('</details>')[0];
+ assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),companyMenu,file);
+ assert(!/href="(?:production|warranty|reviews)\.html"/.test(html),file);
+ assert(html.includes('href="contacts.html#details"')&&html.includes('href="privacy.html"')&&html.includes('href="consent.html"'),file);
+ assert(html.includes("772603659249")&&html.includes("322774600268892"),file);
+}
+for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
+
+assert(svc.includes('style.css?v=50')&&svc.includes('app.js?v=36'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -140,9 +166,9 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=35"));
+assert(read("dist/index.html").includes("app.js?v=36"));
 console.log("Decoded four GLBs, verified geometry and local maps");
-for(const file of ['index','standard','shutters','company','warranty']){
+for(const file of ['index','standard','shutters','company']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
  assert(/3 года\s+гарантии на конструкци/i.test(text) && !/(?<!\d)2 года\s+гарантии|гарантия составляет 2 года/i.test(text),file)
 }
@@ -348,7 +374,7 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
     assert.equal(tail.slice(tail.indexOf(rec[0])+rec[0].length).trim(),"",route+" compact ending");
     const count=route==="shutters"?data("questions").length:route==="standard"?3:["windows","doors","cottage","shops","automatic","bathroom-shutters","alutech-shutters","parking-cabinets","grille-shutters","printed-shutters","rolling-doors"].includes(route)?2:1;
     assert.equal((faq[0].match(/<details>/g)||[]).length,count,route);
-    if(route==="shutters")for(const [,,href] of data("questions"))assert(faq[0].includes(`href="${serviceLinks[href.replace(".html","")]||href}"`),href);
+    if(route==="shutters")for(const [,,href] of data("questions"))assert(faq[0].includes(`href="${serviceLinks[href.replace(".html","")]||companyLinks[href.replace(".html","")]||href}"`),href);
     const pageData=source.pages.find(x=>x.id===route);
     if(pageData)assert(faq[0].includes(pageData.question),route);
     const cards=[...rec[0].matchAll(/<a href="([^"]+)"[^>]*><img src="([^"]+)"/g)];

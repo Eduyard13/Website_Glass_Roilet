@@ -44,7 +44,7 @@ const parts={
 const line='#274b48', bronze='#aa7750';
 const wrap=body=>`<svg viewBox="0 0 320 180" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" fill="#eee7da"/><path d="M22 30H298M22 150H298" stroke="#ccb89f" stroke-dasharray="3 7"/>${body}</svg>`;
 const face='M30 50 Q30 41 45 41 H268 Q285 43 287 55 L287 121 Q284 137 270 138 H47 Q30 135 30 124Z';
-function cross(type){
+export function cross(type){
   const foam=type==='foam'||type==='gate55'||type==='gate77'||type==='print';
   const extrusion=type==='extruded';
   if(foam||extrusion){

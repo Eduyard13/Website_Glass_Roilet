@@ -2942,3 +2942,116 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
  #measure-experience{--service-photo-focus:70% 53%}
  #installation-delivery{--service-photo-focus:60% 48%}
 }
+
+/* Architecture of trust — company flagship, using the established Glass Rollet system. */
+.companyEditorialHero{--service-position:center 55%;min-height:clamp(410px,44vw,650px)}
+.companyEditorialHero section>div{max-width:780px}
+.companyEditorialHero .serviceHeroPhoto:after{background:linear-gradient(90deg,#082123eb 0%,#082123bd 34%,#08212373 54%,#08212312 85%)}
+.companyOverview,.companyProductionDetail,.companyTechnology,.companyWarranty,.companyDocuments,.companyTrust{padding-block:clamp(24px,4.2vw,56px)}
+.companyHeading h2{color:var(--pine)}
+.companyCommitments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.companyCommitments article,.companyTechGrid article{min-width:0;background:#fffcf6;border:1px solid #d6bea0;border-radius:12px;overflow:hidden}
+.companyCommitments article{padding:clamp(16px,2.1vw,28px)}
+.companyCommitments article>small,.companyTechGrid article>div>small{font:650 13px/1.35 Inter,system-ui,sans-serif;letter-spacing:.11em;color:#82532e;display:block;margin:0 0 12px}
+.companyCommitments article>h3,.companyTechGrid h3,.companyContract h3{margin:0 0 8px;font:650 clamp(20px,1.8vw,27px)/1.2 Manrope,system-ui,sans-serif;letter-spacing:-.02em;color:var(--pine)}
+.companyCommitments article p,.companyTechGrid p,.companyContract p{font-size:15px;line-height:1.55;margin:0;color:inherit}
+.companyCommitments article:is(:hover,:focus-within){border-color:#9b6946}
+.companyChapter{margin:0}
+.companyChapter .serviceChapterIntro{--service-photo-focus:right center}
+.companyPhotoPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.companyPhotoPair figure{margin:0;border:1px solid #d6bea0;border-radius:12px;overflow:hidden;background:#fffcf6}
+.companyPhotoPair img{display:block;width:100%;height:auto;aspect-ratio:1.9;object-fit:cover}
+.companyPhotoPair figcaption{font-size:13px;font-weight:600;color:#82532e;padding:12px 16px}
+.companyTechGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.companyTechGrid article>svg{display:block;width:100%;height:auto}
+.companyTechGrid article>div{padding:clamp(14px,1.8vw,22px)}
+.companyTechActions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.companyTechActions .btn{min-height:48px;margin:0}
+.companyTechnicalNote{font-size:14px;line-height:1.5;margin:12px 0 0;color:#465956}
+.companyWarrantyFeature{position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:center;min-height:400px;border-radius:14px;background:#10383b;color:#fff;margin-bottom:clamp(22px,3vw,38px)}
+.companyWarrantyFeature>div{position:relative;z-index:2;width:min(53%,710px);padding:clamp(24px,3.8vw,54px)}
+.companyWarrantyFeature>div>small{display:block;color:#ebc99c;font:650 12px/1.35 Inter;letter-spacing:.12em;margin-bottom:10px}
+.companyWarrantyFeature>div>strong{display:block;color:#e8c39a;font:650 clamp(52px,7vw,100px)/1 Manrope;letter-spacing:-.055em;margin:0 0 15px}
+.companyWarrantyFeature h2{font:650 clamp(26px,3.6vw,46px)/1.13 Manrope;letter-spacing:-.04em;color:#fff;margin:0 0 12px;display:block}
+.companyWarrantyFeature h2:after{display:none}
+.companyWarrantyFeature p{font-size:clamp(15px,1.3vw,18px);line-height:1.55}
+.companyWarrantyFeature .btn.line{background:transparent;color:#fff;border-color:#e6c6a0}
+.companyWarrantyFeature figure{position:absolute;inset:0 0 0 12%;z-index:0;margin:0;overflow:hidden}
+.companyWarrantyFeature figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
+.companyWarrantyFeature figure:after{position:absolute;inset:0;content:"";background:linear-gradient(90deg,#10383b 0%,rgba(16,56,59,.96) 15%,rgba(16,56,59,.88) 29%,rgba(16,56,59,.76) 44%,rgba(16,56,59,.22) 62%,transparent 80%)}
+.companyWarrantySteps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.companyContract{background:#eee7db;border:1px solid #d6bea0;border-radius:12px;padding:clamp(16px,2.8vw,34px);margin-top:22px}
+.companyContract>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.companyContract>div>div{border-top:1px solid #b79670;padding-top:12px}
+.companyContract strong{display:block;color:#82532e;font:650 17px/1.3 Manrope;margin:0 0 6px}
+.companyDocuments .catalogGuideDocs>a{background:#fffcf6}
+.companyDocuments .catalogGuideDocs>a:is(:hover,:focus-visible){background:#eee7db}
+.companyDocuments h3{margin:0 0 12px;font:650 clamp(20px,2vw,28px)/1.2 Manrope}
+.companyManuals a{min-height:44px}
+.companyFeedback{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;background:linear-gradient(115deg,#10383b,#184c4e);color:#fff;border-radius:12px;padding:clamp(20px,3vw,38px);margin-top:24px}
+.companyFeedback small{color:#ebc99c;font-size:12px;letter-spacing:.1em;margin:0 0 8px}
+.companyFeedback h3{font:650 clamp(23px,2.8vw,36px)/1.15 Manrope;margin:0;color:inherit}
+.companyFeedback p{max-width:65ch;margin:10px 0 0;line-height:1.55}
+.companyFeedback .btn.line{color:#fff;background:transparent;border-color:#e6c6a0;margin:0;min-height:48px}
+/* Public business identification: separate from promotional copy. */
+.companyLegalCard{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr);gap:clamp(18px,3vw,40px);padding:clamp(22px,3vw,44px);margin:clamp(22px,4vw,48px) auto;background:#fffcf6;border:1px solid #d6bea0;border-radius:15px;color:var(--pine)}
+.companyLegalCard>div>small{display:block;font:650 12px/1.4 Inter;letter-spacing:.12em;color:#82532e;margin-bottom:10px}
+.companyLegalCard h2{display:block;font:650 clamp(26px,3.6vw,46px)/1.14 Manrope;letter-spacing:-.04em;margin:0 0 8px}
+.companyLegalCard h2:after{display:none}
+.companyLegalCard p{font-size:15px;line-height:1.55;margin:0 0 17px;max-width:55ch}
+.legalPerson{font:650 clamp(19px,2vw,28px)/1.3 Manrope;overflow-wrap:anywhere;letter-spacing:-.02em}
+.legalNumbers{display:grid;align-content:center;gap:10px;padding-left:clamp(12px,2vw,28px);border-left:1px solid #d6bea0}
+.legalNumbers dl{display:grid;gap:8px;margin:0}
+.legalNumbers dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:8px;border-bottom:1px solid #d6bea0}
+.legalNumbers dt{font-size:13px;font-weight:700;color:#82532e}
+.legalNumbers dd{margin:0;font:650 clamp(16px,2vw,24px)/1.3 Manrope;letter-spacing:.015em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.legalCopy{margin:0;min-height:48px;border-radius:8px}
+.legalNumbers [data-copy-status]{font-size:13px;color:#465956}
+.legalNumbers [data-copy-status]:empty{display:none}
+.legalNumbers>a{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:.2em;font-size:14px}
+.legalOperator{width:min(90%,1360px);margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;color:#f4e3cd}
+.legalOperator>div{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;line-height:1.45}
+.legalOperator strong{font-weight:600;color:inherit}
+.legalOperator span{font-variant-numeric:tabular-nums;color:#d4dfdc}
+.legalOperator>a{font-size:13px;color:#f0d7b4;text-decoration:underline;text-underline-offset:.2em}
+.legalLinks a{font-size:12px;text-decoration:underline;text-underline-offset:.2em}
+.legalPage{width:min(90%,900px);padding-block:clamp(24px,5vw,70px)}
+.legalPage>small{color:#82532e;font:650 12px/1.3 Inter;letter-spacing:.12em}
+.legalPage h1{font-size:clamp(30px,5vw,57px);line-height:1.12;letter-spacing:-.035em;margin:12px 0}
+.legalRevision{color:#82532e;font-size:14px;margin:0 0 24px}
+.legalPage h2{display:block;font:650 clamp(20px,2.6vw,30px)/1.2 Manrope;letter-spacing:-.02em;margin:28px 0 10px}
+.legalPage h2:after{display:none}
+.legalPage p{font-size:16px;line-height:1.7;overflow-wrap:anywhere;margin:0 0 15px}
+.legalPage a{text-decoration:underline;text-underline-offset:.2em}
+.legalBack{display:flex;flex-wrap:wrap;gap:15px 25px;border-top:1px solid #d6bea0;margin-top:24px;padding-top:16px}
+.legalConsent a,.gift .permission a{font-size:inherit;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.16em}
+.legalConsent span,.gift .permission span{display:inline;white-space:normal}
+#request .legalConsent{display:flex;align-items:flex-start;gap:8px}
+#request .legalConsent input{flex:none}
+@media(max-width:980px){.companyCommitments,.companyTechGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .companyEditorialHero{min-height:440px}
+ .companyEditorialHero .serviceHeroPhoto:after{background:linear-gradient(180deg,#08212355,#08212380 30%,#082123e0 72%,#082123f5)}
+ .companyCommitments,.companyTechGrid,.companyPhotoPair,.companyWarrantySteps,.companyContract>div,.companyFeedback,.companyLegalCard{grid-template-columns:1fr}
+ .companyWarrantyFeature{min-height:0}
+ .companyWarrantyFeature>div{width:100%;padding:clamp(180px,56vw,260px) 20px 24px}
+ .companyWarrantyFeature figure{inset:0 0 auto;height:clamp(240px,72vw,330px)}
+ .companyWarrantyFeature figure:after{background:linear-gradient(180deg,transparent 0%,rgba(16,56,59,.08) 25%,rgba(16,56,59,.42) 52%,rgba(16,56,59,.92) 78%,#10383b 100%)}
+ .companyWarrantyFeature>div>strong{font-size:52px}
+ .companyFeedback .btn.line{width:100%;text-align:center;justify-content:center}
+ .legalNumbers{border-left:0;border-top:1px solid #d6bea0;padding:16px 0 0}
+ .legalOperator{align-items:flex-start;display:grid;gap:7px}
+ .legalOperator>div{display:grid;gap:3px}
+ .companyTechActions .btn{width:100%;text-align:center;justify-content:center}
+ .companyTechGrid article>svg{max-height:210px}
+}
+.companyTechGrid article{padding:0}
+.companyTechGrid article>div{display:block;padding:clamp(16px,1.8vw,22px)}
+.companyTechGrid article>svg{max-height:none;width:100%;height:auto}
+.legalConsent a,.gift .permission span a{display:inline!important;line-height:inherit!important;font-size:inherit!important;text-align:inherit!important;margin:0!important;padding:0!important}
+.gift .permission span{color:#425952;display:inline!important;font:inherit;line-height:1.45}
+.gift .permission input{align-self:flex-start;margin-top:3px}
+.legalNumbers>a,.legalOperator>a{gap:7px;display:inline-flex;align-items:center}
+.legalNumbers>a::after,.legalOperator>a::after{content:"";flex:none;width:12px;height:12px;background:center/12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2310383b' stroke-width='1.7'%3E%3Cpath d='M3 17 17 3M4 3h13v13'/%3E%3C/svg%3E")}
+.legalOperator>a::after{filter:brightness(0) invert(1)}
+@media(max-width:760px){.companyEditorialHero .serviceHeroPhoto:after{background:linear-gradient(180deg,#08212380,#082123a0 33%,#082123e0 72%,#082123f5)}}

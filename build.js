@@ -1,6 +1,8 @@
+import {renderCompany} from "./company-layout.js";
+import {consentLabel,legalContact,legalFooter,privacyPage,consentPage} from "./legal-content.js";
 import {gallery} from './gallery.js';
 import {publishExtraProductPages} from './catalog-products.js';
-import {navigation,meta,sitemap,publish,catalogPage,metadata,serviceTargets} from "./editorial.js";
+import {navigation,meta,sitemap,publish,catalogPage,metadata,legacyTargets} from "./editorial.js";
 import fs from "node:fs";
 import sharp from "sharp";
 import { build } from "esbuild";
@@ -70,12 +72,10 @@ const cover=(h,t,i,buttons='',toggle=false)=>`<div class="cover"><div><small>GLA
 const parts=[["Короб","Закрываем механизм и свёрнутое полотно защитным коробом.",17,33],["Вал","При подъёме полотно наматывается на вал внутри короба.",44,38],["Электропривод","Устанавливаем привод внутри вала. Он вращает вал по команде с кнопки или пульта.",60,34],["Полотно","Соединяем прозрачные ламели из монолитного поликарбоната горизонтальными профилями.",43,22],["Направляющая шина","Используем щёточный уплотнитель, чтобы уменьшить вибрацию и шум.",36,76],["Концевой профиль","Добавляем утяжелители, чтобы полотно плавно опускалось по направляющим.",51,62]]
 const diagram=`<article><section id="scene" class="mechanism"><h2>Как устроена система</h2><div class="two"><div class="drawing"><img src="mechanism.png" alt="Разрез рольставни с внутривальным приводом" width="900" height="800">${parts.map(([name,,x,y],i)=>`<button style="left:${x}%;top:${y}%" data-node="${i}" aria-label="${name}">${i+1}</button>`).join("")}</div><div>${parts.map(([name,t],i)=>`<button class="part" data-node="${i}">0${i+1}　${name}</button><p hidden>${t}</p>`).join("")}</div></div></section></article>`
 fs.copyFileSync("media/40520306.png","dist/mechanism.png")
-const form = `<form><h2>Обсудим ваш проект?</h2><input placeholder="Ваше имя" aria-label="Ваше имя" maxlength="60" required><input type="tel" placeholder="Телефон" aria-label="Телефон" pattern="[+0-9 \\(\\)\\-]{7,25}" required><input placeholder="Населённый пункт" aria-label="Населённый пункт" maxlength="80" required><label><input type="checkbox" required> Согласен на обработку данных для ответа на заявку</label><p>Проверьте текст и отправьте письмо самостоятельно.</p><button>Посмотреть заявку</button></form>`;
+const form = `<form><h2>Обсудим ваш проект?</h2><input placeholder="Ваше имя" aria-label="Ваше имя" maxlength="60" required><input type="tel" placeholder="Телефон" aria-label="Телефон" pattern="[+0-9 \\(\\)\\-]{7,25}" required><input placeholder="Населённый пункт" aria-label="Населённый пункт" maxlength="80" required><label class="legalConsent"><input type="checkbox" required>${consentLabel}</label><p>Проверьте текст и отправьте письмо самостоятельно.</p><button>Посмотреть заявку</button></form>`;
 // Add approved PDFs to legal/ to publish them in the shared footer.
 const documents = [
-  ["privacy","Политика конфиденциальности"],
   ["cookies","Политика использования cookie"],
-  ["consent","Согласие на обработку персональных данных"],
   ["terms","Пользовательское соглашение"]
 ].map(([key,title])=>{
   const file = 'legal/'+key+'.pdf'
@@ -100,12 +100,13 @@ ${divider}
 <div class="channels"><b>Связаться с нами</b>${phone(495)}${phone(985)}${mail}${messengers}</div>
 </div>${divider}
 <div class="credits"><div>© Glass Rollet, 2026</div><small>Москва · Московская область</small><a href="contacts.html#map">Зона выезда</a></div>
+${legalFooter}
 ${documents?'<div class="documents">'+documents+'</div>':''}
 </footer>`
 const page = (name, original, description, body, title=metadata[name]?.title||original,desc=metadata[name]?.description||description) =>
   write(
     name + ".html",
-    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="${process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,"/"):"/Website_Glass_Roilet/"}"><meta name="viewport" content="width=device-width,initial-scale=1">${Object.hasOwn(serviceTargets,name)?`<meta http-equiv="refresh" content="0;url=${serviceTargets[name]}">`:""}<title>${title} — Glass Rollet</title><meta name="description" content="${desc}">${meta(name,title,desc)}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg">${name==="contacts"?'<link rel="stylesheet" href="leaf/leaflet.css"><script defer src="leaf/leaflet.js"></script>':""}<link rel="stylesheet" href="style.css?v=49"><script type="module" src="app.js?v=35"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`.replace(/href="(measure|fabrication|installation|service)\.html"/g,(_,id)=>`href="${serviceTargets[id]}"`),
+    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="${process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,"/"):"/Website_Glass_Roilet/"}"><meta name="viewport" content="width=device-width,initial-scale=1">${Object.hasOwn(legacyTargets,name)?`<meta http-equiv="refresh" content="0;url=${legacyTargets[name]}">`:""}<title>${title} — Glass Rollet</title><meta name="description" content="${desc}">${meta(name,title,desc)}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg">${name==="contacts"?'<link rel="stylesheet" href="leaf/leaflet.css"><script defer src="leaf/leaflet.js"></script>':""}<link rel="stylesheet" href="style.css?v=50"><script type="module" src="app.js?v=36"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`.replace(/href="(measure|fabrication|installation|service|production|warranty|reviews)\.html"/g,(_,id)=>`href="${legacyTargets[id]}"`),
   );
 const symbol = (i) =>
   `<svg width="54" height="54" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="${
@@ -254,20 +255,9 @@ p.forEach((x, i) =>
     `<section><a href="projects.html">← Все проекты</a><h1>${x.name}</h1><div class="two"><div class="strip">${photos(x.photos, x.name)}</div><div><h2>${x.area}</h2><p>Рольставни — ${x.quantity} шт.</p><p>Оттенок — ${x.tint}</p><p>Управление — ${x.control}</p><p>Изготовление — ${x.productionDays} дн.</p><p>Монтаж — ${x.installation}</p>${x.sideGables ? "<p>Зашивка фронтонов</p>" : ""}${link(cfg + "?project=" + i + "&tone=" + Number(x.tint === "бронза") + "&drive=" + Number(x.control === "пульт") * 2, "Рассчитать похожий проект")}</div></div></section>`,
   ),
 );
-page(
-  "company",
-  "О компании Glass Rollet",
-  "Glass Rollet с 2012 года изготавливает рольставни в Москве. Собственное производство, инженерные решения и проекты в Подмосковье.",
-  `<div class="panorama companyHero">${img(78,"Прозрачное полотно и цветущий сад за террасой",true)}<div><small>GLASS ROLLET　 /　 О КОМПАНИИ</small><h1>Glass Rollet</h1><p>С 2012 года мы производим рольставни в Москве. Наша специализация — прозрачные системы для террас, веранд и беседок, где важно сохранить дневной свет и вид на сад.</p>${link("projects.html","Наши проекты ↗")}${link("company.html#about","О производстве ↓","btn line")}</div></div>
-${facts}
-<section class="brandStory" id="about"><div><small>01　 /　 МОСКВА</small><h2>Собственное производство в Москве с 2012 года</h2><p>Согласуем материал, оттенок и комплектацию. Здесь мы собираем системы под размеры каждого проёма. На объектах в Москве и Подмосковье работают семь наших монтажных бригад.</p><p>В частных домах мы часто сочетаем два типа полотна. Со стороны сада прозрачный поликарбонат сохраняет обзор, а со стороны улицы классические рольставни закрывают окна от посторонних взглядов.</p>${link("production.html","О производстве ↗")}</div>${img(83,"Вид с веранды через прозрачные рольставни")}</section>
-<div class="brandEngineering"><section id="steps"><small>02　 /　 ИНЖЕНЕРНЫЕ РЕШЕНИЯ</small><h2>Как устроены наши рольставни</h2><div>
-<div><h3>Направляющие</h3><p>Мы разработали усиленные шины со щёточным уплотнителем. Он смягчает контакт полотна с направляющими и уменьшает шум при движении.</p></div>
-<div><h3>Нижний профиль</h3><p>В концевой профиль мы добавили утяжелители. Благодаря им полотно равномернее опускается под собственным весом.</p></div>
-<div><h3>Намотка полотна</h3><p>При изменении температуры поликарбонат расширяется и сжимается. Мы учитываем это при намотке, чтобы снизить риск потёртостей на прозрачных секциях.</p></div>
-</div>${link("equipment.html","Комплектация ↗","btn line")}</section></div>
-<section class="brandStory" id="service">${img(52,"Терраса кирпичного дома после установки рольставней")}<div><small>03　 /　 НАШИ ОБЪЕКТЫ</small><h2>Монтажные бригады и сервис</h2><p>В Ленино мы установили девять бронзовых полотен с управлением от пульта. В КП Ламанш выбрали пять прозрачных секций, а боковые фронтоны закрыли листовым поликарбонатом.</p><p>При установке нашими бригадами даём 3 года гарантии на конструкцию по договору. Условия для привода и монтажа оговариваем отдельно. Паспорт, инструкции и документы подбираем для конкретной системы. После окончания гарантии мы продолжаем обслуживать установленные системы.</p>${link("warranty.html","Гарантия и обслуживание ↗")}</div></section>` + cta()
-);
+page("company","О компании Glass Rollet","Собственное производство с 2012 года, инженерные решения, гарантия, документы и реальные проекты.",renderCompany({p,card}));
+page("privacy","Политика обработки персональных данных","Политика обработки персональных данных Glass Rollet.",privacyPage());
+page("consent","Согласие на обработку персональных данных","Отдельное согласие для обработки обращения через сайт Glass Rollet.",consentPage());
 fs.cpSync("node_modules/leaflet/dist","dist/leaf",{recursive:true,filter:f=>!f.endsWith(".map")&&!f.includes("leaflet-src")})
 write("leaf/LICENSE.txt",fs.readFileSync("node_modules/leaflet/LICENSE"))
 page("contacts","Контакты","Замер и монтаж в Москве и области",`<div class="residence">
@@ -290,10 +280,10 @@ page("contacts","Контакты","Замер и монтаж в Москве �
 <label>02　 Телефон<input type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" maxlength="25" required></label>
 <label>03　 Место установки<input placeholder="Город или населённый пункт" maxlength="80" required></label>
 <label>04　 Решение · по желанию<select name="solution"><option value="">Выберите направление</option><option>Прозрачные рольставни</option><option>Классические рольставни</option><option>Нужна консультация</option></select></label>
-<label class="accept"><input type="checkbox" required>Согласен на обработку персональных данных для ответа на заявку.</label>
+<label class="accept legalConsent"><input type="checkbox" required>${consentLabel}</label>
 <button>Обсудить мой проект <span>↗︎</span></button>
 <p>Покажем готовую заявку. Отправьте её из своей почты.</p>
-</form></section></div><div class="geo"><section id="map">
+</form></section></div>${legalContact}<div class="geo"><section id="map">
 <div class="geo-label">Glass Rollet　 /　03 <span>География работ</span></div>
 <h2>Территория нашего присутствия</h2>
 <p>Работаем в Москве и по всей Московской области. Приедем на замер, поможем выбрать рольставни и установим их на вашем объекте.</p>

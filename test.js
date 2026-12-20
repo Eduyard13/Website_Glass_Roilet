@@ -27,7 +27,8 @@ for (const file of pages) {
   assert(!/archiveOnly/.test(html));
   if(!referencePreview){
     const outsideProductCards=html.replace(/<article class="catalogProduct"[^>]*>.*?<\/article>/gs,'').replace(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs,'').replace(/<section class="catalogPrice"[^>]*>.*?<\/section>/gs,'').replace(/<section class="servicePrice"[^>]*>.*?<\/section>/gs,'');
-    assert(!/8990|13500|12500|12400|12200|11800|₽/.test(outsideProductCards));
+    const withoutFreeOffers=outsideProductCards.replace(/<ul class="showroomPerks"[^>]*>.*?<\/ul>/gs,block=>block.replace(/0 ₽/g,''));
+    assert(!/8990|13500|12500|12400|12200|11800|₽/.test(withoutFreeOffers));
     assert(!html.includes('Ориентир конкурента'));
   }
   if(referencePreview||pagesPreview) assert(html.includes('noindex,nofollow'));
@@ -113,7 +114,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=54')&&svc.includes('app.js?v=40'));
+assert(svc.includes('style.css?v=55')&&svc.includes('app.js?v=40'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -210,6 +211,14 @@ const offers=JSON.parse(read(process.env.PROMOTIONS_FILE || 'data/promotions.jso
 const catalogCopy = data("catalog-copy");
 const seasonal = offers.some(x => x.id === "new-year" && x.status === "published");
 const homepage=read('dist/index.html');
+const homePerks=homepage.match(/<ul class="showroomPerks"[^>]*>.*?<\/ul>/s)?.[0];
+assert(homePerks);
+assert.deepEqual([...homePerks.matchAll(/data-showroom-perk="([^"]+)"/g)].map(m=>m[1]),['measure','delivery','experience','warranty','production']);
+assert.equal((homePerks.match(/0 ₽/g)||[]).length,2);
+assert(homePerks.includes('При оформлении заказа')&&homePerks.includes('При нашем монтаже'));
+const scaleMetrics=homepage.match(/<div class="showroomFacts"><div class="facts">(.*?)<\/div><\/div>/s)?.[1];
+assert(scaleMetrics&&scaleMetrics.includes('450+')&&scaleMetrics.includes('направлений выезда')&&!scaleMetrics.includes('2012')&&!scaleMetrics.includes('гарантии'));
+
 const homeBlocks=['home-hero','home-offer','home-collections','home-studio','home-quote','home-projects','home-engineering','home-geography','home-questions','home-contact'];
 assert(homeBlocks.every((id,i)=>homepage.includes('id="'+id+'"')&&(!i||homepage.indexOf('id="'+id+'"')>homepage.indexOf('id="'+homeBlocks[i-1]+'"'))));
 assert(homepage.includes('data-home-studio-loading')&&homepage.includes('data-home-studio-live hidden')&&homepage.includes('data-mode="mini"'));

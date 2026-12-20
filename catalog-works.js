@@ -101,7 +101,6 @@ export function renderCatalogWorks(id) {
   <button type="button" class="catalogWorkPhoto" data-catalog-work="${i}" aria-label="Открыть: ${e(item.title)}"><img alt="${e(item.title)}" src="${item.thumb}" width="740" height="560" decoding="async" loading="lazy"><span>${imageIcon} ${item.match==='concept'?'Смотреть':item.pics.length===1?'Фото':item.pics.length+' фото'}</span></button>
   <div class="catalogWorkText"><small>${e(item.role)}</small><h3>${e(item.title)}</h3><p>${e(item.description)}</p>
   ${item.meta?`<p class="catalogWorkMeta">${item.meta.map(e).join(' · ')}</p>`:''}
-  ${item.match==='related'?'<small class="catalogWorkMark">Близкий пример</small>':item.match==='concept'?'<small class="catalogWorkMark">Визуализация</small>':''}
   ${item.link?`<a href="${item.link}">Комплектация проекта</a>`:''}</div></article>`).join('')}</div>
  <dialog class="catalogWorkViewer" aria-labelledby="catalog-work-view-title"><div class="catalogWorkBar"><h3 id="catalog-work-view-title"></h3><button type="button" data-work-close autofocus aria-label="Закрыть фото">×</button></div><img class="catalogWorkLarge" alt="">
  <div class="catalogWorkBar catalogWorkControls"><button type="button" data-work-prev aria-label="Предыдущее фото">←</button><output aria-live="polite"></output><button type="button" data-work-next aria-label="Следующее фото">→</button></div></dialog>

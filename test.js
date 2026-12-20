@@ -98,7 +98,7 @@ for(const id of [130128,18367,134830,136529,84525,2959])assert(company.includes(
 assert(!company.includes("<blockquote>")&&company.includes("Оставить отзыв"));
 const contacts=read("dist/contacts.html");
 assert(contacts.includes('Ваш объект.<br>В нашей географии.'));
-assert.deepEqual([...contacts.matchAll(/data-city="[^"]+" data-label="([^"]+)"/g)].map(m=>m[1]),["Москва","Тверь","Тула","Калуга","Рязань"]);
+assert.deepEqual([...contacts.matchAll(/data-city="[^"]+" data-label="([^"]+)"/g)].map(m=>m[1]),["Москва","Тверь","Тула","Калуга","Рязань","Владимир"]);
 assert(contacts.includes('data-geo-request')&&contacts.includes('geoReset')&&contacts.includes('geoLegend'));
 assert(contacts.includes('id="details"')&&contacts.includes('data-copy-requisites'));
 assert(contacts.includes("Романова Екатерина Александровна")&&contacts.includes("772603659249")&&contacts.includes("322774600268892"));
@@ -113,7 +113,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=51')&&svc.includes('app.js?v=37'));
+assert(svc.includes('style.css?v=52')&&svc.includes('app.js?v=38'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -169,7 +169,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=37"));
+assert(read("dist/index.html").includes("app.js?v=38"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')

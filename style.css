@@ -3084,7 +3084,7 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 #map .geoReset:hover{background:#10383b;color:#fff}
 #map #tile-note{position:relative;inset:auto;max-width:none;margin:0;padding:10px 16px;background:#f3eee4;color:#10383b;font-size:12px;border-top:1px solid #d5d9d2}
 .geoSelection{padding:clamp(12px,2.2vw,28px);background:#fffdf8}
-#map .places{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 18px;align-items:stretch}
+#map .places{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 18px;align-items:stretch}
 #map .places button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;color:#10383b;background:#fff;border:1px solid #d5d9d2;border-radius:7px;line-height:1.25;font-size:clamp(13px,1.15vw,16px);font-weight:600;padding:11px 6px;transition:background .2s,color .2s,border .2s,transform .2s}
 #map .places button:is(:hover,[aria-pressed=true]){color:white;background:#10383b;border-color:#10383b}
 #map .places button:hover{transform:translateY(-2px)}
@@ -3108,13 +3108,17 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
  #map #region{height:clamp(350px,105vw,465px)}
  #map #region .leaflet-control-zoom{margin:8px}#map #region .leaflet-control-zoom a{width:34px;height:34px;line-height:34px}
  .geoLegend{left:8px;top:8px;padding:8px;font-size:10px;max-width:calc(100% - 60px)}
- #map .geoReset{top:88px;right:8px;left:auto;font-size:11px;padding:7px 10px;min-height:38px}
+ #map .geoReset{top:88px;right:8px;left:auto;display:grid;place-items:center;width:34px;height:34px;min-height:34px;padding:0}
+ #map .geoResetText{position:absolute;clip-path:inset(100%);white-space:nowrap}
+ #map .geoResetIcon{font-size:22px;line-height:1}
  #map .town-pin .geoCityLabel{font-size:11px;padding:4px 5px}
  #map .places{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:16px}
- #map .places button:first-child{grid-column:1/-1}
+ #map .places button:first-child{grid-column:auto}
  #map .places button{font-size:14px;min-height:44px}
  .geoSelected{align-items:stretch;flex-direction:column;gap:14px;padding-top:16px}
  .geoActions{flex-direction:column;align-items:stretch;gap:6px}
  #map .geoActions .location{justify-content:center;min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){#map .town-pin span,#map .places button{transition:none}}
+
+@media(max-width:360px){#map .town-pin.kaluga-pin .geoCityLabel{margin-left:-9px}}

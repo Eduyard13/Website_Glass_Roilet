@@ -283,9 +283,12 @@ if ($("#region")) {
     map=L.map("region",{scrollWheelZoom:false,zoomControl:false,attributionControl:false,minZoom:4,maxZoom:18,zoomSnap:.25,zoomDelta:.75,dragging:!L.Browser.mobile});
     L.control.attribution({prefix:false}).addTo(map);
     L.control.zoom({position:"topright",zoomInTitle:"Приблизить",zoomOutTitle:"Отдалить"}).addTo(map);
-    // Illustrative envelope of the five service directions, not an administrative boundary.
-    const outline=[[56.99,35.77],[57.09,36.38],[56.82,37.15],[56.39,38.17],[55.83,39.2],[55.25,39.85],[54.8,40.13],[54.35,39.93],[54.04,39.03],[53.98,38.12],[53.99,37.22],[54.14,36.38],[54.42,35.83],[55.05,35.53],[55.75,35.49],[56.43,35.48],[56.86,35.56]];
-    const bounds=L.latLngBounds(outline);
+    // Illustrative radius around Moscow, not a confirmed boundary for every address.
+    const radius=210000;
+    map.setView(points[0],6,{animate:false});
+    const renderer=L.svg({padding:.8}).addTo(map);
+    const zone=L.circle(points[0],{radius,renderer,className:"geoCoverage",color:"#ae916a",weight:1.75,opacity:.9,fillColor:"#276458",fillOpacity:.18,interactive:false}).addTo(map);
+    const bounds=zone.getBounds();
     function overview(){map.stop();map.fitBounds(bounds,{animate:false,padding:[18,24],maxZoom:9});}
     overview();
     const tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
@@ -294,12 +297,10 @@ if ($("#region")) {
     tiles.on("load",()=>note.hidden=!!$("#region .leaflet-tile-loaded"));
     tiles.on("tileerror",()=>{if(!$("#region .leaflet-tile-loaded"))note.hidden=false;});
     tiles.addTo(map);
-    const renderer=L.svg({padding:.8}).addTo(map);
-    const zone=L.polygon(outline,{renderer,className:"geoCoverage",color:"#ae916a",weight:1.6,opacity:.85,fillColor:"#276458",fillOpacity:.18,interactive:false}).addTo(map);
     const svg=zone.getElement()?.ownerSVGElement;
     if(svg){
       const ns="http://www.w3.org/2000/svg",defs=document.createElementNS(ns,"defs"),gradient=document.createElementNS(ns,"radialGradient");
-      gradient.id="geoCoverageGradient";gradient.setAttribute("cx","51%");gradient.setAttribute("cy","46%");
+      gradient.id="geoCoverageGradient";gradient.setAttribute("cx","50%");gradient.setAttribute("cy","50%");
       for(const [offset,color,opacity] of [["0%","#174942",".25"],["70%","#397461",".15"],["100%","#83a18b",".06"]]){
         const stop=document.createElementNS(ns,"stop");stop.setAttribute("offset",offset);stop.setAttribute("stop-color",color);stop.setAttribute("stop-opacity",opacity);gradient.append(stop);
       }
@@ -307,7 +308,7 @@ if ($("#region")) {
     }
     pins=points.map((point,i)=>{
       const marker=L.marker(point,{title:tabs[i].textContent.trim()+" — направление выезда",keyboard:true,autoPanOnFocus:false,
-        icon:L.divIcon({className:"town-pin"+(i===0?" capital-pin":""),html:'<span class="geoMarker"></span><span class="geoCityLabel">'+tabs[i].dataset.label+'</span>',iconSize:[34,34],iconAnchor:[17,17]})
+        icon:L.divIcon({className:"town-pin"+(i===0?" capital-pin":i===3?" kaluga-pin":""),html:'<span class="geoMarker"></span><span class="geoCityLabel">'+tabs[i].dataset.label+'</span>',iconSize:[34,34],iconAnchor:[17,17]})
       }).addTo(map).on("click",()=>select(i));
       const el=marker.getElement();el.setAttribute("aria-label",tabs[i].textContent.trim()+" — выбрать направление");
       el.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")select(i);});

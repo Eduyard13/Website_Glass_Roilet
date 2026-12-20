@@ -465,3 +465,25 @@ all('[data-catalog-contact-card] input[type="tel"]').forEach(input=>input.addEve
     input.closest("[data-catalog-contact-card]").querySelector("[data-catalog-contact-action]").click();
   }
 }));
+
+all("[data-catalog-education]").forEach(section=>{
+ const tabs=[...section.querySelectorAll("[data-guide-tab]")];
+ const panels=[...section.querySelectorAll('[role="tabpanel"]')];
+ function open(index,focus=false){
+  tabs.forEach((tab,i)=>{
+   const selected=i===index;
+   tab.setAttribute("aria-selected",String(selected));
+   tab.tabIndex=selected?0:-1;
+   panels[i].hidden=!selected;
+  });
+  if(focus)tabs[index].focus({preventScroll:true});
+ }
+ tabs.forEach((tab,i)=>{
+  tab.addEventListener("click",()=>open(i));
+  tab.addEventListener("keydown",event=>{
+   const next={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+   if(next===undefined)return;
+   event.preventDefault();open(next,true);
+  });
+ });
+});

@@ -1,3 +1,4 @@
+import {renderCatalogEducation} from "./catalog-education.js";
 import {renderCatalogPrice} from "./catalog-price.js";
 import {renderCatalogWorks} from "./catalog-works.js";
 import {renderCatalogFollowup} from "./catalog-followup.js";
@@ -114,6 +115,7 @@ export function catalogLayout(
  ${renderCatalogWorks(id)}
  ${renderCatalogPrice(id,title,pricePreview)}
  ${contactPanel(title)}
+ ${renderCatalogEducation(id,title)}
  ${products || journey
    ? renderCatalogJourney(id,{selection,guide,studio,title,productGuide,...journey,requestOnly})
    : `${selection}${productGuide || (!heading ? guide : "")}

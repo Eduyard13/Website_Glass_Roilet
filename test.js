@@ -94,7 +94,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=32"));
+assert(read("dist/index.html").includes("app.js?v=33"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company','warranty']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -197,6 +197,15 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   assert.equal((contact[0].match(/data-catalog-contact-card>/g)||[]).length,2,route);
   assert.equal((contact[0].match(/<input type="tel"/g)||[]).length,2,route);
   for(const action of ["Обратный звонок","Вызвать замерщика"])assert(contact[0].includes(`data-request="${action}&#10;${title}"`),route);
+  const education=html.match(/<section class="catalogEducation"[^>]*>.*?<\/section>/gs);
+  assert.equal(education?.length,1,route);
+  assert.equal(html.slice(html.indexOf(contact[0])+contact[0].length,html.indexOf(education[0])).trim(),"",route+" guide after consultation panel");
+  assert.equal((education[0].match(/role="tab"/g)||[]).length,5,route);
+  assert.equal((education[0].match(/role="tabpanel"/g)||[]).length,5,route);
+  assert.equal((education[0].match(/<svg viewBox=/g)||[]).length,13,route);
+  assert.equal((education[0].match(/v3.1\/technical\/alutech-\d+\.webp/g)||[]).length,3,route);
+  for(const id of [130128,18367,134830,136529,84525,2959])assert(education[0].includes("https://alutech-group.com/tdc/file/"+id+"/"),route);
+  assert(!education[0].includes("rollmag.ru"),route);
   if(!wantsGrid) assert(!priceGrid,route);
   else {
     assert.equal(priceGrid?.length,1,route);

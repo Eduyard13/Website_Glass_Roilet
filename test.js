@@ -114,7 +114,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=56')&&svc.includes('app.js?v=41'));
+assert(svc.includes('style.css?v=57')&&svc.includes('app.js?v=41'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -213,10 +213,13 @@ const seasonal = offers.some(x => x.id === "new-year" && x.status === "published
 const homepage=read('dist/index.html');
 const homePerks=homepage.match(/<ul class="showroomPerks"[^>]*>.*?<\/ul>/s)?.[0];
 assert(homePerks);
-assert.deepEqual([...homePerks.matchAll(/data-showroom-perk="([^"]+)"/g)].map(m=>m[1]),['measure','delivery','experience','warranty','production']);
+assert.deepEqual([...homePerks.matchAll(/data-showroom-perk="([^"]+)"/g)].map(m=>m[1]),['measure','delivery']);
 assert.equal((homePerks.match(/0 ₽/g)||[]).length,2);
 assert(homePerks.includes('При оформлении заказа')&&homePerks.includes('При нашем монтаже'));
-const scaleMetrics=homepage.match(/<div class="showroomFacts"><div class="facts">(.*?)<\/div><\/div>/s)?.[1];
+const scaleMetrics=homepage.match(/<div class="showroomFacts"><div class="facts">(.*?)<\/div><ul class="showroomCredentials"/s)?.[1];
+const credentials=homepage.match(/<ul class="showroomCredentials"[^>]*>.*?<\/ul>/s)?.[0];
+assert(credentials && credentials.includes('С 2012 года') && credentials.includes('3 года гарантии') && credentials.includes('Собственное производство'));
+assert.deepEqual([...credentials.matchAll(/data-showroom-perk="([^"]+)"/g)].map(m=>m[1]),['experience','warranty','production']);
 assert(scaleMetrics&&scaleMetrics.includes('450+')&&scaleMetrics.includes('направлений выезда')&&!scaleMetrics.includes('2012')&&!scaleMetrics.includes('гарантии'));
 
 const homeBlocks=['home-hero','home-offer','home-collections','home-studio','home-quote','home-projects','home-engineering','home-geography','home-questions','home-contact'];

@@ -93,7 +93,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=28"));
+assert(read("dist/index.html").includes("app.js?v=29"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company','warranty']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -166,6 +166,29 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   assert.equal(calc?.length, 1, route);
   assert.equal(html.slice(html.indexOf(block)+block.length, html.indexOf(calc[0])).trim(),"",route+" calculator right after follow-up");
   assert(calc[0].includes(`data-catalog-calculator="${route}"`),route);
+  const works=html.match(/<section class="catalogWorks"[^>]*>.*?<\/section>/gs);
+  assert.equal(works?.length,1,route);
+  assert.equal(html.slice(html.indexOf(calc[0])+calc[0].length,html.indexOf(works[0])).trim(),"",route+" portfolio directly after calculator");
+  assert(works[0].includes(`data-catalog-works="${route}"`),route);
+  const projects=JSON.parse(works[0].match(/<script type="application\/json" data-work-data>(.*?)<\/script>/s)[1]);
+  assert(projects.length>=1&&projects.length<=3,route);
+  assert.equal(new Set(projects.map(w=>w.id)).size,projects.length,route);
+  for (const work of projects){
+    assert.equal(work.type==="concept",work.match==="concept",route);
+    assert.equal(work.type==="concept",route==="printed-shutters",route);
+    assert(work.pics.length>=1,route);
+    for(const f of [work.thumb,...work.pics]) {
+      const expectedPath=work.type==="concept"?/^images\/catalog\/s-fotopechatyu-\d+\.webp\?v=2$/:/^(?:v3\.1\/(?:s-)?\d+-\d+|\d+-\d+)\.webp$/;
+      assert.match(f,expectedPath,route);
+      assert(fs.existsSync('dist/'+f.split('?')[0]),route+' missing gallery frame '+f);
+    }
+    if(work.link)assert(fs.existsSync('dist/'+work.link),route);
+    if(route==="automatic")assert(work.meta.includes("пульт"),route);
+    if(route==="manual")assert(work.meta.includes("ручное с замком"),route);
+  }
+  if(route==="shops")assert(projects[0].id==="commercial-opening"&&projects.every(w=>w.match==="related"),route);
+  if(["alutech-shutters","bathroom-shutters","parking-cabinets","grille-shutters","rolling-doors","cafe"].includes(route))assert(projects.every(w=>w.match==="related"),route);
+
   const c = JSON.parse(calc[0].match(/<script type="application\/json" data-calc-config>(.*?)<\/script>/s)[1]);
   assert.equal(c.title,title,route);
   assert.equal(c.priced, referencePreview||pagesPreview,route);

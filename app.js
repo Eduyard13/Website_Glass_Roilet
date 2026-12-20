@@ -370,3 +370,39 @@ for(const panel of all('.gift .ribbon[data-season="new-year"]')){
 }
 
 all("[data-catalog-calculator]").forEach(mountCatalogCalculator);
+
+all("[data-catalog-works]").forEach((section)=>{
+  const items=JSON.parse(section.querySelector("[data-work-data]").textContent);
+  const viewer=section.querySelector("dialog");
+  const photo=viewer.querySelector("img"), title=viewer.querySelector("h3");
+  const count=viewer.querySelector("output"), prev=viewer.querySelector("[data-work-prev]");
+  const next=viewer.querySelector("[data-work-next]"), close=viewer.querySelector("[data-work-close]");
+  let work, current=0, trigger;
+  function showFrame(i) {
+    current=(i+work.pics.length)%work.pics.length;
+    photo.src=work.pics[current];
+    photo.alt=work.title+(work.pics.length>1 ? " · фото "+(current+1) : "");
+    count.textContent=work.type==="concept" ? "Визуализация" : (current+1)+" / "+work.pics.length;
+  }
+  section.querySelectorAll("[data-catalog-work]").forEach((button)=>{
+    button.addEventListener("click",()=>{
+      trigger=button;
+      work=items[Number(button.dataset.catalogWork)];
+      title.textContent=work.title;
+      prev.disabled=next.disabled=work.pics.length<2;
+      showFrame(0);
+      viewer.showModal();
+    });
+  });
+  prev.onclick=()=>showFrame(current-1);
+  next.onclick=()=>showFrame(current+1);
+  close.onclick=()=>viewer.close();
+  viewer.addEventListener("close",()=>trigger?.focus({preventScroll:true}));
+  viewer.addEventListener("click",e=>{if(e.target===viewer)viewer.close()});
+  viewer.addEventListener("keydown",e=>{
+    if(work.pics.length>1 && ["ArrowLeft","ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+      showFrame(current+(e.key==="ArrowLeft"?-1:1));
+    }
+  });
+});

@@ -2454,3 +2454,46 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
  .catalogCalcScheme svg { max-height:190px; }
  .catalogCalcTotal button { align-self:stretch; }
 }
+
+/* Verified portfolio photographs directly below each catalogue calculator. */
+.catalogWorks{padding-block:clamp(18px,3vw,44px) clamp(30px,5vw,68px);color:var(--pine)}
+.catalogWorksIntro{display:flex;justify-content:space-between;align-items:flex-end;column-gap:24px;margin-bottom:clamp(18px,2.4vw,32px)}
+.catalogWorksIntro small{color:#785034;font:650 12px/1.35 Inter,system-ui,sans-serif;letter-spacing:.13em;margin:0 0 10px}
+.catalogWorksIntro h2{display:block;color:inherit;margin:0 0 10px;font:650 clamp(25px,3.55vw,52px)/1.08 Manrope,system-ui,sans-serif;letter-spacing:-.043em}
+.catalogWorksIntro h2::after{display:none}
+.catalogWorksIntro p{max-width:70ch;font-size:clamp(16px,1.3vw,19px);margin:0}
+.catalogWorksIntro a,.catalogWorkText a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:.2em}
+.catalogWorksIntro>a{flex:none}
+.catalogWorksGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.5vw,22px)}
+.catalogWorkCard{display:grid;padding:0;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:#fffcf6;border:1px solid #d6bea0;border-radius:10px;overflow:hidden}
+.catalogWorkPhoto{position:relative;display:block;width:100%;height:100%;min-height:208px;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:#e6dfd0;text-align:left;color:#fff}
+.catalogWorkPhoto:hover,.catalogWorkPhoto:active{color:#fff;transform:none}
+.catalogWorkPhoto:focus-visible{outline-offset:-4px;z-index:1}
+.catalogWorkPhoto img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.catalogWorkPhoto::after{content:"";position:absolute;inset:auto 0 0;height:65px;background:linear-gradient(transparent,#12383b9e);pointer-events:none}
+.catalogWorkPhoto span{position:absolute;z-index:1;bottom:9px;left:9px;display:inline-flex;align-items:center;gap:6px;margin:0;border-radius:4px;padding:6px 9px;background:#12383b;color:#fff;font:650 13px/1.3 Inter,system-ui,sans-serif}
+.catalogWorkText{display:flex;flex-direction:column;gap:0;align-items:flex-start;justify-content:center;padding:clamp(13px,1.65vw,24px)}
+.catalogWorkText h3{margin:0 0 8px;font:650 clamp(18px,1.65vw,26px)/1.17 Manrope,system-ui,sans-serif;letter-spacing:-.025em}
+.catalogWorkText p{margin:0;font:400 clamp(14px,1.18vw,17px)/1.5 Inter,system-ui,sans-serif}
+.catalogWorkText small{color:#785034;font:650 12px/1.35 Inter,system-ui,sans-serif;letter-spacing:.045em;margin:0 0 8px}
+.catalogWorkText p.catalogWorkMeta{margin-top:11px;color:#405b59;font-size:13px;font-weight:600}
+.catalogWorkText small.catalogWorkMark{margin:12px 0 0;border-radius:4px;padding:4px 7px;background:#eee7db;color:#603f26}
+.catalogWorkText a{margin-top:2px;font-size:14px}
+.catalogWorkViewer{width:min(94vw,990px);max-width:100%;max-height:92dvh;background:#11383b;color:#fff;border:1px solid #a68c70;border-radius:12px;padding:12px;overflow:auto}
+.catalogWorkViewer::backdrop{background:#071d1edc}
+.catalogWorkBar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.catalogWorkBar h3{margin:0;color:#fff;font:650 clamp(16px,2vw,24px)/1.2 Manrope,system-ui,sans-serif}
+.catalogWorkBar button,.catalogWorkBar button:hover{min-height:44px;min-width:44px;margin:0;padding:8px 10px;background:#205054;color:#fff;border-color:#789396}
+.catalogWorkBar button:disabled{opacity:.42}
+.catalogWorkLarge{display:block;width:100%;height:min(67vh,680px);height:min(67dvh,680px);margin:8px auto;border-radius:6px;object-fit:contain;background:#0b2729}
+.catalogWorkControls output{color:#f3dec2;font-size:14px}
+@media(min-width:861px) and (hover:hover) and (prefers-reduced-motion:no-preference){
+ .catalogWorkPhoto img{transition:transform .28s ease}
+ .catalogWorkPhoto:hover img{transform:scale(1.035)}
+}
+@media(max-width:900px){.catalogWorkCard{grid-template-columns:1fr}.catalogWorkPhoto{min-height:0;aspect-ratio:4/3}}
+@media(max-width:620px){
+ .catalogWorksIntro{display:block}.catalogWorksIntro>a{margin-top:4px}
+ .catalogWorksGrid{grid-template-columns:1fr}.catalogWorkPhoto{aspect-ratio:16/10}
+ .catalogWorkViewer{padding:9px}
+}

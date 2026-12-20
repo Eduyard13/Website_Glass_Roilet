@@ -1,3 +1,4 @@
+import {renderCatalogWorks} from "./catalog-works.js";
 import {renderCatalogFollowup} from "./catalog-followup.js";
 import {renderCatalogJourney} from "./catalog-journey.js";
 
@@ -95,6 +96,7 @@ export function catalogLayout(
  ${products || `<section class="catalogJump" id="categories"><h2>Подберите комплектацию под ваш проём</h2>${index || `<a class="btn" href="${studio}">Открыть 3D-студию</a>`}</section>`}
  ${renderCatalogFollowup(id, title, {hasCards: Boolean(products), hasPrices})}
  ${calculator}
+ ${renderCatalogWorks(id)}
  ${products || journey
    ? renderCatalogJourney(id,{selection,guide,studio,title,productGuide,...journey,requestOnly})
    : `${selection}${productGuide || (!heading ? guide : "")}

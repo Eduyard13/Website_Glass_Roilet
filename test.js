@@ -286,30 +286,49 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
 
   assert.equal(block.includes("Цены в каталоге относятся"),grid && / ₽<\/strong>/.test(before),route);
 
-  if (route!=="catalog") {
-    assert.equal((html.match(/class="answers catalogJourneyAnswers"/g)||[]).length,1,route);
-    assert.equal((html.match(/class="catalogJourneyFinal"/g)||[]).length,1,route);
+  const tail=html.slice(html.indexOf(contact[1])+contact[1].length,html.indexOf("</main>"));
+  assert(!tail.includes('catalogJourneyFinal')&&!tail.includes('choiceGuide')&&!tail.includes('class="invitation"')&&!tail.includes('class="modelEnd"'),route);
+  if(route==="catalog"){
+    assert.equal((tail.match(/class="collectionHero"/g)||[]).length,1,route);
+    assert(!tail.includes('Для дома</h2>')&&!tail.includes('Управление и комплектация</h2>'),route);
+    for(const category of [...Object.values(catalogRoutes),"terrace","veranda","gazebo","business","cafe","manual","equipment"])assert(before.includes(`href="${category}.html"`),category+" preserved in central catalogue index");
+  }else{
+    const faq=tail.match(/<section class="answers catalogJourneyAnswers"[^>]*>.*?<\/section>/gs);
+    const rec=tail.match(/<section class="collection catalogRelated"[^>]*>.*?<\/section>/gs);
+    assert.equal(faq?.length,1,route);
+    assert.equal(rec?.length,1,route);
+    assert.equal(tail.slice(0,tail.indexOf(faq[0])).trim(),"",route+" FAQ directly after CTA");
+    assert.equal(tail.slice(tail.indexOf(faq[0])+faq[0].length,tail.indexOf(rec[0])).trim(),"",route+" recommendations directly after FAQ");
+    assert.equal(tail.slice(tail.indexOf(rec[0])+rec[0].length).trim(),"",route+" compact ending");
+    const count=route==="shutters"?data("questions").length:route==="standard"?3:["windows","doors","cottage","shops","automatic","bathroom-shutters","alutech-shutters","parking-cabinets","grille-shutters","printed-shutters","rolling-doors"].includes(route)?2:1;
+    assert.equal((faq[0].match(/<details>/g)||[]).length,count,route);
+    if(route==="shutters")for(const [,,href] of data("questions"))assert(faq[0].includes(`href="${href}"`),href);
+    const pageData=source.pages.find(x=>x.id===route);
+    if(pageData)assert(faq[0].includes(pageData.question),route);
+    const cards=[...rec[0].matchAll(/<a href="([^"]+)"[^>]*><img src="([^"]+)"/g)];
+    assert(cards.length>=2&&cards.length<=3,route);
+    assert.equal(new Set(cards.map(m=>m[1])).size,cards.length,route);
+    for(const [,href,img] of cards){
+      assert.notEqual(href,route+".html",route);
+      assert(fs.existsSync("dist/"+href),route+" "+href);
+      assert(fs.existsSync("dist/"+img.split("?")[0]),route+" "+img);
+    }
+    for(const [,href] of rec[0].matchAll(/href="([^"]+)"/g))assert(fs.existsSync("dist/"+href),route+" "+href);
+    assert(passport[0].includes('class="catalogAdvice catalogPassportTip"'),route);
+    if(["terrace","veranda","gazebo","cafe","shutters","standard"].includes(route))assert(passport[0].includes('class="passportStudioLink"'),route);
+    else assert(!passport[0].includes('class="passportStudioLink"'),route);
   }
   if (["bathroom-shutters","alutech-shutters","parking-cabinets","grille-shutters","printed-shutters","rolling-doors"].includes(route)) {
     const header=html.split('<div class="catalogHead">')[1].split('<section class="catalogHighlights">')[0];
-    const configure=html.split('data-catalog-stage="configure"')[1].split('data-catalog-stage="examples"')[0];
     assert(header.includes(`v3.1/hero-${route}.webp`),route);
     assert(header.includes('class="catalogBenefitRequest"'),route);
-    assert(!header.includes("configurator.html")&&!configure.includes("configurator.html"),route);
-    assert(configure.includes(`data-request="Расчёт стоимости&#10;${title}"`),route);
+    assert(!header.includes("configurator.html"),route);
   }
-  if (route==="shutters"||route==="standard") {
-    const faq=html.split('data-catalog-stage="faq"')[1].split('data-catalog-stage="resources"')[0];
-    assert.equal((faq.match(/<details>/g)||[]).length,route==="shutters"?data("questions").length:3,route);
-    if(route==="shutters") for (const [,,href] of data("questions")) assert(faq.includes(`href="${href}"`),href);
-    assert(html.includes(`configurator.html?type=${route==="shutters"?0:1}#options`),route);
-  }
-  const stages=[...html.matchAll(/data-catalog-stage="([a-z]+)"/g)].map(m=>m[1]);
-  assert.deepEqual(stages,route==="catalog"?[]:["guide","configure","examples","faq","resources","cta"],route);
+  if(route==="shutters")assert.equal((html.match(/id="scene"/g)||[]).length,1,route);
   assert.equal(html.includes('id="configurations"'), grid, route);
   if (grid) {
     assert(html.includes(`href="${route}.html#configurations"`), route);
-    assert(html.lastIndexOf("data-product-id=") < html.indexOf('data-catalog-stage="guide"'),route);
+    assert(html.lastIndexOf("data-product-id=") < html.indexOf('id="catalog-passport"'),route);
     if(route==="shutters") for(const id of ["guide","scene","place0","place1","place2"])assert(html.includes('id="'+id+'"'),id);
     assert(html.indexOf("Популярные размеры и цены") < html.indexOf("data-product-id="), route);
     assert(html.lastIndexOf("data-product-id=") < html.indexOf("catalogAdvice"), route);
@@ -318,7 +337,7 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
     assert(!html.includes("data-product-id="), route);
 
   }
-  for (const action of ["Обсудить комплектацию", "Вызвать замерщика", "Расчёт стоимости"])
+  for (const action of ["Обратный звонок", "Вызвать замерщика", "Расчёт стоимости"])
     assert(html.includes(`data-request="${action}&#10;${title}"`), route);
 }
 assert.equal(gridAmount(5490,1.13),6185);

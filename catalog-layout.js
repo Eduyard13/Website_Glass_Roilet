@@ -66,8 +66,7 @@ export function catalogLayout(
     image = "",
     studio = "configurator.html",
     index = "",
-    guide = "",
-    productGuide = "",
+    mechanism = "",
     related = "",
     journey = null,
     products,
@@ -92,7 +91,6 @@ export function catalogLayout(
  ${request("Заказать со скидкой", "Новогодняя акция — Скидка 30%")}
  <a href="new-year.html">Условия акции</a></aside>`
     : "";
-  const selection = ""; // The selection advice is integrated into the illustrated passport.
   return `<div class="catalogHead"><div class="catalogBackdrop" aria-hidden="true">${image}</div><section>
  <div class="catalogCover"><div>
  <small>${id === "catalog" ? "GLASS ROLLET" : '<a href="catalog.html">Каталог</a>　/　Glass Rollet'}</small>
@@ -109,11 +107,7 @@ export function catalogLayout(
  ${renderCatalogPrice(id,title,pricePreview)}
  ${contactPanel(title)}
  ${renderCatalogEducation(id,title)}
- ${renderCatalogPassport(id,copy)}
+ ${renderCatalogPassport(id,copy,{mechanism,studio,requestOnly})}
  ${contactPanel(title, "catalog-contact-after-passport")}
- ${products || journey
-   ? renderCatalogJourney(id,{selection,guide,studio,title,productGuide,...journey,requestOnly})
-   : `${selection}${productGuide || (!heading ? guide : "")}
- <div class="catalogActions catalogConsult">${request("Обсудить комплектацию")}${request("Вызвать замерщика", "Вызвать замерщика", "line")}</div>
- ${related}`}`;
+ ${id === "catalog" ? related : renderCatalogJourney(id,{...journey})}`;
 }

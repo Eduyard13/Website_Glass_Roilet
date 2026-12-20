@@ -55,7 +55,14 @@ const label={'na-okna':'На окна','na-dveri':'На двери','na-dachu':'
 const link=(route,title,cl='')=>`<a${cl?' class="'+cl+'"':''} href="${route}.html">${esc(title)}</a>`;
 const menuEntries=slugs=>slugs.map(slug=>link(catalogRoutes[slug],label[slug])).join('');
 export function catalogMenu(){return groups.map(([title,slugs],i)=>`<div><small>${title}</small>${menuEntries(slugs)}${i===2?more.map(v=>link(...v)).join(''):''}</div>`).join('')+link('catalog','Весь каталог →','shortcut')+link('terrace','Для террасы →','shortcut')+link('business','Для бизнеса →','shortcut');}
-function catalogIndex(){return `<div>${groups.map(([title,slugs])=>`<div><h3>${title}</h3>${menuEntries(slugs)}</div>`).join('')}</div>`;}
+function catalogIndex(){
+ const thematic=[
+   [['terrace','Для террасы'],['veranda','Для веранды'],['gazebo','Для беседки'],['cafe','Для кафе и ресторанов'],['business','Для бизнеса']],
+   [],
+   [['manual','Ручное управление'],['equipment','Комплектация']]
+ ];
+ return `<div>${groups.map(([title,slugs],i)=>`<div><h3>${title}</h3>${menuEntries(slugs)}${thematic[i].map(v=>link(...v)).join('')}</div>`).join('')}</div>`;
+}
 export const categoryMeasure=id=>`<button data-request="Вызвать замерщика&#10;${copy[id].title}">Вызвать замерщика</button>`;
 export function renderCatalog(id,options){
  const content=copy[id]||options.editorial;

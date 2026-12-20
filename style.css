@@ -2655,3 +2655,48 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
  .catalogPassportProfileGrid{grid-template-columns:1fr}
  .catalogPassportPrice .btn{justify-self:stretch}
 }
+
+/* Compact catalogue ending, with a single responsive FAQ list and related solutions. */
+.catalogPassportTip{margin-top:14px;padding:16px 18px;border:1px solid #d6bea0;border-radius:8px;background:#fffcf6}
+.catalogPassportTip h4{margin:0 0 7px;font:650 clamp(18px,1.5vw,23px)/1.25 Manrope,system-ui,sans-serif}
+.catalogPassportTip p{margin:0;font:400 15px/1.55 Inter,system-ui,sans-serif}
+.passportStudioLink{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--pine);font-weight:650;text-decoration:underline;text-underline-offset:.2em}
+.catalogPassport #scene.mechanism{margin:24px 0 0;padding:clamp(16px,2.4vw,32px);width:100%;border:1px solid #d6bea0;background:#fffcf6;border-radius:12px}
+.catalogPassport #scene.mechanism h2{display:block;font:650 clamp(24px,3vw,40px)/1.15 Manrope,system-ui,sans-serif;letter-spacing:-.035em;margin:0 0 16px}
+.catalogPassport #scene.mechanism h2::after{display:none}
+.catalogJourneyAnswers,.catalogRelated{padding-block:clamp(18px,3vw,38px)}
+.catalogJourneyAnswers>h2,.catalogRelated>h2{margin:0 0 16px;font-size:clamp(26px,3.8vw,48px)}
+.catalogJourneyAnswers>div{grid-template-columns:1fr;gap:8px}
+.catalogJourneyAnswers details{border-radius:8px;box-shadow:none}
+.catalogJourneyAnswers summary{min-height:58px;padding:12px 16px;font-size:clamp(16px,1.5vw,19px);gap:10px}
+.catalogJourneyAnswers summary:after{width:28px;height:28px;font-size:19px}
+.catalogJourneyAnswers details[open] summary:after{content:"−"}
+.catalogJourneyAnswers details p,.catalogJourneyAnswers details a{margin:0 16px 14px;padding-left:28px;font-size:15px}
+.catalogRelated>.catalogRelatedCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.7vw,22px)}
+.catalogRelated>.catalogRelatedCards[data-related-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.catalogRelated>.catalogRelatedCards>a{border-radius:10px;border:1px solid #d6bea0;box-shadow:none}
+.catalogRelated>.catalogRelatedCards>a>img{aspect-ratio:2.1;object-fit:cover}
+.catalogRelated>.catalogRelatedCards>a>div{padding:14px 16px}
+.catalogRelated .catalogRelatedCards strong{font-size:clamp(17px,1.65vw,24px)}
+.catalogRelated .catalogRelatedCards strong:after{width:30px;height:30px}
+.catalogReading{margin:16px 0 0;display:grid;gap:6px;border-top:1px solid #d6bea0;padding:12px 0 0;color:var(--pine)}
+.catalogReading>span{font-size:13px;font-weight:650;color:#82532e}
+.catalogReading ul{display:flex;flex-wrap:wrap;gap:0 22px;list-style:none;padding:0;margin:0}
+.catalogReading ul a{background:transparent;box-shadow:none;border-radius:0;display:inline-flex;align-items:center;min-height:44px;line-height:1.35;font-size:15px;text-decoration:underline;text-underline-offset:.2em}
+.catalogReading ul a:is(:hover,:focus-visible){background:transparent;color:var(--pine);transform:none;box-shadow:none;text-decoration:underline}
+@media(max-width:670px){
+ .catalogRelated>.catalogRelatedCards,.catalogRelated>.catalogRelatedCards[data-related-count="2"]{grid-template-columns:1fr;gap:8px}
+ .catalogRelated>.catalogRelatedCards>a:not([hidden]){display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);align-items:stretch}
+ .catalogRelated>.catalogRelatedCards>a>img{height:100%;min-height:90px;aspect-ratio:1.25}
+ .catalogRelated>.catalogRelatedCards>a>div{padding:10px 12px}
+ .catalogRelated .catalogRelatedCards strong{font-size:16px;gap:6px}
+ .catalogRelated .catalogRelatedCards strong:after{width:25px;height:25px;background-size:13px}
+ .catalogReading ul{display:grid;gap:0}
+ .catalogJourneyAnswers summary{padding:11px 12px}
+ .catalogJourneyAnswers details p,.catalogJourneyAnswers details a{padding-left:0;margin-inline:12px}
+}
+@media(prefers-reduced-motion:reduce){.catalogRelated .catalogRelatedCards a{transition:none}.catalogRelated .catalogRelatedCards a:is(:hover,:focus-visible){transform:none}}
+.catalogPassport .catalogPassportTip{width:100%;margin:14px 0 0;padding:16px 18px}
+.catalogPassportTip p+p{margin-top:7px}
+.catalogReading ul a{gap:7px;max-width:100%;overflow-wrap:anywhere}
+.catalogReading ul a::after{content:"";flex:none;width:12px;height:12px;background:center/12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2310383b' stroke-width='1.7'%3E%3Cpath d='M3 17 17 3M4 3h13v13'/%3E%3C/svg%3E")}

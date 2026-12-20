@@ -2497,3 +2497,51 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
  .catalogWorksGrid{grid-template-columns:1fr}.catalogWorkPhoto{aspect-ratio:16/10}
  .catalogWorkViewer{padding:9px}
 }
+
+/* Price matrix: quick selection above an accessible, complete size grid. */
+.catalogPrice{color:var(--pine);padding-block:clamp(20px,3vw,42px) clamp(34px,5vw,68px)}
+.catalogPriceIntro{margin:0 0 clamp(16px,2.4vw,30px)}
+.catalogPriceIntro small,.catalogPriceSummary small{display:block;color:#785034;margin:0 0 8px;font:650 12px/1.35 Inter,system-ui,sans-serif;letter-spacing:.13em}
+.catalogPriceIntro h2{display:block;color:inherit;margin:0 0 10px;font:650 clamp(25px,3.55vw,52px)/1.08 Manrope,system-ui,sans-serif;letter-spacing:-.043em}
+.catalogPriceIntro h2::after{display:none}
+.catalogPriceIntro p{max-width:76ch;font-size:clamp(16px,1.3vw,19px);margin:0}
+.catalogPricePanel{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(10px,1.5vw,18px)}
+.catalogPriceChooser,.catalogPriceSummary{border:1px solid #d6bea0;border-radius:10px;padding:clamp(15px,2vw,28px)}
+.catalogPriceChooser{background:#fffcf6;align-content:center}
+.catalogPriceSwitch{display:flex;flex-wrap:wrap;gap:7px;background:#eee7db;border-radius:8px;padding:6px;margin-bottom:16px}
+.catalogPriceSwitch button{flex:1 1 155px;min-height:44px;margin:0;color:var(--pine);background:transparent;border-color:transparent;padding:9px 12px}
+.catalogPriceSwitch button:hover{background:#dfd3bf;color:var(--pine)}
+.catalogPriceSwitch button[aria-pressed="true"]{background:var(--pine);color:#fff}
+.catalogPriceSizes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.catalogPriceSizes label{display:grid;gap:4px;font:620 14px/1.35 Inter,system-ui,sans-serif}
+.catalogPrice select{width:100%;height:46px;color:var(--pine);background:#fffdfa;border-color:#a5b2a8;padding:8px 10px;font-size:16px}
+.catalogPriceSummary{display:grid;justify-items:start;gap:6px;background:linear-gradient(147deg,#12383b,#184c4e);color:#fff}
+.catalogPriceSummary small{color:#ebc99c;margin:0}
+.catalogPriceSummary output{font:690 clamp(25px,3.35vw,47px)/1.1 Manrope,system-ui,sans-serif;letter-spacing:-.04em}
+.catalogPriceSummary span{color:#e7efeb;font-size:14px;margin:0}
+.catalogPriceSummary button{margin:8px 0 0;background:#f3dec2;border-color:#f3dec2;color:#12383b;padding:10px 14px}
+.catalogPriceSummary button:is(:hover,:focus-visible){background:#ffefd8;color:#12383b}
+.catalogPrice .catalogPriceDetails{margin:clamp(16px,2vw,26px) 0 0;padding:0;border:1px solid #d6bea0;background:#fffcf6;border-radius:10px}
+.catalogPriceDetails summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:11px 16px;font-weight:650}
+.catalogPriceDetails summary::after{content:"+";font:600 19px/1 Inter,system-ui,sans-serif;color:inherit}
+.catalogPriceDetails[open] summary::after{content:"−";transform:none}
+.catalogPriceAxes,.catalogPriceNote{font-size:14px;margin:0;padding:0 16px 12px;max-width:none}
+.catalogPriceNote{margin:10px 0 0;padding:0}
+.catalogPriceScroll{max-height:430px;overflow:auto;overscroll-behavior:contain;border-top:1px solid #d6bea0}
+.catalogPriceScroll:focus-visible{outline-offset:-3px}
+.catalogPriceScroll table{width:100%;border-spacing:0;border-collapse:separate;background:#fffcf6;font:550 14px/1.35 Inter,system-ui,sans-serif}
+.catalogPriceCaption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.catalogPriceScroll :is(th,td){min-width:72px;padding:10px 11px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;border-right:1px solid #dcdbd0;border-bottom:1px solid #dcdbd0}
+.catalogPriceScroll thead th{position:sticky;top:0;z-index:2;background:#184648;color:#fff}
+.catalogPriceScroll :is(thead,tbody) th:first-child{position:sticky;left:0;min-width:116px;text-align:left}
+.catalogPriceScroll thead th:first-child{z-index:3}
+.catalogPriceScroll tbody th{z-index:1;background:#f0e9dd;color:var(--pine)}
+.catalogPriceScroll tbody tr:nth-child(even) td{background:#f7f5ec}
+.catalogPriceScroll td.catalogPriceChosen,.catalogPriceScroll tbody tr:nth-child(even) td.catalogPriceChosen{background:#d6e5dc;color:#0c3535;box-shadow:inset 0 0 0 2px #315950;font-weight:720}
+.catalogPriceScroll td:not([data-price-amount]){color:#6b5c53}
+@media(max-width:670px){
+ .catalogPricePanel{grid-template-columns:minmax(0,1fr)}
+ .catalogPriceSummary button{justify-self:stretch}
+ .catalogPriceScroll :is(th,td){padding:9px 8px}
+ .catalogPriceScroll :is(thead,tbody) th:first-child{min-width:106px}
+}

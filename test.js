@@ -1,3 +1,4 @@
+import {pricePages,gridAmount} from "./catalog-price.js";
 import {catalogQuoteResult,specialtyCatalog} from "./catalog-calculator.js";
 import {metalQuote,previewDeduction} from "./catalog-rates.js";
 import fs from "node:fs";
@@ -24,7 +25,7 @@ for (const file of pages) {
   );
   assert(!/archiveOnly/.test(html));
   if(!referencePreview){
-    const outsideProductCards=html.replace(/<article class="catalogProduct"[^>]*>.*?<\/article>/gs,'').replace(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs,'');
+    const outsideProductCards=html.replace(/<article class="catalogProduct"[^>]*>.*?<\/article>/gs,'').replace(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs,'').replace(/<section class="catalogPrice"[^>]*>.*?<\/section>/gs,'');
     assert(!/8990|13500|12500|12400|12200|11800|₽/.test(outsideProductCards));
     assert(!html.includes('Ориентир конкурента'));
   }
@@ -93,7 +94,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=29"));
+assert(read("dist/index.html").includes("app.js?v=30"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company','warranty']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -187,6 +188,33 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
     if(route==="manual")assert(work.meta.includes("ручное с замком"),route);
   }
   if(route==="shops")assert(projects[0].id==="commercial-opening"&&projects.every(w=>w.match==="related"),route);
+  const priceGrid = html.match(/<section class="catalogPrice"[^>]*>.*?<\/section>/gs);
+  const wantsGrid = (pagesPreview||referencePreview) && Object.hasOwn(pricePages,route);
+  if(!wantsGrid) assert(!priceGrid,route);
+  else {
+    assert.equal(priceGrid?.length,1,route);
+    assert.equal(html.slice(html.indexOf(works[0])+works[0].length,html.indexOf(priceGrid[0])).trim(),"",route+" price table after portfolio");
+    const [factor,profile]=pricePages[route], part=priceGrid[0];
+    assert(part.includes(`из профиля ${profile} в стандартном цвете`),route);
+    assert(part.includes("подвес на тяговых пружинах и встроенный способ монтажа"),route);
+    assert(part.includes("Суммы указаны в рублях для ориентира. Точная стоимость зависит от комплектации вашего заказа."),route);
+    const parsed=data("pd39-price-grid");
+    const tables=[...part.matchAll(/data-price-grid="(manual|motor)"[^>]*>[\s\S]*?<table>([\s\S]*?)<\/table>/g)];
+    assert.equal(tables.length,2,route);
+    for(const [,mode,table] of tables) {
+      const expected=parsed[mode];
+      const header=table.match(/<thead>(.*?)<\/thead>/s)[1];
+      assert.deepEqual([...header.matchAll(/data-price-col="(\d+)"/g)].map(x=>Number(x[1])),expected.widths,route);
+      const rows=[...table.matchAll(/<tr data-price-row="(\d+)">(.*?)<\/tr>/gs)];
+      assert.deepEqual(rows.map(([,h])=>Number(h)),expected.rows.map(r=>r[0]),route);
+      rows.forEach(([,h,row],i)=>{
+        const cells=[...row.matchAll(/<td data-price-col="(\d+)"(?: data-price-amount="(\d+)")?[^>]*>/g)];
+        assert.deepEqual(cells.map(([,w])=>Number(w)),expected.widths,route);
+        assert.deepEqual(cells.map(([,,v])=>v?Number(v):null),expected.rows[i].slice(1).map(base=>gridAmount(base,factor)),route);
+      });
+    }
+  }
+
   if(["alutech-shutters","bathroom-shutters","parking-cabinets","grille-shutters","rolling-doors","cafe"].includes(route))assert(projects.every(w=>w.match==="related"),route);
 
   const c = JSON.parse(calc[0].match(/<script type="application\/json" data-calc-config>(.*?)<\/script>/s)[1]);
@@ -257,6 +285,9 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   for (const action of ["Обсудить комплектацию", "Вызвать замерщика", "Расчёт стоимости"])
     assert(html.includes(`data-request="${action}&#10;${title}"`), route);
 }
+assert.equal(gridAmount(5490,1.13),6185);
+assert.equal(gridAmount(11520,1.13),12995);
+assert.equal(gridAmount(null,1.13),null);
 const defaultShop = {width:630,height:400,profile:"foam",drive:"manual",mount:"overlay",finish:"beige"};
 assert.equal(metalQuote(defaultShop),6784);
 assert.equal(metalQuote({...defaultShop,finish:"ral"}),10054);

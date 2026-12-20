@@ -1,3 +1,4 @@
+import {renderCatalogPrice} from "./catalog-price.js";
 import {renderCatalogWorks} from "./catalog-works.js";
 import {renderCatalogFollowup} from "./catalog-followup.js";
 import {renderCatalogJourney} from "./catalog-journey.js";
@@ -56,6 +57,7 @@ export function catalogLayout(
     journey = null,
     products,
     hasPrices = false,
+    pricePreview = false,
     calculator = "",
     newYear,
     requestOnly = false,
@@ -97,6 +99,7 @@ export function catalogLayout(
  ${renderCatalogFollowup(id, title, {hasCards: Boolean(products), hasPrices})}
  ${calculator}
  ${renderCatalogWorks(id)}
+ ${renderCatalogPrice(id,title,pricePreview)}
  ${products || journey
    ? renderCatalogJourney(id,{selection,guide,studio,title,productGuide,...journey,requestOnly})
    : `${selection}${productGuide || (!heading ? guide : "")}

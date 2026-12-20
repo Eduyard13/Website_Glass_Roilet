@@ -406,3 +406,45 @@ all("[data-catalog-works]").forEach((section)=>{
     }
   });
 });
+
+all("[data-catalog-price]").forEach((section)=>{
+  const modeButtons=[...section.querySelectorAll("[data-price-mode]")];
+  const grids=[...section.querySelectorAll("[data-price-grid]")];
+  const width=section.querySelector('[data-price-dimension="width"]');
+  const height=section.querySelector('[data-price-dimension="height"]');
+  const out=section.querySelector("[data-price-output]"), small=section.querySelector("[data-price-summary]");
+  const ask=section.querySelector("[data-price-request]");
+  const details=section.querySelector("[data-price-details]");
+  const profile=section.dataset.priceProfile;
+  const amountFormat=new Intl.NumberFormat("ru-RU");
+  let active=modeButtons.find(b=>b.getAttribute("aria-pressed")==="true");
+  let last=section.querySelector(".catalogPriceChosen");
+  if(matchMedia("(min-width:880px)").matches)details.open=true;
+  const grid=()=>grids.find(p=>p.dataset.priceGrid===active.dataset.priceMode);
+  function paint() {
+    const row=grid().querySelector('[data-price-row="'+height.value+'"]');
+    const chosen=row?.querySelector('[data-price-col="'+width.value+'"]');
+    last?.classList.remove("catalogPriceChosen");
+    chosen?.classList.add("catalogPriceChosen");
+    last=chosen;
+    const value=chosen?.dataset.priceAmount, size=width.value+" × "+height.value+" мм";
+    const money=value?amountFormat.format(Number(value))+" ₽":"";
+    out.textContent=money||"По запросу";
+    small.textContent=size+" · "+profile;
+    ask.dataset.request=["Расчёт по таблице",section.dataset.priceTitle,"Профиль: "+profile,"Размер: "+size,
+      active.textContent.trim(),...(money?["Цена по таблице: "+money]:[])].join("\n");
+  }
+  modeButtons.forEach(b=>b.addEventListener("click",()=>{
+    if(active===b)return;
+    const before=width.value;
+    active=b;
+    modeButtons.forEach(btn=>btn.setAttribute("aria-pressed",String(btn===active)));
+    grids.forEach(g=>g.hidden=g!==grid());
+    const sizes=[...grid().querySelectorAll('thead [data-price-col]')].map(e=>e.dataset.priceCol);
+    width.replaceChildren(...sizes.map(v=>new Option(v+" мм",v)));
+    if(sizes.includes(before))width.value=before;
+    paint();
+  }));
+  [width,height].forEach(field=>field.addEventListener("change",paint));
+  paint();
+});

@@ -67,8 +67,9 @@ const home = group("terrace veranda gazebo cottage windows doors"),
   controls = group("automatic manual equipment"),
   work = group("measure installation service"),
   about = group("production warranty reviews");
+export const serviceTargets={measure:"services.html#measure",fabrication:"services.html#fabrication",installation:"services.html#installation",service:"services.html#repair"};
 const destination = (x) =>
-  work.includes(x) ? "services" : about.includes(x) || x?.id==="fabrication" ? "company" : "catalog";
+  work.includes(x) || x?.id==="fabrication" ? "services" : about.includes(x) ? "company" : "catalog";
 const sectionNames = {
   projects: "Проекты",
   catalog: "Рольставни",
@@ -113,7 +114,7 @@ export function navigation(name) {
       "Проекты",
       '<a href="photos.html">Фотогалерея</a><a href="videos.html">Видеогалерея</a>',
     ) +
-    entry("services", "Услуги", work.map(label).join("")) +
+    entry("services", "Услуги", Object.entries(serviceTargets).map(([id,href])=>`<a href="${href}">${id==="fabrication"?"Изготовление":by(id).label}</a>`).join("")) +
     entry("offers", "Акции").replace("<a ",`<a data-calendar="${calendar}" `) +
     entry("blog", "Блог") +
     entry(
@@ -136,8 +137,8 @@ const addresses = [];
 export function meta(id, title, desc) {
   const x = by(id),
     up = parent(id),
-    canonical = location(id==="fabrication"?"production":id);
-  if (id !== "404" && id !== "fabrication" && (!promotions.includes(x) || live.includes(x)))
+    canonical = location(Object.hasOwn(serviceTargets,id)?"services":id);
+  if (id !== "404" && !Object.hasOwn(serviceTargets,id) && (!promotions.includes(x) || live.includes(x)))
     addresses.push(canonical);
   const path = [
     ["index", "Главная"],
@@ -171,7 +172,7 @@ export function meta(id, title, desc) {
       image: url + src(x.image),
       mainEntityOfPage: canonical,
     });
-  return `<meta name="robots" content="${indexed && id!=="fabrication" && addresses.includes(canonical) ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${canonical}"><script type="application/ld+json">${escapeJson({ "@context": "https://schema.org", "@graph": schema })}</script>`;
+  return `<meta name="robots" content="${indexed && !Object.hasOwn(serviceTargets,id) && addresses.includes(canonical) ? "index,follow" : "noindex,nofollow"}"><link rel="canonical" href="${canonical}"><script type="application/ld+json">${escapeJson({ "@context": "https://schema.org", "@graph": schema })}</script>`;
 }
 export function sitemap(write) {
   write(
@@ -290,19 +291,12 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
     const id = x.id,
       up = destination(x),
       catalog = up === "catalog";
-    if(id==="fabrication"){
-      page(id,"Изготовление рольставней","Изготовление объединено с разделом производства.",'<section><h1>Изготовление рольставней</h1><p>Информация об изготовлении теперь в разделе «Производство».</p><a class="btn" href="production.html">Перейти к производству</a></section>');
+    if(Object.hasOwn(serviceTargets,id)){
+      page(id,x.title,"Этот раздел входит в единую страницу услуг Glass Rollet.",`<section><h1>${x.title}</h1><p>Информация находится в соответствующем блоке страницы «Услуги».</p><a class="btn" href="${serviceTargets[id]}">Перейти к разделу</a></section>`);
       continue;
     }
-    const serviceMeta={
-      measure:["Замер и проектирование рольставней в Москве","Инженерный выезд, точные размеры, подбор комплектации и смета для рольставней."],
-      installation:["Доставка и монтаж рольставней в Москве и области","Способы установки, стоимость монтажных работ, доставка, настройка и приёмка."],
-      service:["Ремонт и обслуживание рольставней в Москве и области","Диагностика, ремонт полотна, механизма и управления, обслуживание роллетных систем."],
-      production:["Производство и изготовление рольставней на заказ в Москве","Собственное производство Glass Rollet с 2012 года, комплектация по индивидуальным размерам и реальные проекты."]
-    };
-    if(serviceMeta[id]){
-      const [title,desc]=serviceMeta[id];
-      page(id,title,desc,renderServicePage(id,{p,card}));
+    if(id==="production"){
+      page(id,"Производство и изготовление рольставней на заказ в Москве","Собственное производство Glass Rollet с 2012 года, комплектация по индивидуальным размерам и реальные проекты.",renderServicePage(id,{p,card}));
       continue;
     }
     const detail =

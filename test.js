@@ -40,40 +40,51 @@ for (const file of pages) {
   }
 }
 assert.equal(titles.size, pages.length);
-const serviceMenu=read("dist/services.html").split('menu-services">')[1].split('</details>')[0];
-assert.deepEqual([...serviceMenu.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),["measure.html","installation.html","service.html"]);
-const alias=read("dist/fabrication.html");
-assert(alias.includes('http-equiv="refresh" content="0;url=production.html"'));
-assert(alias.includes('rel="canonical" href="'+(process.env.SITE_URL?.replace(/\/?$/,"/")||"https://eduyard13.github.io/Website_Glass_Roilet/")+'production.html"'));
-assert(!read("dist/sitemap.xml").includes("fabrication.html"));
-const svc=read("dist/services.html");
-assert.deepEqual([...svc.matchAll(/data-service-card="([^"]+)"/g)].map(m=>m[1]),["measure","production","installation","service"]);
-for(const route of ["services","measure","installation","service","production"]){
- const html=read("dist/"+route+".html");
- assert(html.includes('data-service-hero="'+route+'"'));
- assert(html.includes('id="service-contact"')&&html.includes('id="service-faq"'));
- assert((html.match(/data-catalog-contact-action/g)||[]).length===2,route);
- assert(!html.includes('href="fabrication.html"'),route);
- assert(html.includes('style.css?v=47')&&html.includes('app.js?v=34'),route);
+const serviceLinks={measure:"services.html#measure",fabrication:"services.html#fabrication",installation:"services.html#installation",service:"services.html#repair"};
+const canonical=(process.env.SITE_URL?.replace(/\/?$/,"/")||"https://eduyard13.github.io/Website_Glass_Roilet/")+"services.html";
+for(const route of Object.keys(serviceLinks)){
+ const alias=read("dist/"+route+".html");
+ assert(alias.includes(`http-equiv="refresh" content="0;url=${serviceLinks[route]}"`),route);
+ assert(alias.includes(`rel="canonical" href="${canonical}"`),route);
+ assert(!read("dist/sitemap.xml").includes(route+".html"),route);
 }
-const measurement=read("dist/measure.html");
-assert(measurement.includes('data-service-checklist')&&measurement.includes('0 из 5'));
-assert.equal((measurement.match(/<input type="checkbox" value=/g)||[]).length,5);
-const install=read("dist/installation.html");
-assert.equal((install.match(/data-mount-mode=/g)||[]).length,3);
+for(const file of pages){
+ const html=read("dist/"+file);
+ const menu=html.split('menu-services">')[1].split('</details>')[0];
+ assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),Object.values(serviceLinks),file);
+ assert(!/href="(?:measure|fabrication|installation|service)\.html"/.test(html),file);
+}
+const svc=read("dist/services.html");
+assert.deepEqual([...svc.matchAll(/data-service-card="([^"]+)"/g)].map(m=>m[1]),["measure","fabrication","installation","repair"]);
+assert.deepEqual([...svc.matchAll(/data-service-chapter="([^"]+)"/g)].map(m=>m[1]),["measure","fabrication","installation","repair"]);
+assert.equal((svc.match(/data-service-hero=/g)||[]).length,1);
+assert.equal((svc.match(/id="service-contact"/g)||[]).length,1);
+assert.equal((svc.match(/id="service-faq"/g)||[]).length,1);
+const faqService=svc.split('id="service-faq"')[1].split("</section>")[0];
+assert.equal((faqService.match(/<details>/g)||[]).length,15);
+assert.equal((svc.match(/data-catalog-contact-action/g)||[]).length,2);
+assert(svc.includes('data-service-checklist')&&svc.includes('0 из 5'));
+assert.equal((svc.match(/<input type="checkbox" value=/g)||[]).length,5);
+assert.equal((svc.match(/data-mount-mode=/g)||[]).length,3);
+assert.equal((svc.match(/data-service-price-disclosure/g)||[]).length,2);
+assert(svc.includes('href="production.html"'));
+const serviceIds=[...svc.matchAll(/(?:^|\s)id="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(serviceIds.length,new Set(serviceIds).size,"no duplicate anchors");
 assert.equal(serviceRates.installation.length,4);
 assert.equal(serviceRates.service.length,14);
 assert.deepEqual(serviceRates.installation.map(servicePriceAmount),[3475,3475,3975,6975]);
 assert.deepEqual(serviceRates.service.map(servicePriceAmount),[1975,975,2975,3975,625,875,1275,625,1175,1275,3975,1275,2975,1475]);
 for(const route of ["installation","service"]){
- const block=read("dist/"+route+".html").match(/<section class="servicePrice"[^>]*>.*?<\/section>/s)[0];
+ const id=route==="installation"?"installation-price":"repair-price";
+ const block=svc.split(`id="${id}"`)[1].split("</section>")[0];
  for(const row of serviceRates[route]){
   const body=block.split('data-service-rate="'+row.id+'"')[1].split("</tr>")[0];
   const amount=pagesPreview||referencePreview?`<strong>${row.minimum?"от ":""}${new Intl.NumberFormat("ru-RU").format(servicePriceAmount(row))} ₽${row.unit}</strong>`:"<strong>По запросу</strong>";
   assert(body.includes(amount),row.id+" "+amount);
  }
 }
-
+assert(read("dist/production.html").includes('data-service-hero="production"'));
+assert(svc.includes('style.css?v=48')&&svc.includes('app.js?v=35'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -129,7 +140,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=34"));
+assert(read("dist/index.html").includes("app.js?v=35"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company','warranty']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -337,7 +348,7 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
     assert.equal(tail.slice(tail.indexOf(rec[0])+rec[0].length).trim(),"",route+" compact ending");
     const count=route==="shutters"?data("questions").length:route==="standard"?3:["windows","doors","cottage","shops","automatic","bathroom-shutters","alutech-shutters","parking-cabinets","grille-shutters","printed-shutters","rolling-doors"].includes(route)?2:1;
     assert.equal((faq[0].match(/<details>/g)||[]).length,count,route);
-    if(route==="shutters")for(const [,,href] of data("questions"))assert(faq[0].includes(`href="${href}"`),href);
+    if(route==="shutters")for(const [,,href] of data("questions"))assert(faq[0].includes(`href="${serviceLinks[href.replace(".html","")]||href}"`),href);
     const pageData=source.pages.find(x=>x.id===route);
     if(pageData)assert(faq[0].includes(pageData.question),route);
     const cards=[...rec[0].matchAll(/<a href="([^"]+)"[^>]*><img src="([^"]+)"/g)];
@@ -345,10 +356,10 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
     assert.equal(new Set(cards.map(m=>m[1])).size,cards.length,route);
     for(const [,href,img] of cards){
       assert.notEqual(href,route+".html",route);
-      assert(fs.existsSync("dist/"+href),route+" "+href);
+      assert(fs.existsSync("dist/"+href.split("#")[0]),route+" "+href);
       assert(fs.existsSync("dist/"+img.split("?")[0]),route+" "+img);
     }
-    for(const [,href] of rec[0].matchAll(/href="([^"]+)"/g))assert(fs.existsSync("dist/"+href),route+" "+href);
+    for(const [,href] of rec[0].matchAll(/href="([^"]+)"/g))assert(fs.existsSync("dist/"+href.split("#")[0]),route+" "+href);
     assert(passport[0].includes('class="catalogAdvice catalogPassportTip"'),route);
     if(["terrace","veranda","gazebo","cafe","shutters","standard"].includes(route))assert(passport[0].includes('class="passportStudioLink"'),route);
     else assert(!passport[0].includes('class="passportStudioLink"'),route);

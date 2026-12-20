@@ -499,3 +499,11 @@ all('[data-service-checklist]').forEach(section=>{
  items.forEach(item=>item.addEventListener("change",update));
  update();
 });
+
+all('[data-service-price-disclosure]').forEach(disclosure=>{
+ const narrow=matchMedia('(max-width:670px)');
+ const section=disclosure.closest('.servicePrice');
+ if(narrow.matches&&location.hash!=='#'+section.id)disclosure.open=false;
+ function revealPrice(){if(location.hash==='#'+section.id)disclosure.open=true;}
+ window.addEventListener('hashchange',revealPrice);
+});

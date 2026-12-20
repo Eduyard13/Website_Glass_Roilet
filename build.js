@@ -1,6 +1,6 @@
 import {gallery} from './gallery.js';
-import {catalogIndex,productCatalog,publishExtraProductPages} from './catalog-products.js';
-import {navigation,meta,sitemap,publish,extraCatalog,reading,metadata} from "./editorial.js";
+import {publishExtraProductPages,categoryMeasure} from './catalog-products.js';
+import {navigation,meta,sitemap,publish,catalogPage,extraCatalog,reading,metadata} from "./editorial.js";
 import fs from "node:fs";
 import sharp from "sharp";
 import { build } from "esbuild";
@@ -105,7 +105,7 @@ ${documents?'<div class="documents">'+documents+'</div>':''}
 const page = (name, original, description, body, title=metadata[name]?.title||original,desc=metadata[name]?.description||description) =>
   write(
     name + ".html",
-    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="${process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,"/"):"/Website_Glass_Roilet/"}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}">${meta(name,title,desc)}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg">${name==="contacts"?'<link rel="stylesheet" href="leaf/leaflet.css"><script defer src="leaf/leaflet.js"></script>':""}<link rel="stylesheet" href="style.css?v=33"><script type="module" src="app.js?v=27"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
+    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="${process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,"/"):"/Website_Glass_Roilet/"}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — Glass Rollet</title><meta name="description" content="${desc}">${meta(name,title,desc)}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg">${name==="contacts"?'<link rel="stylesheet" href="leaf/leaflet.css"><script defer src="leaf/leaflet.js"></script>':""}<link rel="stylesheet" href="style.css?v=35"><script type="module" src="app.js?v=27"></script></head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog></body></html>`,
   );
 const symbol = (i) =>
   `<svg width="54" height="54" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="${
@@ -121,7 +121,7 @@ const symbol = (i) =>
     ][i]
   }"/></svg>`;
 const facts =
-  '<div class="facts"><b><strong>С 2012</strong>года в Москве</b><b><strong>7</strong>монтажных бригад</b><b><strong>450+</strong>клиентов доверились нам</b><b><strong>2 года</strong>гарантии с нашим монтажом</b></div>';
+  '<div class="facts"><b><strong>С 2012</strong>года в Москве</b><b><strong>7</strong>монтажных бригад</b><b><strong>450+</strong>клиентов доверились нам</b><b><strong>3 года</strong>гарантии на конструкцию с нашим монтажом</b></div>';
 const objects = ["Терраса", "Веранда", "Беседка"],
   uses = (full = false) =>
     `<section><h2>Где установить рольставни?</h2><div class="grid">${objects.map((o, i) => `<a class="card" id="place${i}" href="${cfg}?building=${i}">${img([8, 12, 46][i], o)}<h3>${o} &#8599;︎</h3>${full ? "<p>" + ["Закройте открытый край настила от косого дождя.", "Сохраните вид на сад и защитите обеденную зону от ветра.", "Выберите, какие стороны оставить открытыми для проветривания."][i] + "</p><b>Подобрать систему →</b>" : ""}</a>`).join("")}</div></section>`;
@@ -148,41 +148,36 @@ const models = [
   ["shutters","Прозрачные рольставни","Вид на сад","Закрываем террасу от ветра и дождя. Через прозрачное полотно вы видите сад, а в помещение по-прежнему поступает дневной свет."],
   ["standard","Классические рольставни","Приватность","Если окна выходят на дорогу или соседний участок, мы подберём непрозрачное полотно. В закрытом положении оно перекроет обзор с улицы."]
 ];
-const heroModel = i => {
-  const [slug,name,tag,copy] = models[i];
-  return `<div class="edition">${cover(name,copy,i?1:3,link(cfg+"?type="+i,"Настроить в 3D")+link(slug+".html#guide","Как выбрать ↓","btn line"))
-    .replace("GLASS ROLLET　 /　 МОСКВА И ОБЛАСТЬ",'<a href="catalog.html">РОЛЬСТАВНИ</a>　 /　 0'+(i+1))}</div>`;
-};
 const guide = (heading,rows) => `<section class="guide" id="guide"><h2>${heading}</h2><div>${rows.map(([t,d],i)=>`<article><small>0${i+1}　 ───</small><h3>${t}</h3><p>${d}</p></article>`).join("")}</div></section>`;
-const finish = i => `<section class="modelEnd"><div><small>GLASS ROLLET　 /　 МОСКВА И ОБЛАСТЬ</small><h2>Обсудим ваш проект?</h2><p>Укажите размеры проёмов или пригласите нас на замер. Мы подберём комплектацию и подготовим расчёт.</p>${link(cfg+"?type="+i+"#options","Получить расчёт")} ${measure}</div><a href="${models[1-i][0]}.html">${art(1-i,"")}<span>${models[1-i][1]} &#8599;︎</span></a></section>`;
+const finish = i => `<section class="modelEnd"><div><small>GLASS ROLLET　 /　 МОСКВА И ОБЛАСТЬ</small><h2>Обсудим ваш проект?</h2><p>Укажите размеры проёмов или пригласите нас на замер. Мы подберём комплектацию и подготовим расчёт.</p>${link(cfg+"?type="+i+"#options","Получить расчёт")} ${categoryMeasure(models[i][0])}</div><a href="${models[1-i][0]}.html">${art(1-i,"")}<span>${models[1-i][1]} &#8599;︎</span></a></section>`;
 page("catalog","Рольставни для дома и террасы","Сравните прозрачные и обычные рольставни для вашего дома в Москве и области.",
-  `<div class="collectionHero"><div class="cover panorama"><div><small>GLASS ROLLET　 /　 КОЛЛЕКЦИЯ</small><h1>Какие рольставни выбрать?</h1>
+  catalogPage("catalog",{related:
+  `<div class="collectionHero"><div class="cover panorama"><div><small>GLASS ROLLET　 /　 КОЛЛЕКЦИЯ</small>
 <div aria-live="polite">${models.map(([slug,name,tag,copy],i)=>`<div data-option ${i?'hidden':''}><h2>${name}</h2><p>${copy}</p>${link(slug+'.html','Подробнее ↗')}${link(cfg+'?type='+i,'Настроить в 3D','btn line')}</div>`).join('')}</div></div>
 <aside class="visual">${art(0,"Терраса с прозрачным полотном")}${art(1,"Та же терраса со сплошным полотном")}<div class="switch" role="group" aria-label="Тип рольставней"><button aria-pressed="true">Прозрачные</button><button aria-pressed="false">Классические</button></div></aside></div></div>
-<noscript><section>${link("standard.html","Классические рольставни")}</section></noscript>`+catalogIndex()+extraCatalog()+facts+cta());
+<noscript><section>${link("standard.html","Классические рольставни")}</section></noscript>`+extraCatalog()}));
 page(
   "shutters",
   "Прозрачные рольставни из монолитного поликарбоната",
   "Устройство прозрачной системы, оттенки полотна, управление и уход.",
-  heroModel(0)+productCatalog("shutters")+guide("Свет и обзор при закрытом полотне",[
+  catalogPage("shutters",{image:art(3,models[0][1]),studio:cfg+"?type=0",productGuide:guide("Свет и обзор при закрытом полотне",[
     ["Поликарбонат","Мы соединяем прозрачные полосы горизонтальными профилями. При подъёме полотно наматывается на вал внутри короба."],
     ["Тихий ход","В боковые направляющие мы устанавливаем щёточный уплотнитель. Он уменьшает вибрацию и шум при движении полотна."],
-    ["Ровное опускание","Мы добавляем утяжелители в нижний профиль, чтобы полотно плавно опускалось по направляющим."]])+diagram+
+    ["Ровное опускание","Мы добавляем утяжелители в нижний профиль, чтобы полотно плавно опускалось по направляющим."]]),related:diagram+
     `<section><h2>Оттенки полотна</h2><div class="grid">${["Прозрачный", "Бронза", "Серый"].map((t, i) => `<a class="card tone${i}" href="${cfg}?tone=${i}">${img(42, t)}<h3>${t}</h3></a>`).join("")}</div><p>Визуализация оттенков. На замере мы поможем подобрать цвет по образцу.</p><h2>Управление</h2><div class="four">${["Вручную", "Кнопкой", "С пульта", "Опция аварийного ручного подъёма"].map((t, i) => "<b>" + symbol(i) + t + "</b>").join("")}</div></section><div class="tabs">${objects.map((o, i) => link("shutters.html#place" + i, o, "btn line")).join("")}</div>` +
     uses(true) +
-    reading("shutters")+faq + finish(0),
+    reading("shutters")+faq + finish(0)}),
 );
 page("standard","Классические рольставни для дома","Подберём непрозрачные рольставни для окон, дверей и террас в Москве и области.",
-  heroModel(1)+productCatalog("standard")+guide("Где нужен закрытый обзор",[
+  catalogPage("standard",{image:art(1,models[1][1]),studio:cfg+"?type=1",productGuide:guide("Где нужен закрытый обзор",[
     ["Окна","Для спальни или кабинета на первом этаже мы подберём полотно под цвет фасада и проверим, где разместить короб."],
     ["Дверные проёмы","Уточним, куда открывается дверь и насколько выступает ручка. Выберем место для направляющих, чтобы оставить проход свободным."],
-    ["Террасы","Если терраса просматривается со стороны дороги, мы можем закрыть только эту сторону и оставить открытым вид на сад."]])+
-  facts + reading("standard")+
-  `<section class="survey">${art(4,"Замер проёма под рольставни")}<div><small>ПЕРЕД МОНТАЖОМ</small><h2>Что мы проверим на замере</h2><p>Измерим проём в нескольких точках, проверим основание для крепежа и свободное место над проёмом.</p><p>Обсудим, откуда удобнее управлять полотном. Если выберете электропривод, согласуем место подвода питания.</p>${measure}</div></section>
+    ["Террасы","Если терраса просматривается со стороны дороги, мы можем закрыть только эту сторону и оставить открытым вид на сад."]]),related:reading("standard")+
+  `<section class="survey">${art(4,"Замер проёма под рольставни")}<div><small>ПЕРЕД МОНТАЖОМ</small><h2>Что мы проверим на замере</h2><p>Измерим проём в нескольких точках, проверим основание для крепежа и свободное место над проёмом.</p><p>Обсудим, откуда удобнее управлять полотном. Если выберете электропривод, согласуем место подвода питания.</p>${categoryMeasure("standard")}</div></section>
   <section><h2>Частые вопросы</h2>
   <details><summary>Как подготовиться к расчёту?</summary><p>Сообщите примерную ширину и высоту каждого проёма и количество изделий. Если размеров пока нет, выберите «Не знаю размеры» в 3D-студии.</p></details>
   <details><summary>Можно ли сочетать два вида рольставней?</summary><p>Да, для разных проёмов мы можем подобрать разные полотна. Например, со стороны улицы установить непрозрачные рольставни, а со стороны сада — прозрачные.</p></details>
-  <details><summary>Что влияет на стоимость?</summary><p>Мы учитываем размеры и количество проёмов, тип профиля, управление и условия монтажа. Итоговую комплектацию согласуем с вами после замера.</p></details></section>`+finish(1));
+  <details><summary>Что влияет на стоимость?</summary><p>Мы учитываем размеры и количество проёмов, тип профиля, управление и условия монтажа. Итоговую комплектацию согласуем с вами после замера.</p></details></section>`+finish(1)}));
 page(
   "configurator",
   "Рольставни в 3D",
@@ -280,13 +275,13 @@ page(
   "Glass Rollet с 2012 года изготавливает рольставни в Москве. Собственное производство, инженерные решения и проекты в Подмосковье.",
   `<div class="panorama companyHero">${img(78,"Прозрачное полотно и цветущий сад за террасой",true)}<div><small>GLASS ROLLET　 /　 О КОМПАНИИ</small><h1>Glass Rollet</h1><p>С 2012 года мы производим рольставни в Москве. Наша специализация — прозрачные системы для террас, веранд и беседок, где важно сохранить дневной свет и вид на сад.</p>${link("projects.html","Наши проекты ↗")}${link("company.html#about","О производстве ↓","btn line")}</div></div>
 ${facts}
-<section class="brandStory" id="about"><div><small>01　 /　 МОСКВА</small><h2>Собственное производство</h2><p>Наш цех и склад находятся в Москве. Здесь мы собираем системы под размеры каждого проёма. На объектах в Москве и Подмосковье работают семь наших монтажных бригад.</p><p>В частных домах мы часто сочетаем два типа полотна. Со стороны сада прозрачный поликарбонат сохраняет обзор, а со стороны улицы классические рольставни закрывают окна от посторонних взглядов.</p>${link("production.html","О производстве ↗")}</div>${img(83,"Вид с веранды через прозрачные рольставни")}</section>
+<section class="brandStory" id="about"><div><small>01　 /　 МОСКВА</small><h2>Собственное производство в Москве с 2012 года</h2><p>Согласуем материал, оттенок и комплектацию. Здесь мы собираем системы под размеры каждого проёма. На объектах в Москве и Подмосковье работают семь наших монтажных бригад.</p><p>В частных домах мы часто сочетаем два типа полотна. Со стороны сада прозрачный поликарбонат сохраняет обзор, а со стороны улицы классические рольставни закрывают окна от посторонних взглядов.</p>${link("production.html","О производстве ↗")}</div>${img(83,"Вид с веранды через прозрачные рольставни")}</section>
 <div class="brandEngineering"><section id="steps"><small>02　 /　 ИНЖЕНЕРНЫЕ РЕШЕНИЯ</small><h2>Как устроены наши рольставни</h2><div>
 <div><h3>Направляющие</h3><p>Мы разработали усиленные шины со щёточным уплотнителем. Он смягчает контакт полотна с направляющими и уменьшает шум при движении.</p></div>
 <div><h3>Нижний профиль</h3><p>В концевой профиль мы добавили утяжелители. Благодаря им полотно равномернее опускается под собственным весом.</p></div>
 <div><h3>Намотка полотна</h3><p>При изменении температуры поликарбонат расширяется и сжимается. Мы учитываем это при намотке, чтобы снизить риск потёртостей на прозрачных секциях.</p></div>
 </div>${link("equipment.html","Комплектация ↗","btn line")}</section></div>
-<section class="brandStory" id="service">${img(52,"Терраса кирпичного дома после установки рольставней")}<div><small>03　 /　 НАШИ ОБЪЕКТЫ</small><h2>У каждого дома свой проект</h2><p>В Ленино мы установили девять бронзовых полотен с управлением от пульта. В КП Ламанш выбрали пять прозрачных секций, а боковые фронтоны закрыли листовым поликарбонатом.</p><p>При нашем монтаже гарантия составляет 2 года. После её окончания мы продолжаем обслуживать установленные системы.</p>${link("warranty.html","Гарантия и обслуживание ↗")}</div></section>` + cta()
+<section class="brandStory" id="service">${img(52,"Терраса кирпичного дома после установки рольставней")}<div><small>03　 /　 НАШИ ОБЪЕКТЫ</small><h2>Монтажные бригады и сервис</h2><p>В Ленино мы установили девять бронзовых полотен с управлением от пульта. В КП Ламанш выбрали пять прозрачных секций, а боковые фронтоны закрыли листовым поликарбонатом.</p><p>При установке нашими бригадами даём 3 года гарантии на конструкцию по договору. Условия для привода и монтажа оговариваем отдельно. Паспорт, инструкции и документы подбираем для конкретной системы. После окончания гарантии мы продолжаем обслуживать установленные системы.</p>${link("warranty.html","Гарантия и обслуживание ↗")}</div></section>` + cta()
 );
 fs.cpSync("node_modules/leaflet/dist","dist/leaf",{recursive:true,filter:f=>!f.endsWith(".map")&&!f.includes("leaflet-src")})
 write("leaf/LICENSE.txt",fs.readFileSync("node_modules/leaflet/LICENSE"))
@@ -338,7 +333,7 @@ page(
 fs.cpSync("assets", "dist/v3.1", { recursive: true, filter: source=>source!=="assets/catalog" });
 fs.mkdirSync("dist/images", { recursive: true });
 fs.cpSync("assets/catalog", "dist/images/catalog", { recursive: true });
-publishExtraProductPages(page, cta);
+publishExtraProductPages(page, catalogPage);
 
 for(const [name,index] of [["manual-case",3],["auto-case",2]]){
   const photo=m.find(item=>item.file===p[index].photos[1]);

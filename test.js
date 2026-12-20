@@ -95,7 +95,7 @@ assert(read("dist/index.html").includes("app.js?v=27"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company','warranty']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
- assert(text.includes('2 года') && !/3 года гарантии/i.test(text),file)
+ assert(/3 года\s+гарантии на конструкци/i.test(text) && !/(?<!\d)2 года\s+гарантии|гарантия составляет 2 года/i.test(text),file)
 }
 assert(!read('dist/projects.html').includes('class="albums"'))
 assert.equal(read('dist/photos.html').match(/data-pics=/g).length,42)
@@ -115,6 +115,7 @@ for(const [slug,route] of Object.entries(catalogRoutes)){
  for(const c of x.cards){
   const product=html.split('data-product-id="'+c.id+'"')[1]?.split('</article>')[0];
   assert(product,c.id);
+  assert(product.includes('src="images/catalog/'+c.id+'.webp"'),c.id);
   const amount=c.glassPrice??((referencePreview||pagesPreview)?c.price:null);
   assert.equal(product.includes(' ₽'),amount!=null,c.id);
   if(amount!=null) assert(product.includes(new Intl.NumberFormat('ru-RU').format(amount)+' ₽'),c.id);
@@ -123,6 +124,33 @@ for(const [slug,route] of Object.entries(catalogRoutes)){
  }
 }
 const offers=JSON.parse(read(process.env.PROMOTIONS_FILE || 'data/promotions.json'));
+const catalogCopy = data("catalog-copy");
+const seasonal = offers.some(x => x.id === "new-year" && x.status === "published");
+assert(!read("dist/index.html").includes("miniHoliday"));
+for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo", "business", "cafe", "manual", "equipment"]) {
+  const html = read(`dist/${route}.html`);
+  const {title, intro} = catalogCopy[route] || source.pages.find(x => x.id === route);
+  assert(html.includes(`<h1>${title}</h1><p>${intro}</p>`), route);
+  assert.match(html, /class="catalogBackdrop" aria-hidden="true"><img src="[^"]+"/, route + " full-bleed catalogue photo");
+  const benefits = html.split('class="catalogBenefits">')[1].split("</ul>")[0];
+  assert.equal(benefits.match(/<li>/g).length, 5, route);
+  const highlights = html.split('class="catalogHighlights">')[1].split("</section>")[0];
+  assert.equal(highlights.match(/<h3>/g).length, 3, route);
+  assert.equal(highlights.includes("Скидка 30%"), seasonal, route);
+  if (seasonal) assert(highlights.includes('href="new-year.html"'), route);
+  const grid = Object.values(catalogRoutes).includes(route);
+  assert.equal(html.includes('id="configurations"'), grid, route);
+  if (grid) {
+    assert(html.includes(`href="${route}.html#configurations"`), route);
+    assert(html.indexOf("Популярные размеры и цены") < html.indexOf("data-product-id="), route);
+    assert(html.lastIndexOf("data-product-id=") < html.indexOf("catalogAdvice"), route);
+  } else {
+    assert(html.includes("Подберите комплектацию под ваш проём"), route);
+    assert(!html.includes("data-product-id="), route);
+  }
+  for (const action of ["Обсудить комплектацию", "Вызвать замерщика", "Расчёт стоимости"])
+    assert(html.includes(`data-request="${action}&#10;${title}"`), route);
+}
 for(const x of offers){
  const isPublic=x.status==='published';
  assert.equal(read('dist/offers.html').includes('data-offer="'+x.id+'"'),isPublic);

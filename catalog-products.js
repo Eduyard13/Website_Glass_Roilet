@@ -1,3 +1,4 @@
+import {catalogLayout} from "./catalog-layout.js";
 import fs from 'node:fs';
 const source = JSON.parse(fs.readFileSync('data/catalog-products.json','utf8'));
 export const referencePreview = process.env.CATALOG_REFERENCE_PREVIEW === '1';
@@ -5,16 +6,9 @@ export const pagesPreview = process.env.GITHUB_ACTIONS==='true' && process.env.G
 
 if (referencePreview && !['127.0.0.1','localhost','[::1]'].includes(new URL(process.env.SITE_URL || 'http://127.0.0.1/').hostname)) throw Error('Reference prices are allowed only in local previews');
 export const catalogRoutes={'na-okna':'windows','na-dveri':'doors','na-dachu':'cottage','v-magazin':'shops',metallicheskie:'standard','v-tualet':'bathroom-shutters',prozrachnye:'shutters',alutech:'alutech-shutters','rolletnye-shkafy':'parking-cabinets',reshetchatye:'grille-shutters','s-fotopechatyu':'printed-shutters','rulonnye-vorota':'rolling-doors',avtomaticheskie:'automatic'};
-const copy={
- 'bathroom-shutters':['Сантехнические рольставни','Подберите экран для ниши с коммуникациями, чтобы сохранить доступ к счётчикам и кранам.'],
- 'alutech-shutters':['Рольставни ALUTECH','Сравните варианты профиля и управления. Наличие комплектующих уточним при расчёте.'],
- 'parking-cabinets':['Роллетные шкафы для паркинга','Компактный способ закрыть нишу для хранения и сохранить свободный проход перед ней.'],
- 'grille-shutters':['Решётчатые рольставни','Решётчатое полотно оставляет витрину видимой, когда вход закрыт.'],
- 'printed-shutters':['Рольставни с фотопечатью','Подберите габариты полотна и обсудите графику для вашего интерьера или витрины.'],
- 'rolling-doors':['Рулонные ворота','Полотно уходит в короб над проёмом, не занимая место перед воротами.']
-};
-export const extraProductPages=Object.keys(copy);
-export const isExtraProductPage=id=>Object.hasOwn(copy,id);
+const copy=JSON.parse(fs.readFileSync("data/catalog-copy.json","utf8"));
+export const extraProductPages=['bathroom-shutters','alutech-shutters','parking-cabinets','grille-shutters','printed-shutters','rolling-doors'];
+export const isExtraProductPage=id=>extraProductPages.includes(id);
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const seen=new Set(), bySlug=new Map();
 for (const x of source){
@@ -36,9 +30,15 @@ function card(x,c,i){
  const req=['Расчёт комплектации',x.title,c.title,...specs.map(([k,v])=>k+': '+v)].map(esc).join('&#10;');
  return `<li><article class="catalogProduct" data-product-id="${c.id}"><figure><img src="images/catalog/${c.id}.webp" alt="${esc(c.title)} — иллюстрация комплектации" width="624" height="480" loading="lazy" decoding="async"><figcaption>Иллюстрация комплектации</figcaption></figure><div class="catalogProductBody"><small class="catalogProductIndex">КОМПЛЕКТАЦИЯ ${String(i+1).padStart(2,'0')}</small><h3>${esc(c.title)}</h3><dl>${specs.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><div class="catalogProductAction"><div class="catalogProductPrice">${price(c)}</div><button type="button" data-request="${req}">Запросить расчёт</button></div></div></article></li>`;
 }
-export function productCatalog(route){
+function productCatalog(route){
  const x=byRoute.get(route);if(!x)return '';
- return `<section id="configurations" class="catalogProducts" aria-labelledby="catalog-products-title"><div class="catalogProductsIntro"><small>GLASS ROLLET　/　КАТАЛОГ</small><h2 id="catalog-products-title">Варианты комплектации</h2><p>Выберите пример для вашего проекта. Размеры, цвет и окончательную стоимость согласуем перед заказом.</p>${referencePreview?'<p class="catalogDraftNote">Предпросмотр. Цены показаны для сверки с источником и не являются ценами Glass Rollet.</p>':''}</div><ul role="list">${x.cards.map((c,i)=>card(x,c,i)).join('')}</ul></section>`;
+ const heading={
+   shops:"Популярные размеры и цены рольставней для магазина",
+   "parking-cabinets":"Популярные размеры и цены роллетных шкафов",
+   "rolling-doors":"Популярные размеры и цены рулонных ворот",
+ }[route] || "Популярные размеры и цены";
+ const product={"parking-cabinets":"роллетные шкафы","rolling-doors":"рулонные ворота"}[route]||"рольставни";
+ return `<section id="configurations" class="catalogProducts" aria-labelledby="catalog-products-title"><div class="catalogProductsIntro"><h2 id="catalog-products-title">${heading}</h2><p>Изготавливаем ${product} по размерам вашего проёма. Ниже — распространённые комплектации для сравнения. Размеры, профиль, управление и стоимость вашего заказа согласуем после замера.</p>${referencePreview?'<p class="catalogDraftNote">Предпросмотр. Цены показаны для сверки с источником и не являются ценами Glass Rollet.</p>':''}</div><ul role="list">${x.cards.map((c,i)=>card(x,c,i)).join('')}</ul></section>`;
 }
 const groups=[
  ['По назначению',['na-okna','na-dveri','na-dachu','v-magazin','v-tualet','rolletnye-shkafy']],
@@ -50,7 +50,22 @@ const label={'na-okna':'На окна','na-dveri':'На двери','na-dachu':'
 const link=(route,title,cl='')=>`<a${cl?' class="'+cl+'"':''} href="${route}.html">${esc(title)}</a>`;
 const menuEntries=slugs=>slugs.map(slug=>link(catalogRoutes[slug],label[slug])).join('');
 export function catalogMenu(){return groups.map(([title,slugs],i)=>`<div><small>${title}</small>${menuEntries(slugs)}${i===2?more.map(v=>link(...v)).join(''):''}</div>`).join('')+link('catalog','Весь каталог →','shortcut')+link('terrace','Для террасы →','shortcut')+link('business','Для бизнеса →','shortcut');}
-export function catalogIndex(){return `<section class="catalogJump" aria-labelledby="catalog-jump-title"><small>GLASS ROLLET　/　ЛИНЕЙКА</small><h2 id="catalog-jump-title">Выберите категорию</h2><div>${groups.map(([title,slugs])=>`<div><h3>${title}</h3>${menuEntries(slugs)}</div>`).join('')}</div></section>`;}
-export function publishExtraProductPages(page,cta){
- for(const [id,[title,intro]] of Object.entries(copy))page(id,title,intro,`<div class="catalogLanding"><section><small>${link('catalog','КАТАЛОГ')}　/　GLASS ROLLET</small><h1>${title}</h1><p>${intro}</p></section></div>${productCatalog(id)}${cta(id)}`);
+function catalogIndex(){return `<div>${groups.map(([title,slugs])=>`<div><h3>${title}</h3>${menuEntries(slugs)}</div>`).join('')}</div>`;}
+export const categoryMeasure=id=>`<button data-request="Вызвать замерщика&#10;${copy[id].title}">Вызвать замерщика</button>`;
+export function renderCatalog(id,options){
+ const content=copy[id]||options.editorial;
+ const category=byRoute.get(id);
+ const fallback=category?'images/catalog/'+category.cards[0].id+'.webp':'v3.1/01-1.webp';
+ return catalogLayout(id,content,{
+   ...options,
+   image:options.image||`<img src="${fallback}" alt="" fetchpriority="high">`,
+   index:id==='catalog'?catalogIndex():'',
+   products:productCatalog(id)
+ });
+}
+export function publishExtraProductPages(page,catalogPage){
+ for(const id of extraProductPages){
+   const {title,intro}=copy[id];
+   page(id,title,intro,catalogPage(id));
+ }
 }

@@ -3469,3 +3469,38 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
  #home-hero .showroomHeroActions .btn:first-child{font-weight:750;min-height:50px}
  #home-hero .showroomHeroPhoto,#home-hero:before{height:clamp(235px,66vw,375px)}
 }
+
+/* Home project demonstrations */
+.grExhibit{background:#f8f6ef;color:#10383b;padding:clamp(28px,4vw,62px) 0 0;margin-top:clamp(30px,4vw,64px);border-top:1px solid #d5c4aa;box-shadow:0 0 0 100vmax #f8f6ef;clip-path:inset(0 -100vmax)}
+.grIntro{text-align:center;margin:0 auto clamp(28px,3vw,48px)}
+.grExhibit small{font:650 11px/1.5 Inter,Arial,sans-serif;letter-spacing:.14em;color:#87623d}
+.grIntro h2{font:650 clamp(32px,3.8vw,60px)/1.08 Manrope,Arial,sans-serif;letter-spacing:-.05em;color:#10383b;margin:14px auto;text-wrap:balance}
+.grIntro p,.grDemo p{color:#516562;font:400 clamp(15px,1.15vw,18px)/1.55 Inter,Arial,sans-serif;margin:0;text-wrap:balance}
+.grPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,48px)}
+.grDemo{min-width:0}
+.grDemo h3{font:650 clamp(22px,2.1vw,34px)/1.2 Manrope,Arial,sans-serif;color:#10383b;letter-spacing:-.035em;margin:8px 0 18px}
+.grFrame{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:7px;background:#10383b}
+.grFrame :is(img,video){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.grFrame video{cursor:pointer}
+.grFrame video:fullscreen{object-fit:contain}
+.grFrame [data-raised]{transition:opacity .55s ease}
+.grFrame [data-raised][aria-hidden=true]{opacity:0}
+.grBar{display:flex;position:relative;align-items:center;margin:14px 0 12px;border:1px solid #cbbba1;background:#fffdf7;border-radius:8px;padding:4px;height:56px;gap:4px}
+.grExhibit .grBar button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:0 9px;min-height:44px;background:transparent;border:0;color:#10383b;border-radius:5px;font:650 clamp(13px,1.1vw,16px)/1.2 Inter,Arial,sans-serif;cursor:pointer}
+.grBar button:focus-visible{outline:2px solid #b18043;outline-offset:1px}
+.grSwitch:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 6px);background:#10383b;border-radius:5px;transition:transform .35s ease}
+.grSwitch:has([data-home-compare="open"][aria-pressed=true]):before{transform:translateX(calc(100% + 4px))}
+.grSwitch button{position:relative;flex:1;transition:color .25s}
+.grExhibit .grSwitch button[aria-pressed=true]{color:white}
+.grPlayer svg{width:20px;height:20px;flex:none}
+.grPlayer [data-gr-play] svg{fill:currentColor}
+.grExhibit .grPlayer button:hover{background:#eee9de}
+.grPlayer time{font:600 13px Inter,Arial,sans-serif;color:#86613b;font-variant-numeric:tabular-nums;margin-right:auto}
+.grPlayer .grWaves,.grPlayer .audible .grMute{display:none}
+.grPlayer .audible .grWaves{display:block}
+.grSeal{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center;border-top:1px solid #d5c4aa;margin-top:30px;padding:22px 0;color:#805b36;font:550 14px/1.5 Inter,Arial,sans-serif}
+.grSeal:before{content:"✓";border:1px solid currentColor;border-radius:50%;width:21px;line-height:19px;flex:none}
+@media(max-width:760px){.grPair{grid-template-columns:1fr;gap:34px}.grDemo h3{margin-bottom:13px}.grExhibit small{font-size:10px}.grSeal{font-size:13px}.grExhibit .grPlayer button{padding:0 6px;gap:5px}.grBar{gap:2px}}
+@media(prefers-reduced-motion:no-preference){.grVisible .grDemo{animation:grRise .65s ease-out both}}
+@keyframes grRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.grFrame [data-raised],.grSwitch:before,.grSwitch button{transition:none}}

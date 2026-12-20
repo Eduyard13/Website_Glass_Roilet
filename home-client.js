@@ -15,13 +15,7 @@ export function mountHome(ask){
   filters.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
   cards.forEach(x=>x.hidden=selected!=='all'&&x.dataset.homeCategory!==selected);
  });
- const compare=$('[data-home-compare-image]');
- all('[data-home-compare]').forEach(b=>b.onclick=()=>{
-  const open=b.dataset.homeCompare==='open';
-  compare.src='v3.1/28-'+(open?'2':'1')+'.webp';
-  compare.alt='Прозрачные рольставни '+(open?'подняты':'опущены')+' на крыльце кирпичного коттеджа';
-  all('[data-home-compare]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
- });
+ mountExhibit(root.querySelector('.grExhibit'));
  const poster=$('[data-home-studio-poster]'),live=$('[data-home-studio-live]'),loading=$('[data-home-studio-loading]');
  let started=false;
  async function startStudio(){
@@ -122,4 +116,66 @@ export function mountHomeOffer(){
  }
  new MutationObserver(()=>{if(ribbon.hidden===dialog.isConnected)sync()}).observe(ribbon,{attributes:true,attributeFilter:['hidden']});
  sync();
+}
+
+function mountExhibit(section){
+ if(!section)return;
+ const get=q=>section.querySelector(q);
+ const raised=get('[data-raised]'),closed=get('[data-home-compare-image]');
+ const tabs=section.querySelectorAll('[data-home-compare]');
+ for(const tab of tabs)tab.onclick=()=>{
+  const open=tab.dataset.homeCompare==='open';
+  raised.setAttribute('aria-hidden',String(!open));
+  closed.setAttribute('aria-hidden',String(open));
+  tabs.forEach(b=>b.setAttribute('aria-pressed',String(b===tab)));
+ };
+ const video=get('video'),play=get('[data-gr-play]'),sound=get('[data-gr-sound]'),full=get('[data-gr-full]');
+ let hold=false,inView=false;
+ video.muted=true;
+ video.controls=false;
+ get('.grPlayer').hidden=false;
+ function update(){
+  const paused=video.paused;
+  play.querySelector('span').textContent=paused?'Смотреть видео':'Пауза';
+  play.querySelector('path').setAttribute('d',paused?'M6 3v18l15-9z':'M5 4h5v16H5zM14 4h5v16h-5z');
+  sound.setAttribute('aria-label',video.muted?'Включить звук':'Выключить звук');
+  sound.classList.toggle('audible',!video.muted);
+  if(Number.isFinite(video.duration)){
+   const sec=Math.ceil(video.duration);
+   get('time').textContent=[Math.floor(sec/60),sec%60].map(n=>String(n).padStart(2,'0')).join(':');
+  }
+ }
+ for(const event of ['play','pause','volumechange','loadedmetadata'])video.addEventListener(event,update);
+ video.onended=()=>{hold=true;update()};
+ const start=()=>video.play().catch(update);
+ play.onclick=video.onclick=()=>{
+  hold=!video.paused;
+  if(hold)video.pause();else start();
+ };
+ sound.onclick=()=>{video.muted=!video.muted;update()};
+ full.hidden=!(video.requestFullscreen||video.webkitEnterFullscreen);
+ full.onclick=async()=>{
+  video.controls=true;
+  try{if(video.requestFullscreen)await video.requestFullscreen();else video.webkitEnterFullscreen()}
+  catch{video.controls=true}
+ };
+ document.addEventListener('fullscreenchange',()=>{video.controls=document.fullscreenElement===video});
+ video.addEventListener('webkitendfullscreen',()=>{video.controls=false});
+ update();
+ function sync(){
+  if(!inView||document.hidden){video.pause();return}
+  if(!hold&&video.paused){video.muted=true;start()}
+ }
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(([entry])=>{
+   inView=entry.isIntersecting&&entry.intersectionRatio>=.3;
+   sync();
+  },{threshold:[0,.3]});
+  observer.observe(video);
+  document.addEventListener('visibilitychange',sync);
+  const reveal=new IntersectionObserver(([entry])=>{
+   if(entry.isIntersecting){section.classList.add('grVisible');reveal.disconnect()}
+  });
+  reveal.observe(section);
+ }
 }

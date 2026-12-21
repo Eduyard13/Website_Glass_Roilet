@@ -233,7 +233,7 @@ const photos = (arr, a) =>
     )
     .join("");
 const albums=read("albums"), kinds=['Террасы','Беседки и павильоны','Веранды','Крыльца','Классические рольставни','Загородные дома','Навесы']
-const categories=[[1,5,8,10,14,17,20,22,24,25,30,33,36,37],[4,9,15,21],[3,7,11,12,18,19,23,26,27,29,34],[13,28],[31,32,35],[2,16],[6]]
+const categories=[[1,5,8,10,14,17,20,22,24,25,30,33,36,37],[4,9,15,21],[3,7,11,12,18,19,23,26,28,29,34],[13],[31,32,35],[2,16,27],[6]]
 fs.cpSync('portfolio','dist/v3.1',{recursive:true})
 fs.copyFileSync('showcase.js','dist/showcase.js')
 fs.copyFileSync('showcase.css','dist/showcase.css')
@@ -242,7 +242,7 @@ for(const a of albums) await sharp('portfolio/'+a.pics[0]).resize({width:740,hei
 const views=[[1,3],[1,2,3,0],[1,3,0],[0,1,3],[0,2],[1,0,3]]
 p.forEach(({name,photos},i)=>{
  const pics=views[i].map(j=>'../'+m.find(x=>x.file===photos[j]).src)
- if(i===0)Object.assign(albums[15],{name:'Деревня Ленино · Прозрачные рольставни',pics:[...albums[15].pics,...pics],caseId:i})
+ if(i===0)Object.assign(albums[15],{name:'Прозрачные рольставни для коттеджа в деревне Ленино',pics:[...albums[15].pics,...pics],caseId:i})
  else {
    const n=albums.push({name,pics,caseId:i})
    categories[5].push(n)

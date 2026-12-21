@@ -230,6 +230,18 @@ for(const [n,title] of Object.entries(confirmed)){
  for(const route of ['projects','photos'])assert(read('dist/'+route+'.html').includes(title),route+title);
 }
 assert(read('dist/videos.html').includes(confirmed[3]));
+const photoObjects=JSON.parse(read("dist/photos.html").match(/<script type="application\/json" id="grData">(.*?)<\/script>/s)[1]);
+const videoObjects=JSON.parse(read("dist/videos.html").match(/<script type="application\/json" id="grData">(.*?)<\/script>/s)[1]);
+assert.equal(photoObjects.length,42);
+assert.equal(videoObjects.length,32);
+for (const [i,album] of data("albums").entries()) assert.equal(photoObjects[i].name,album.name);
+for (const video of videoObjects) if(video.album!=null) assert(video.name.startsWith(photoObjects[video.album].name),video.name);
+for(const file of pages){
+ const body=read("dist/"+file);
+ const matches=[...body.matchAll(/<script type="application\/json" data-work-data>(.*?)<\/script>/gs)];
+ for(const m of matches)for(const card of JSON.parse(m[1]))if(card.id.startsWith("album-"))assert.equal(card.title,data("albums")[Number(card.id.slice(6))-1].name,file);
+}
+
 for(const file of pages)assert(!/Бревенчатый дом в вечернем свете|Павильон у леса|Садовый павильон с дорожкой|Крытая площадка с подсветкой|Вечер в бревенчатом доме/.test(read('dist/'+file)),file);
 const homePerks=homepage.match(/<ul class="showroomPerks"[^>]*>.*?<\/ul>/s)?.[0];
 assert(homePerks);

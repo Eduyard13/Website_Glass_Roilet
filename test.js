@@ -532,11 +532,19 @@ for(const part of ['clear','brush','bottom','shaft']){
 }
 for(const file of pages){
  const source=read('dist/'+file);
- const count=(source.match(/data-passport-profile="(?:clear|brush|bottom|shaft|foam|extruded)"|data-company-tech=/g)||[]).length;
+ const count=(source.match(/data-passport-profile="(?:clear|brush|bottom|shaft|foam|extruded|motor)"|data-company-tech=/g)||[]).length;
  assert.equal(source.split('class="grPart"').length-1,count,file);
  assert.equal((source.match(/class="grMore" type="button"/g)||[]).length,count,file+" native detail buttons");
  assert.equal((source.match(/<strong class="grBenefit">/g)||[]).length,count,file+" marketing accents");
- if(count)assert(source.includes('engineering/parts.css?v=2')&&source.includes('engineering/detail.js?v=2'),file);
+ const motor=source.includes('data-passport-profile="motor"');
+ if(count)assert(source.includes('engineering/parts.css?v=2')&&source.includes('engineering/detail.js?v='+(motor?3:2)),file);
+ if(motor){
+  assert(source.includes('id="electric-drive"')&&source.includes('engineering/motor.css'),file);
+  for(const suffix of ['.webp','-hd.webp','.mp4']){
+   const asset='engineering/motor'+suffix;
+   assert(source.includes(asset)&&fs.statSync('dist/'+asset).size>500,file+asset);
+  }
+ }
 }
 if(process.env.GITHUB_ACTIONS==='true'&&fs.existsSync('/usr/bin/google-chrome')){
  const {checkParts}=await import('./tools/check-parts.js');

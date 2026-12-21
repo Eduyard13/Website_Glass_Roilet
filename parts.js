@@ -1,5 +1,7 @@
 // Endpoints on a 1200 x 900 canvas, projected from the Blender scene.
 const details={
+ motor:['Электропривод','Автоматизация','Комфорт управления одним нажатием',[
+ ['Трубчатый электропривод',485,199,390,64],['Приводное колесо',762,230,830,76],['Намоточный вал',809,270,984,365],['Полотно',530,484,332,555]]],
  foam:['Пенонаполненный профиль','Комфорт','Лёгкость в каждом движении',[
  ['Алюминиевая оболочка',246,604,94,652],['Пенонаполнитель',360,413,114,311],['Зацеп ламелей',684,574,1040,737],['Защитное покрытие',716,236,1040,104]]],
  extruded:['Экструдированный профиль','Прочность','Прочность в каждой детали',[
@@ -19,6 +21,12 @@ function marker([label,x,y,a,b],i){
 }
 export function partView(key){
  const [title,,,labels]=details[key];
+ if(key==='motor')return `<button type="button" class="grPart" aria-haspopup="dialog" aria-label="Показать работу электропривода" data-large="engineering/motor-hd.webp" data-motor="engineering/motor.mp4"><img src="engineering/motor.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Трубчатый электропривод внутри вала рольставни в разрезе"><span>▶　В движении</span></button>
+ <template><dialog class="grDetail motorDetail" aria-label="Электропривод"><div class="grBar"><strong>Электропривод</strong><button type="button" aria-label="Закрыть разрез">×</button></div>
+ <div class="grScene"><svg viewBox="0 0 1200 675" aria-hidden="true">${labels.map(marker).join('')}</svg></div>
+ <button type="button" class="motorToggle">▶　Показать движение</button>
+ <ol>${labels.map(([label])=>`<li>${label}</li>`).join('')}</ol>
+ <p>Часть короба и вала условно снята. Корпус привода закреплён на опоре. Приводное колесо вращает вал, и полотно наматывается на него. При обратном вращении полотно опускается.</p></dialog></template>`;
  return `<button type="button" class="grPart" aria-haspopup="dialog" aria-label="Рассмотреть конструкцию — ${title}" data-large="engineering/${key}-hd.webp"><img src="engineering/${key}.webp" width="1200" height="900" loading="lazy" decoding="async" alt="${title} — ${labels.map(l=>l[0].toLowerCase()).join(', ')}"></button>
  <template><dialog class="grDetail" aria-label="${title}"><div class="grBar"><strong>${title}</strong><button type="button" aria-label="Закрыть разрез">×</button></div><div class="grScene"><svg viewBox="0 0 1200 900" aria-hidden="true">${labels.map(marker).join('')}</svg></div>
  <ol>${labels.map(([label])=>`<li>${label}</li>`).join('')}</ol><p>${key==='foam'||key==='extruded'?'Часть наружной стенки условно снята, чтобы показать устройство ламели. Форма профиля зависит от серии.':key==='shaft'?'При подъёме гибкие соединения поворачиваются, а прозрачные секции остаются плоскими. Форма витков показана условно.':'Показан пример устройства прозрачных рольставней. Комплектация зависит от проекта.'}</p></dialog></template>`;

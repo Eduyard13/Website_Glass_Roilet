@@ -12,5 +12,38 @@ for (const trigger of document.querySelectorAll('button.grCut,button.grPart')) {
   modal.addEventListener('close',()=>{modal.remove();active.focus({preventScroll:true})},{once:true});
   document.body.append(modal);
   modal.showModal();
+  if(trigger.dataset.motor){
+   const play=modal.querySelector('.motorToggle');
+   const scene=modal.querySelector('.grScene');
+   let current;
+   function stop(retry=false){
+    const movie=current;
+    current=null;
+    if(movie){
+     movie.pause();
+     movie.remove();
+     movie.removeAttribute('src');
+     movie.load();
+    }
+    play.textContent=retry?'↻　Повторить':'▶　Показать движение';
+   }
+   function start(){
+    const movie=current=document.createElement('video');
+    movie.muted=true;
+    movie.playsInline=true;
+    movie.setAttribute('aria-label','Вращение вала, подъём и опускание полотна');
+    movie.onplaying=()=>{if(current===movie)scene.append(movie)};
+    movie.onended=()=>{if(current===movie)stop()};
+    const fail=()=>{if(current===movie)stop(true)};
+    movie.onerror=fail;
+    movie.src=trigger.dataset.motor;
+    play.textContent='Ⅱ　Остановить';
+    movie.play().catch(fail);
+   }
+   play.onclick=()=>current?stop():start();
+   modal.addEventListener('close',()=>stop(),{once:true});
+   if(active===trigger && event.target.closest('button')===trigger)start();
+  }
+
  });
 }

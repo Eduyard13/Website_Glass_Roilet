@@ -1,0 +1,15 @@
+#electric-drive{scroll-margin-top:135px}
+#electric-drive .grPart span,.motorDetail .motorToggle{
+ background:#103c3d;color:#fff9ed;border:1px solid #d5b987;border-radius:28px;
+ font:600 14px/1.3 Inter,sans-serif;padding:11px 16px;cursor:pointer
+}
+#electric-drive .grPart span{position:absolute;bottom:10px;left:10px}
+.motorDetail .grScene{width:min(100%,108vh);aspect-ratio:16/9;overflow:hidden;border-radius:10px}
+.motorDetail .grScene :is(img,video){width:100%;height:100%;aspect-ratio:16/9;object-fit:contain;display:block}
+.motorDetail .grScene video{position:absolute;inset:0}
+.motorDetail .motorToggle{display:block;margin:14px auto 0;min-height:44px}
+.motorDetail .motorToggle:focus-visible{outline:3px solid #ae8252;outline-offset:3px}
+.motorDetail .motorToggle:hover{background:#215858}
+.motorDetail .grScene:has(video) svg{visibility:hidden}
+.motorDetail .grScene:has(video) img{visibility:hidden}
+@media(max-width:600px){.motorDetail .grScene{width:100%}.motorDetail ol{font-size:14px}.motorDetail p{font-size:14px}}

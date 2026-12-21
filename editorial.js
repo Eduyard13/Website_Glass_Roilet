@@ -2,7 +2,7 @@ import {renderHome} from "./home-layout.js";
 import fs from "node:fs";
 import {operator,consentLabel} from "./legal-content.js";
 import {renderServicePage} from "./services-layout.js";
-import {catalogMenu,isExtraProductPage,renderCatalog,referencePreview} from "./catalog-products.js";
+import {catalogMenu,isExtraProductPage,renderCatalog,referencePreview,retiredCatalogTargets} from "./catalog-products.js";
 const data = JSON.parse(
   fs.readFileSync(process.env.CONTENT_FILE || "data/editorial.json", "utf8"),
 );
@@ -71,7 +71,7 @@ const home = group("terrace veranda gazebo cottage windows doors"),
   about = group("production warranty reviews");
 export const serviceTargets={measure:"services.html#measure",fabrication:"services.html#fabrication",installation:"services.html#installation",service:"services.html#repair"};
 export const companyTargets={production:"company.html#production",warranty:"company.html#warranty",reviews:"company.html#trust"};
-export const legacyTargets={...serviceTargets,...companyTargets};
+export const legacyTargets={...serviceTargets,...companyTargets,...retiredCatalogTargets};
 
 const destination = (x) =>
   work.includes(x) || x?.id==="fabrication" ? "services" : about.includes(x) ? "company" : "catalog";
@@ -140,7 +140,7 @@ const addresses = [];
 export function meta(id, title, desc) {
   const x = by(id),
     up = parent(id),
-    canonical = location(Object.hasOwn(serviceTargets,id)?"services":Object.hasOwn(companyTargets,id)?"company":id);
+    canonical = location(Object.hasOwn(serviceTargets,id)?"services":Object.hasOwn(companyTargets,id)?"company":Object.hasOwn(retiredCatalogTargets,id)?retiredCatalogTargets[id].replace(/\.html$/,""):id);
   if (id !== "404" && !Object.hasOwn(legacyTargets,id) && (!promotions.includes(x) || live.includes(x)))
     addresses.push(canonical);
   const path = [

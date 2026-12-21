@@ -3,14 +3,14 @@ import {pricePages,gridAmount,catalogPriceGrid} from "./catalog-price.js";
 import {catalogQuoteResult,specialtyCatalog} from "./catalog-calculator.js";
 import {metalQuote,previewDeduction} from "./catalog-rates.js";
 import fs from "node:fs";
-import {catalogRoutes,extraProductPages,referencePreview,pagesPreview} from "./catalog-products.js";
+import {catalogRoutes,extraProductPages,retiredCatalogTargets,referencePreview,pagesPreview} from "./catalog-products.js";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 const read = (n) => fs.readFileSync(n, "utf8");
 const data = (n) => JSON.parse(read("data/" + n + ".json"));
 const pages = fs.readdirSync("dist").filter((n) => n.endsWith(".html"));
 const source = JSON.parse(read(process.env.CONTENT_FILE || 'data/editorial.json'));
-assert.equal(pages.length, 22 + extraProductPages.length + source.pages.length + source.posts.length + JSON.parse(read(process.env.PROMOTIONS_FILE || 'data/promotions.json')).filter(x=>x.status==='published').length);
+assert.equal(pages.length, 22 + extraProductPages.length + Object.keys(retiredCatalogTargets).length + source.pages.length + source.posts.length + JSON.parse(read(process.env.PROMOTIONS_FILE || 'data/promotions.json')).filter(x=>x.status==='published').length);
 const titles = new Set();
 for (const file of pages) {
   const html = read("dist/" + file);
@@ -86,6 +86,16 @@ for(const route of ["installation","service"]){
 }
 const companyLinks={production:"company.html#production",warranty:"company.html#warranty",reviews:"company.html#trust"};
 const company=read("dist/company.html");
+const retired=read("dist/alutech-shutters.html");
+assert(retired.includes('http-equiv="refresh" content="0;url=standard.html"'));
+assert(retired.includes('rel="canonical" href="'+(process.env.SITE_URL?.replace(/\/?$/,"/")||"https://eduyard13.github.io/Website_Glass_Roilet/")+'standard.html"'));
+assert(retired.includes("noindex,nofollow")&&!retired.includes("data-product-id=")&&!retired.includes("catalogPassport"));
+assert(!read("dist/sitemap.xml").includes("alutech-shutters.html"));
+for(const file of pages)assert(!read("dist/"+file).includes('href="alutech-shutters.html"'),file);
+assert.equal(Object.keys(catalogRoutes).length,12);
+assert.equal(data("catalog-products").filter(x=>Object.hasOwn(catalogRoutes,x.slug)).reduce((n,x)=>n+x.cards.length,0),72);
+const brands=company.split('id="company-components"')[1].split('</section>')[0];
+for(const brand of ["ALUTECH","Somfy","TUBE","Nero Electronics"])assert(brands.includes('<strong>'+brand+'</strong>'),brand);
 for(const [id,target] of Object.entries(companyLinks)){
  const alias=read("dist/"+id+".html");
  assert(alias.includes(`http-equiv="refresh" content="0;url=${target}"`),id);
@@ -116,7 +126,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=65')&&svc.includes('app.js?v=44'));
+assert(svc.includes('style.css?v=66')&&svc.includes('app.js?v=44'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");

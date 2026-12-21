@@ -1,14 +1,16 @@
 import {catalogQuoteConfig,renderCatalogCalculator,specialtyCatalog} from "./catalog-calculator.js";
 import {catalogLayout} from "./catalog-layout.js";
 import fs from 'node:fs';
-const source = JSON.parse(fs.readFileSync('data/catalog-products.json','utf8'));
+// Preserve the original product research, but exclude the retired brand-only category.
+const source = JSON.parse(fs.readFileSync('data/catalog-products.json','utf8')).filter(x=>x.slug!=='alutech');
+export const retiredCatalogTargets={'alutech-shutters':'standard.html'};
 export const referencePreview = process.env.CATALOG_REFERENCE_PREVIEW === '1';
 export const pagesPreview = process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_REPOSITORY?.toLowerCase()==='eduyard13/website_glass_roilet' && process.env.GITHUB_REF==='refs/heads/main' && !process.env.SITE_URL;
 
 if (referencePreview && !['127.0.0.1','localhost','[::1]'].includes(new URL(process.env.SITE_URL || 'http://127.0.0.1/').hostname)) throw Error('Reference prices are allowed only in local previews');
-export const catalogRoutes={'na-okna':'windows','na-dveri':'doors','na-dachu':'cottage','v-magazin':'shops',metallicheskie:'standard','v-tualet':'bathroom-shutters',prozrachnye:'shutters',alutech:'alutech-shutters','rolletnye-shkafy':'parking-cabinets',reshetchatye:'grille-shutters','s-fotopechatyu':'printed-shutters','rulonnye-vorota':'rolling-doors',avtomaticheskie:'automatic'};
+export const catalogRoutes={'na-okna':'windows','na-dveri':'doors','na-dachu':'cottage','v-magazin':'shops',metallicheskie:'standard','v-tualet':'bathroom-shutters',prozrachnye:'shutters','rolletnye-shkafy':'parking-cabinets',reshetchatye:'grille-shutters','s-fotopechatyu':'printed-shutters','rulonnye-vorota':'rolling-doors',avtomaticheskie:'automatic'};
 const copy=JSON.parse(fs.readFileSync("data/catalog-copy.json","utf8"));
-export const extraProductPages=['bathroom-shutters','alutech-shutters','parking-cabinets','grille-shutters','printed-shutters','rolling-doors'];
+export const extraProductPages=['bathroom-shutters','parking-cabinets','grille-shutters','printed-shutters','rolling-doors'];
 export const isExtraProductPage=id=>extraProductPages.includes(id);
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const seen=new Set(), bySlug=new Map();
@@ -47,11 +49,11 @@ function productCatalog(route){
 }
 const groups=[
  ['По назначению',['na-okna','na-dveri','na-dachu','v-magazin','v-tualet','rolletnye-shkafy']],
- ['По типу полотна',['prozrachnye','metallicheskie','reshetchatye','s-fotopechatyu','alutech']],
+ ['По типу полотна',['prozrachnye','metallicheskie','reshetchatye','s-fotopechatyu']],
  ['Ворота, управление и сервис',['rulonnye-vorota','avtomaticheskie']]
 ];
 const more=[['manual','Ручное управление'],['equipment','Комплектация'],['installation','Установка'],['service','Ремонт и сервис']];
-const label={'na-okna':'На окна','na-dveri':'На двери','na-dachu':'На дачу','v-magazin':'В магазин','v-tualet':'В санузел','rolletnye-shkafy':'Шкафы для паркинга',prozrachnye:'Прозрачные',metallicheskie:'Металлические',reshetchatye:'Решётчатые','s-fotopechatyu':'С фотопечатью',alutech:'ALUTECH','rulonnye-vorota':'Рулонные ворота',avtomaticheskie:'Автоматические'};
+const label={'na-okna':'На окна','na-dveri':'На двери','na-dachu':'На дачу','v-magazin':'В магазин','v-tualet':'В санузел','rolletnye-shkafy':'Шкафы для паркинга',prozrachnye:'Прозрачные',metallicheskie:'Металлические',reshetchatye:'Решётчатые','s-fotopechatyu':'С фотопечатью','rulonnye-vorota':'Рулонные ворота',avtomaticheskie:'Автоматические'};
 const link=(route,title,cl='')=>`<a${cl?' class="'+cl+'"':''} href="${route}.html">${esc(title)}</a>`;
 const menuEntries=slugs=>slugs.map(slug=>link(catalogRoutes[slug],label[slug])).join('');
 export function catalogMenu(){return groups.map(([title,slugs],i)=>`<div><small>${title}</small>${menuEntries(slugs)}${i===2?more.map(v=>link(...v)).join(''):''}</div>`).join('')+link('catalog','Весь каталог →','shortcut')+link('terrace','Для террасы →','shortcut')+link('business','Для бизнеса →','shortcut');}
@@ -80,6 +82,9 @@ export function renderCatalog(id,options){
  });
 }
 export function publishExtraProductPages(page,catalogPage){
+ for(const [id,target] of Object.entries(retiredCatalogTargets)){
+   page(id,"Рольставни из комплектующих ALUTECH","Техническая информация и комплектации доступны в разделе классических рольставней.",`<section><h1>Классические рольставни</h1><p>Выберите конструкцию по назначению и параметрам проёма.</p><a class="btn" href="${target}">Перейти в каталог</a><p><a href="company.html#company-components">О наших комплектующих</a></p></section>`);
+ }
  for(const id of extraProductPages){
    const {title,intro}=copy[id];
    page(id,title,intro,catalogPage(id));

@@ -269,7 +269,7 @@ const recommendations = {
   ],
   "rolling-doors": [
     "automatic",
-    "alutech-shutters",
+    "equipment",
     "standard"
   ]
 };

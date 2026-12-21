@@ -235,7 +235,11 @@ export function createView(root,config,fallback){
  function render(now){
   frame=0;if(!model||!canvas.clientWidth||!canvas.clientHeight||dead)return;
   if(animation){
-   const f=Math.min(1,(now-animation.t)/animation.ms);
+   // Start on the first rendered frame. Slow GPUs and background tabs must
+   // not consume the entire stroke between two visible frames.
+   animation.elapsed+=clamp(now-(animation.last??now),0,80);
+   animation.last=now;
+   const f=Math.min(1,animation.elapsed/animation.ms);
    open=T.MathUtils.lerp(animation.start,animation.end,(1-Math.cos(f*Math.PI))/2);
    if(f>=1)animation=null;else invalidate();
   }
@@ -324,8 +328,8 @@ export function createView(root,config,fallback){
   if(animation)animation=null;
   else{
    const end=open>.99?0:1;
-   if(reduced.matches)open=end;
-   else animation={start:open,end,t:performance.now(),ms:Math.max(300,Math.abs(end-open)*2600)};
+   // Explicit playback is available even when automatic motion is off.
+   animation={start:open,end,elapsed:0,ms:Math.max(300,Math.abs(end-open)*3400)};
   }
   invalidate();
  };

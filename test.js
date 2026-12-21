@@ -485,7 +485,9 @@ for(const file of pages){
  const source=read('dist/'+file);
  const count=(source.match(/data-passport-profile="(?:clear|brush|bottom|shaft)"|data-company-tech=/g)||[]).length;
  assert.equal(source.split('class="grPart"').length-1,count,file);
- if(count)assert(source.includes('engineering/parts.css')&&source.includes('engineering/detail.js'),file);
+ assert.equal((source.match(/class="grMore" type="button"/g)||[]).length,count,file+" native detail buttons");
+ assert.equal((source.match(/<strong class="grBenefit">/g)||[]).length,count,file+" marketing accents");
+ if(count)assert(source.includes('engineering/parts.css?v=2')&&source.includes('engineering/detail.js?v=2'),file);
 }
 if(process.env.GITHUB_ACTIONS==='true'&&fs.existsSync('/usr/bin/google-chrome')){
  const {checkParts}=await import('./tools/check-parts.js');

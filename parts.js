@@ -19,7 +19,12 @@ export function partView(key){
  <template><dialog class="grDetail" aria-label="${title}"><div class="grBar"><strong>${title}</strong><button type="button" aria-label="Закрыть разрез">×</button></div><div class="grScene"><svg viewBox="0 0 1200 900" aria-hidden="true">${labels.map(marker).join('')}</svg></div>
  <ol>${labels.map(([label])=>`<li>${label}</li>`).join('')}</ol><p>${key==='shaft'?'При подъёме гибкие соединения поворачиваются, а прозрачные секции остаются плоскими. Форма витков показана условно.':'Показан пример устройства прозрачных рольставней. Комплектация зависит от проекта.'}</p></dialog></template>`;
 }
-export function partCard([key,title,desc],i){
+// Shared, accessible copy and action for the engineering visual on every page.
+export const hasPartView=key=>Object.hasOwn(details,key);
+export function partCopy(key,title,desc,{index,usage,heading='h3'}={}){
  const [,category,benefit]=details[key];
- return `<article data-company-tech="${key}">${partView(key)}<div><small>0${i+1} / ${category.toUpperCase()}</small><h3>${title}</h3><span class="grBenefit">${benefit}</span><p>${desc}</p><span class="grMore" aria-hidden="true">Рассмотреть конструкцию ↗</span></div></article>`;
+ return `<div class="grPartCopy"><small class="grPartCategory">${index===undefined?'':`0${index+1} / `}${category.toUpperCase()}</small><${heading} class="grPartTitle">${title}</${heading}><strong class="grBenefit">${benefit}</strong><p class="grPartDescription">${desc}</p>${usage?`<div class="grPartUsage"><small>Где применяем</small><p>${usage}</p></div>`:''}<button class="grMore" type="button" aria-haspopup="dialog" aria-label="Рассмотреть конструкцию — ${title}"><span>Рассмотреть конструкцию</span><span class="grMoreArrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></span></button></div>`;
+}
+export function partCard([key,title,desc],i){
+ return `<article data-company-tech="${key}">${partView(key)}${partCopy(key,title,desc,{index:i})}</article>`;
 }

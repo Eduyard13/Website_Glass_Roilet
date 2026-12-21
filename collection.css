@@ -28,7 +28,25 @@
 .grTile i{right:auto;left:17px;font-size:21px;padding:0;display:grid;place-items:center;width:45px;height:45px}
 .grTile>img,.grTile>video{transition:opacity .55s,transform .9s}.grTile>.grPeek{opacity:0;z-index:-2}.grTile>.grPeek.ready{opacity:1}.grTile>.ready+img{opacity:0}
 .gr .grTile[hidden]{display:none}
-.cin #collection{background:#0b2022;color:white}.art #collection{background:#e9e5dc}
+/* Architectural finish: only the video collection, never its media or playback. */
+.cin #collection{
+ background-color:#285553;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 410' fill='none' stroke='%23dfbf98' stroke-opacity='.20'%3E%3Cpath d='M5 410V151L350 24L633 135V410M5 169L350 42L633 153M350 24V410M342 45V410M358 45V410M170 108V410M492 98V410M5 183L350 56L633 167M5 197L350 75L633 182M5 211L350 94L633 197M5 225L350 113L633 212M5 239L350 132L633 227M5 253L350 151L633 242M5 267L350 170L633 257M5 281L350 189L633 272M5 295L350 208L633 287M5 309L350 227L633 302M5 323L350 246L633 317M5 337L350 265L633 332M5 351L350 284L633 347M5 365L350 303L633 362M5 379L350 322L633 377M5 393L350 341L633 392M5 407L350 360L633 407M5 421L350 379L633 422M5 435L350 398L633 437'/%3E%3C/svg%3E"),
+  repeating-linear-gradient(120deg,transparent 0 76px,#dfbf980b 77px,transparent 78px),
+  radial-gradient(ellipse at 92% 0%,#63918566 0%,transparent 55%),
+  linear-gradient(110deg,#1d494b 0%,#2c605e 53%,#376c66 100%);
+ background-position:right -38px top 14px,center,center,center;
+ background-size:min(58%,860px) auto,auto,auto,auto;
+ background-repeat:no-repeat,repeat,no-repeat,no-repeat;
+ color:white;
+}
+.cin #collection>small{color:#f4dfbb}
+.cin #collection h2 sup{color:#f5d5a5}
+.cin #collection .grTools button{background:#10383b32;border-color:#ecd8b066}
+.cin #collection .grTools button:is([aria-pressed=true],:hover){background:var(--gold);color:#102f32}
+.cin #collection .grTools button:focus-visible{outline:2px solid #f4dfbb;outline-offset:3px}
+@media(max-width:650px){.cin #collection{background-size:110% auto,auto,auto,auto;background-position:right -14vw top 28px,center,center,center}}
+.art #collection{background:#e9e5dc}
 .grTools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:32px;font-size:14px}
 .grTools button{border:1px solid #91876955;border-radius:28px}
 .grTools button[aria-pressed=true],.grTools button:hover,.gr .grBtn:hover{background:#10383b;color:white}

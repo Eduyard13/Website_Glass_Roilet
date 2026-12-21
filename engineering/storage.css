@@ -1,0 +1,32 @@
+#storage-architecture{scroll-margin-top:135px;color:#103c3d}
+#storage-architecture>small,#storage-architecture article small:first-child{display:block;color:#80582e;letter-spacing:.11em;font:650 12px/1.45 Inter,system-ui,sans-serif;border:0;margin:0 0 11px;padding:0}
+#storage-architecture>p{margin:0;font:400 clamp(16px,1.3vw,19px)/1.55 Inter,system-ui,sans-serif}
+#storage-architecture .catalogPassportProfileGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#storage-architecture article{display:flex;flex-direction:column;transition:box-shadow .3s}
+#storage-architecture article:hover{box-shadow:0 0 0 1px #a48359,0 8px 24px #5638001a}
+#storage-architecture article>div{display:flex;flex:1;flex-direction:column}
+#storage-architecture article p:first-of-type{margin-bottom:auto;padding-bottom:14px}
+#storage-architecture article small:not(:first-child){margin-top:0}
+#storage-architecture .saNote{font-size:14px;color:#526664}
+.saView,.saDialog .grScene{display:block;position:relative;overflow:hidden;padding:0;border:0;background:#eae5da;width:100%;aspect-ratio:16/9}
+.saView{cursor:zoom-in}
+.saView img,.saDialog .grScene img,.saView video,.saDialog video{display:block;width:100%;height:100%;object-fit:contain;aspect-ratio:16/9}
+.saView video,.saDialog video{position:absolute;inset:0;pointer-events:none}
+.saView span,.saDialog .grScene span{position:absolute;border-radius:50%;background:#103c3d;color:#fff4d8;border:1px solid #d5b987;display:grid;place-items:center}
+.saView span{right:10px;bottom:10px;font:500 21px Inter,sans-serif;width:36px;height:36px}
+.saView:focus-visible{outline:3px solid #edc888;outline-offset:-4px}
+.saDialog .grScene{width:min(100%,108vh);border-radius:8px}
+.saDialog .grScene span{transform:translate(-50%,-50%);width:clamp(23px,3vw,38px);aspect-ratio:1;font:650 clamp(13px,1.45vw,19px) Inter,sans-serif;box-shadow:0 1px 5px #0006}
+.saDialog .grScene:has(video) span{display:none}
+.saDialog .grBar button{flex:none}
+.saPlay{display:block;margin:14px auto 0;border-radius:30px;color:#fff9ed;background:#103c3d;border:1px solid #b6a075;padding:12px 19px;font:600 15px/1.4 Inter,sans-serif;cursor:pointer}
+@media(max-width:940px){#storage-architecture .catalogPassportProfileGrid{grid-template-columns:1fr}#storage-architecture article{display:grid;grid-template-columns:1.28fr 1fr;align-items:center}}
+@media(max-width:700px){#storage-architecture article{display:flex;align-items:stretch}}
+@media(prefers-reduced-motion:reduce){#storage-architecture article{transition:none}}
+.saDialog .grScene:has(video) svg{visibility:hidden}
+#storage-architecture article{padding:0;margin:0;width:100%;text-align:left;gap:0}
+#storage-architecture article>div{align-items:stretch;width:100%;gap:0;text-align:left}
+#storage-architecture .saView{padding:0;flex:none;margin:0;border-radius:0;width:100%;max-width:none}
+#storage-architecture .saView img{display:block;width:100%;max-width:none;margin:0}
+#storage-architecture article h4{font-size:clamp(19px,1.56vw,25px)}
+@media(min-width:941px){#storage-architecture article>div{display:grid;grid-template-rows:auto minmax(2.4em,auto) 1fr auto auto}}

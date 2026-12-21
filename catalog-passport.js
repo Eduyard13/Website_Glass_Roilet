@@ -60,7 +60,6 @@ export function cross(type){
   if(type==='rail'||type==='brush')return wrap(`<path d="M56 35H133V63H83V120H133V146H56Z" fill="#719087" stroke="${line}" stroke-width="2"/><path d="M56 38h74m-71 104h71" stroke="#c2d7cd" stroke-width="2"/><rect x="119" y="64" width="155" height="55" rx="3" fill="#c0d2c8" stroke="${line}" stroke-width="1.5"/>${type==='brush'?Array.from({length:12},(_,i)=>`<path d="M${87+i*3} 63l12 11M${87+i*3} 120l12-11" stroke="#825b3b" stroke-width="1.7"/>`).join(''):''}`);
   if(type==='bottom')return wrap(`<rect x="47" y="34" width="226" height="66" rx="5" fill="#a7c3ba" stroke="${line}"/><path d="M50 55h220m-220 22h220" stroke="#70948a" stroke-width="2"/><rect x="40" y="101" width="240" height="34" rx="3" fill="#53766d" stroke="${line}"/><rect x="54" y="109" width="212" height="11" rx="2" fill="#9baba2"/><path d="M45 138h230" stroke="#3b504b" stroke-width="5"/>`);
   if(type==='shaft')return wrap(`<rect x="36" y="45" width="248" height="94" rx="6" fill="#80998f" stroke="${line}" stroke-width="2"/><rect x="52" y="58" width="216" height="69" rx="33" fill="#d7e0d4" stroke="${line}" stroke-width="2"/><rect x="68" y="77" width="183" height="30" rx="15" fill="#477065"/>${type==='spring'?'<path d="M87 93q8-30 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0" fill="none" stroke="#dabc84" stroke-width="4"/>':'<path d="M69 68h180M69 116h180" stroke="#f9f8ef" stroke-width="2"/>'}`); // compact schematic of the upper assembly
-  if(type==='cabinet'||type==='cladding'||type==='shelves')return wrap(`<rect x="77" y="20" width="166" height="145" rx="3" fill="#b0c3b8" stroke="${line}" stroke-width="3"/><rect x="86" y="29" width="148" height="129" fill="#ece7db" stroke="${line}"/>${type==='cabinet'?Array.from({length:10},(_,i)=>`<rect x="88" y="${29+i*12}" width="144" height="12" fill="${i%2?'#9aac9f':'#bdc9bf'}" stroke="#536f66" stroke-width=".8"/>`).join(''):type==='shelves'?'<path d="M88 64h144m-144 45h144" stroke="#4b6d64" stroke-width="7"/>':'<path d="M88 43h144m-144 16h144m-144 16h144m-144 16h144m-144 16h144m-144 16h144m-144 16h144" stroke="#78988e" stroke-width="4"/>'}`);
  throw Error('Unknown passport illustration: '+type);
 }
 const benefitIcons=[
@@ -117,10 +116,37 @@ function grilleChoice(){
  </article>`).join('')}</div>
  <p class="siNote">Показан принцип работы. Размер ячеек, направляющие и класс защиты зависят от выбранной серии.</p></div>`;
 }
+function storageChoice(keys){
+ const scenes=[
+  ['Полотно в боковых направляющих, верхний короб и нижняя планка','Полотно движется вверх по направляющим и наматывается на вал внутри короба. Перед шкафом нет распашных створок.'],
+  ['Боковой профлист отделён от стоек металлического каркаса','Панель условно отведена в сторону, чтобы показать каркас и места крепления. При открывании шкафа обшивка остаётся неподвижной.'],
+  ['Открытый шкаф с двумя секциями металлических полок на стойках','Полки опираются на поперечины между стойками. Подсветка выделяет зоны хранения на схеме и не входит в показанную комплектацию.']
+ ];
+ return `<div id="storage-architecture">
+ <small>GLASS ROLLET　/　STORAGE ARCHITECTURE</small>
+ <h3>Из чего состоит роллетный шкаф</h3>
+ <p>Один шкаф с трёх ракурсов. Откройте изображение, чтобы рассмотреть детали.</p>
+ <div class="catalogPassportProfileGrid">${keys.map((key,i)=>{
+  const [title,desc,usage]=parts[key], [alt,info]=scenes[i];
+  return `<article class="catalogPassportProfile" data-passport-profile="${key}">
+   <button type="button" class="saView" data-scene="${i}" aria-haspopup="dialog" aria-label="Рассмотреть конструкцию — ${title}">
+    <img src="engineering/storage-${i}.webp" width="1280" height="720" loading="lazy" decoding="async" alt="${alt}"><span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 15 15 3M4 3h11v11"/></svg></span>
+   </button>
+   <div><small>0${i+1}　/　${['Фасад','Корпус','Хранение'][i]}</small><h4>${title}</h4><p>${desc}</p><small>Где применяем</small><p>${usage}</p></div>
+   <template><dialog class="grDetail saDialog" aria-label="${title}">
+    <div class="grBar"><strong>${title}</strong><button type="button" aria-label="Закрыть">×</button></div>
+    <div class="grScene"><img width="2560" height="1440" alt="${alt}"></div>
+    <button class="saPlay" type="button">▶　Показать в движении</button><ol></ol><p>${info}</p>
+   </dialog></template>
+  </article>`;
+ }).join('')}</div>
+ <p class="saNote">Показан пример комплектации. Обшивку, крепления и расположение полок согласуем под ваш проект.</p></div>`;
+}
 function profileChoice(id,keys){
  if(id==='grille-shutters')return grilleChoice();
+ if(id==='parking-cabinets')return storageChoice(keys);
  const paired=keys.includes('foam')&&keys.includes('extruded');
- if(!paired)return `<small>КОНСТРУКЦИЯ · ПОД ВАШУ ЗАДАЧУ</small><h3>${id==='parking-cabinets'?'Из чего состоит роллетный шкаф':id==='equipment'?'Основные элементы системы':id==='rolling-doors'?'Выбор профиля для ворот':'Выбор полотна и комплектующих'}</h3><p>Сравните конструктивные особенности. Полная комплектация зависит от размеров проёма и условий работы.</p>${profileGrid(keys)}${keys.includes('foam')?'<p class="miNote">'+note+'</p>':''}`;
+ if(!paired)return `<small>КОНСТРУКЦИЯ · ПОД ВАШУ ЗАДАЧУ</small><h3>${id==='equipment'?'Основные элементы системы':id==='rolling-doors'?'Выбор профиля для ворот':'Выбор полотна и комплектующих'}</h3><p>Сравните конструктивные особенности. Полная комплектация зависит от размеров проёма и условий работы.</p>${profileGrid(keys)}${keys.includes('foam')?'<p class="miNote">'+note+'</p>':''}`;
  const other=keys.filter(k=>k!=='foam'&&k!=='extruded');
  const rows=[
  ['Материал','Алюминий','Алюминий'],

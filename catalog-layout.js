@@ -91,6 +91,16 @@ export function catalogLayout(
  ${request("Заказать со скидкой", "Новогодняя акция — Скидка 30%")}
  <a href="new-year.html">Условия акции</a></aside>`
     : "";
+  const priceBlock = renderCatalogPrice(id,title,pricePreview);
+  const mobileSections = [
+    [products ? "configurations" : "categories","Комплектации"],
+    ["catalog-calculator","Калькулятор"],
+    ["catalog-works","Наши работы"],
+    ...(priceBlock ? [["catalog-price","Таблица цен"]] : []),
+    ["catalog-education","Полезная информация"],
+    ["catalog-contact","Консультация"]
+  ];
+  const mobileJumps = `<nav class="mobileCatalogNav" aria-label="Быстрый переход по каталогу"><strong>К разделам страницы</strong><div>${mobileSections.map(([anchor,label])=>`<a href="${id}.html#${anchor}"><span>${label}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></a>`).join("")}</div></nav>`;
   return `<div class="catalogHead"><div class="catalogBackdrop" aria-hidden="true">${image}</div><section>
  <div class="catalogCover"><div>
  <small>${id === "catalog" ? "GLASS ROLLET" : '<a href="catalog.html">Каталог</a>　/　Glass Rollet'}</small>
@@ -99,12 +109,12 @@ export function catalogLayout(
  </div></div>
  <ul class="catalogBenefits">${benefits.map(([label, text, path], i) => `<li>${icon(path)}<div><strong>${label}</strong>${i !== 4 ? text : requestOnly ? request("Уточнить стоимость", "Расчёт стоимости", "catalogBenefitRequest") : `<a href="${studio}">${text}</a>`}</div></li>`).join("")}</ul>
  </section></div>
- <section class="catalogHighlights">${highlights.map(([label, text], i) => `<div><small>0${i + 1}</small><h3>${label}</h3><p>${text}</p></div>`).join("")}${promotion}</section>
+ <section class="catalogHighlights">${mobileJumps}${highlights.map(([label, text], i) => `<div><small>0${i + 1}</small><h3>${label}</h3><p>${text}</p></div>`).join("")}${promotion}</section>
  ${products || `<section class="catalogJump" id="categories"><h2>Подберите комплектацию под ваш проём</h2>${index || `<a class="btn" href="${studio}">Открыть 3D-студию</a>`}</section>`}
  ${renderCatalogFollowup(id, title, {hasCards: Boolean(products), hasPrices})}
  ${calculator}
  ${renderCatalogWorks(id)}
- ${renderCatalogPrice(id,title,pricePreview)}
+ ${priceBlock}
  ${contactPanel(title)}
  ${renderCatalogEducation(id,title)}
  ${renderCatalogPassport(id,copy,{mechanism,studio,requestOnly})}

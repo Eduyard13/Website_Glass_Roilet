@@ -116,7 +116,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=64')&&svc.includes('app.js?v=44'));
+assert(svc.includes('style.css?v=65')&&svc.includes('app.js?v=44'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -287,6 +287,10 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   if(route==="shops")assert(projects[0].id==="commercial-opening"&&projects.every(w=>w.match==="related"),route);
   const priceGrid = html.match(/<section class="catalogPrice"[^>]*>.*?<\/section>/gs);
   const wantsGrid = (pagesPreview||referencePreview) && Object.hasOwn(pricePages,route);
+  const mobileNav=html.match(/<nav class="mobileCatalogNav"[^>]*>.*?<\/nav>/s);
+  assert(mobileNav,route+" mobile jump links");
+  const targets=[gridId,"catalog-calculator","catalog-works",...(wantsGrid?["catalog-price"]:[]),"catalog-education","catalog-contact"];
+  assert.deepEqual([...mobileNav[0].matchAll(/href="([^"]+)"/g)].map(m=>m[1]),targets.map(t=>route+".html#"+t),route+" mobile jump targets");
   const contact=html.match(/<section class="nextStep catalogContactPair"[^>]*>.*?<\/section>/gs);
   assert.equal(contact?.length,2,route);
   assert(contact[0].includes('id="catalog-contact"'),route);

@@ -3555,3 +3555,139 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 #grConcierge.grCompact .grLaunch{padding:5px}
 #grConcierge.grCompact .grLaunch>span:not(.grMedal){display:none}
 @media(prefers-reduced-motion:reduce){#grConsult,#grConcierge .grLaunch,#grConcierge .grUp{animation:none;transition:none}}
+
+/* Mobile showroom: keep the approved desktop layout entirely unchanged. */
+.mobileCatalogNav{display:none}
+@media(max-width:760px){
+ :root{--mobile-hit:44px}
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+ header>div{gap:7px;min-width:0}
+ header .brand{flex:0 1 auto;min-width:0}
+ header .direct{flex:0 0 auto;margin-left:auto}
+ header .phone{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;font-size:12px}
+ body>header #menu{flex:none;width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;border-radius:10px;font-size:20px}
+ #primary.open{max-height:calc(100dvh - 76px);padding:10px 4% calc(20px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;border-radius:0 0 14px 14px}
+ #primary .navPair>a,#primary>a,#primary .navPair summary{min-height:48px}
+ #primary .navPair summary{width:48px}
+ #primary .flyout{max-height:none;overflow:visible}
+ #primary .flyout a{min-height:44px;display:flex;align-items:center;white-space:normal;padding:11px 9px;border-bottom:1px solid #d6bea035}
+ #primary .flyout small{padding:10px 8px;font-size:12px}
+ #primary .social button{min-width:44px;min-height:44px}
+ body:has(#primary.open) #grConcierge{visibility:hidden}
+ #grConcierge{right:max(12px,env(safe-area-inset-right,0px));--edge:max(12px,env(safe-area-inset-bottom,0px))}
+ #grConcierge .grLaunch{min-height:50px;max-width:calc(100vw - 24px)}
+ body #grConcierge:not(:has(#grConsult:not([hidden]))) .grLaunch{padding:5px;min-width:50px;min-height:50px;justify-content:center}
+ body #grConcierge:not(:has(#grConsult:not([hidden]))) .grLaunch>span:not(.grMedal){display:none}
+ #grConcierge #grConsult{width:min(390px,calc(100vw - 24px));padding:20px;max-height:calc(100dvh - 90px - env(safe-area-inset-bottom,0px))}
+ #grConcierge .grDismiss{width:44px;height:44px;min-height:44px}
+ #grConcierge .grChats button{min-height:54px}
+ #grConcierge .grSend{min-height:48px}
+ #grConsult .legalConsent input{width:22px;height:22px}
+ #request,#popup,.seasonRequest{max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:16px;padding:18px}
+ #request .close,#popup .close,#home-hero .seasonRequest .seasonClose{min-width:44px;min-height:44px;justify-content:center;align-items:center}
+ :is(#request,#popup,.seasonRequest,.catalogContactFields,.reach form,.showroomQuoteFields,.catalogCalc,.catalogPricePanel) :is(input:not([type=checkbox]):not([type=range]),select,textarea){font-size:16px;min-height:48px;max-width:100%}
+ :is(#request,.seasonRequest,.reach form,.catalogContactFields) label.legalConsent{min-height:44px;align-items:flex-start}
+ .showroomUnknown{min-height:44px;padding-block:6px}
+ .showroomUnknown input,#request .legalConsent input{width:22px;height:22px;flex:none}
+ .showroomQuoteFields label,.catalogCalc label{font-size:14px;line-height:1.35}
+ .showroomQuoteFields{gap:14px 8px}
+ .showroomQuoteForm{padding:16px}
+ .showroomQuoteResult .btn,.showroomQuoteResult button{min-height:48px;white-space:normal}
+ #home-hero .showroomHeroActions{align-items:stretch}
+ #home-hero .showroomHeroActions .btn{height:100%;min-height:54px;font-size:14px;line-height:1.3;display:flex;align-items:center;justify-content:center}
+ #home-hero #home-offer.front{width:100%;margin-inline:auto}
+ #home-hero #home-offer .ribbon[data-banner="new-year"]{min-height:146px}
+ #home-hero #home-offer .ribbon>a{min-height:36px;display:inline-flex;align-items:center}
+ .gift .ribbon button.lightControl{width:36px;height:36px}
+ .showroomHead p,.showroomCollectionCopy p{font-size:15px;line-height:1.5}
+ .showroomFilters button{min-height:44px;font-size:14px}
+ .showroomCategory>div{padding:12px;min-height:94px;display:flex;flex-direction:column;gap:4px}
+ .showroomCategory h4{font-size:16px;line-height:1.2}
+ .showroomCategory p{font-size:13px;line-height:1.4;padding-right:0}
+ .showroomCategory svg{position:static;align-self:flex-end;margin-top:auto;width:17px;height:17px;flex:none}
+ .showroomCases{grid-auto-columns:86%;grid-template-columns:none;grid-auto-flow:column;gap:12px;scroll-padding-inline:1px}
+ .showroomCase{min-width:0;padding:0}
+ .showroomCase>a{display:block;width:100%;padding:0;margin:0}
+ .showroomCase>a img{display:block;max-width:none;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+ .showroomCase>a>div{padding:14px 16px}
+ .showroomCase small{font-size:12px}
+ .showroomCase h3{font-size:22px;line-height:1.2}
+ .showroomCase p{font-size:14px}
+ .showroomCaseAsk{min-height:48px}
+ .showroomProjectLinks .btn{min-height:44px;font-size:14px;padding:10px}
+ .showroomFAQ summary{font-size:16px;min-height:48px}
+ .showroomCities a{min-height:48px}
+ .showroomStudioStage{border-radius:14px}
+ #scene:not([data-mode="part"]) #view{height:clamp(235px,64vw,420px)}
+ #scene[data-mode] #tools button,#scene[data-mode] #controls .camera button{min-height:44px;min-width:44px;padding:9px 10px;font-size:14px}
+ #scene .samples button{min-height:52px}
+ #scene .remote button{min-width:44px;min-height:44px}
+ .catalogCover h1{font-size:clamp(30px,8vw,42px);line-height:1.1}
+ .catalogCover p{font-size:16px;line-height:1.5}
+ .catalogActions{align-items:center;gap:6px 12px}
+ .catalogActions :is(button,a){min-height:44px}
+ .catalogBenefits{gap:0;padding:10px 12px 0;margin-top:8px;border-radius:10px;background:linear-gradient(180deg,#0b2f338c,#10383bde)}
+ .catalogBenefits li{padding:10px 0;border-bottom:1px solid #e8caa52b;gap:10px;color:#f4f4ed}
+ .catalogBenefits li:last-child{border-bottom:0}
+ .catalogBenefits strong{font-size:17px}
+ .catalogBenefits li>div{min-width:0;font-size:14px;line-height:1.45}
+ .catalogBenefitRequest{min-height:44px!important;display:inline-flex!important;align-items:center}
+ .mobileCatalogNav{display:grid;gap:10px;padding:14px;border:1px solid #d6bea0;border-radius:12px;background:#fffcf6;color:var(--pine)}
+ .mobileCatalogNav>strong{font:700 15px/1.3 Manrope,system-ui,sans-serif}
+ .mobileCatalogNav>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .mobileCatalogNav a{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:48px;border-radius:7px;padding:9px 8px;background:#eee8db;color:#10383b;font:650 13px/1.25 Manrope,system-ui,sans-serif;text-decoration:none}
+ .mobileCatalogNav a svg{flex:none;color:#916c3e}
+ .mobileCatalogNav a:active{background:#10383b;color:#fff}
+ .catalogHighlights{padding-block:20px 0;gap:13px}
+ .catalogHighlights>div{padding:12px 0 3px}
+ .miniHoliday{padding:18px 14px 12px;min-height:150px}
+ .miniHoliday button{min-height:48px}
+ .miniHoliday a{display:inline-flex;align-items:center;min-height:44px}
+ .catalogProducts>ul{gap:16px}
+ .catalogProductBody{padding:17px}
+ .catalogProduct h3{font-size:20px;line-height:1.25}
+ .catalogProduct dl{font-size:15px}
+ .catalogProduct dl div{gap:9px;padding:8px 0}
+ .catalogProductAction{gap:11px}
+ .catalogProductPrice strong{font-size:21px}
+ .catalogProductRequest{min-height:48px;font-size:15px}
+ .catalogProductAction button{width:100%}
+ .catalogCalcScheme svg{max-height:220px}
+ .catalogCalcTotal button,.catalogPriceSummary button{min-height:48px}
+ .catalogPriceScroll{scrollbar-width:thin;max-height:380px}
+ .catalogEducationTabs{gap:5px;padding:8px}
+ .catalogEducationTabs button{min-height:58px;font-size:15px;line-height:1.25;padding:10px}
+ .catalogEducationPanel{padding:18px}
+ .catalogEducationPanel>h3{font-size:clamp(24px,6.5vw,32px)}
+ .catalogEducationPanel>p{font-size:16px}
+ .ciGuide .ciDemo span{min-height:44px;display:inline-flex;align-items:center;font-size:14px}
+ .ciGuide .ciCopy p,.grPartDescription{font-size:15px;line-height:1.55}
+ .ciEnd button,.miCTA button{min-height:48px}
+ .serviceMountGrid .grCut span{width:44px;height:44px;line-height:44px}
+ .grPartCopy .grMore{min-height:50px}
+ .grDetail .grBar>button{min-width:44px;min-height:44px}
+ .catalogContactPair>div{padding:20px;gap:18px}
+ .catalogContactFields button{min-height:50px}
+ .serviceDirectory a p{font-size:14px}
+ .serviceTimeline li p,.serviceCards p,.serviceMount p{font-size:15px}
+ .serviceRateAction{min-width:44px;min-height:44px}
+ #map #region .leaflet-control-zoom a{width:40px;height:40px;line-height:40px}
+ #map .geoReset{width:40px;height:40px;min-height:40px;top:102px}
+ .grTools button{min-height:44px}
+ #grViewer :is(button,a){min-height:44px}
+ #grViewer .grBar{gap:5px}
+ #grViewer .grStage{min-height:140px}
+ footer .legal a{display:inline-flex;align-items:center;min-height:40px}
+}
+@media(max-width:375px){
+ header>div{gap:4px}
+ header .phone{font-size:11px}
+ #home-hero .showroomHeroActions{grid-template-columns:1fr}
+ .showroomCategory h4{font-size:15px}
+ .showroomCategory p{font-size:12px}
+ .mobileCatalogNav a{font-size:12px;padding:8px 7px}
+ .catalogEducationPanel{padding:14px}
+ .catalogProductBody{padding:15px}
+ .catalogProduct dl{font-size:14px}
+ .showroomQuoteFields{grid-template-columns:minmax(0,1fr)}
+}

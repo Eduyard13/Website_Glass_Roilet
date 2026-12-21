@@ -1,0 +1,18 @@
+.companyTechnology .companyTechGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.companyTechGrid article[data-company-tech]{display:flex;flex-direction:column;position:relative;transition:box-shadow .3s}
+.companyTechGrid article[data-company-tech]>div{display:flex;flex:auto;flex-direction:column;align-items:start}
+.companyTechnology .companyTechGrid h3{min-height:2.4em;font-size:clamp(20px,1.53vw,26px);overflow-wrap:anywhere}
+.companyTechGrid .grBenefit{font:650 16px/1.35 Manrope,sans-serif;color:#103c3d;margin-bottom:10px}
+.companyTechGrid article p{padding-bottom:18px;color:#365454}
+.companyTechnology .grMore{margin:auto 0 0;padding:12px 0 0;border-top:1px solid #dbc9ae;width:100%;font:700 15px/1.4 Manrope,sans-serif;color:#103c3d}
+.grPart{display:block;position:relative;padding:0;margin:0;width:100%;border:0;border-radius:0;background:#f4f1ea;overflow:hidden;cursor:zoom-in}
+.grPart img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;transition:transform .35s}
+.grPart:focus-visible{outline:3px solid #a48359;outline-offset:-4px}
+.companyTechGrid article[data-company-tech]{cursor:zoom-in}
+.companyTechGrid article[data-company-tech]:is(:hover,:focus-within),.catalogPassportProfile:has(.grPart:is(:hover,:focus-visible)){box-shadow:0 0 0 1px #a48359,0 8px 18px #67381420}
+.catalogPassportProfile .grPart img{aspect-ratio:16/9}
+.catalogPassportProfile .grPart::after{content:'↗';position:absolute;right:9px;bottom:9px;background:#103c3d;color:#ffe1ad;border-radius:50%;width:32px;line-height:32px}
+@media(prefers-reduced-motion:no-preference){.companyTechGrid article:hover .grPart img,.catalogPassportProfile .grPart:hover img{transform:scale(1.025)}}
+@media(max-width:1120px){.companyTechnology .companyTechGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.companyTechnology .companyTechGrid{grid-template-columns:1fr}.companyTechnology .companyTechGrid h3{min-height:auto}}
+@media(prefers-reduced-motion:reduce){.companyTechnology .companyTechGrid article,.grPart img{transition:none}}

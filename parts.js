@@ -1,0 +1,25 @@
+// Endpoints on a 1200 x 900 canvas, projected from the Blender scene.
+const details={
+ clear:['Соединительный профиль','Прочность','Прочность без потери прозрачности',[
+ ['Монолитный поликарбонат',473,315,159,165],['Алюминиевый профиль',748,472,1065,615],['Узел соединения ламелей',281,534,107,661]]],
+ brush:['Щёточные направляющие','Комфорт','Плавность каждого движения',[
+ ['Направляющая',359,410,97,317],['Щёточный уплотнитель',475,166,765,92],['Край полотна',740,407,1080,349]]],
+ bottom:['Усиленный концевой профиль','Стабильность','Уверенное опускание полотна',[
+ ['Прозрачное полотно',498,367,151,226],['Концевой профиль',722,595,1050,656],['Утяжелитель',231,730,89,578]]],
+ shaft:['Система намотки','Долговечность','Бережная работа с прозрачным полотном',[
+ ['Защитный короб',788,288,1073,115],['Вал',377,474,100,447],['Прозрачные ламели',671,739,1075,790],['Соединительные профили',559,716,265,835]]]
+};
+function marker([label,x,y,a,b],i){
+ const d='M'+x+' '+y+' L'+a+' '+b;
+ return `<path d="${d}" stroke="#fff9ed" stroke-width="8"/><path d="${d}" stroke="#926b40" stroke-width="4"/><circle cx="${x}" cy="${y}" r="9" stroke="#fff" stroke-width="3" fill="#946537"/><circle cx="${a}" cy="${b}" r="36" fill="#103c3d"/><text x="${a}" y="${b+15}" fill="white" text-anchor="middle" font-size="44">${i+1}</text>`;
+}
+export function partView(key){
+ const [title,,,labels]=details[key];
+ return `<button type="button" class="grPart" aria-haspopup="dialog" aria-label="Рассмотреть конструкцию — ${title}" data-large="engineering/${key}-hd.webp"><img src="engineering/${key}.webp" width="1200" height="900" loading="lazy" decoding="async" alt="${title} — ${labels.map(l=>l[0].toLowerCase()).join(', ')}"></button>
+ <template><dialog class="grDetail" aria-label="${title}"><div class="grBar"><strong>${title}</strong><button type="button" aria-label="Закрыть разрез">×</button></div><div class="grScene"><svg viewBox="0 0 1200 900" aria-hidden="true">${labels.map(marker).join('')}</svg></div>
+ <ol>${labels.map(([label])=>`<li>${label}</li>`).join('')}</ol><p>${key==='shaft'?'При подъёме гибкие соединения поворачиваются, а прозрачные секции остаются плоскими. Форма витков показана условно.':'Показан пример устройства прозрачных рольставней. Комплектация зависит от проекта.'}</p></dialog></template>`;
+}
+export function partCard([key,title,desc],i){
+ const [,category,benefit]=details[key];
+ return `<article data-company-tech="${key}">${partView(key)}<div><small>0${i+1} / ${category.toUpperCase()}</small><h3>${title}</h3><span class="grBenefit">${benefit}</span><p>${desc}</p><span class="grMore" aria-hidden="true">Рассмотреть конструкцию ↗</span></div></article>`;
+}

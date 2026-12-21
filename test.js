@@ -472,3 +472,23 @@ for(const file of pages){
  assert.equal((grid.match(/<dialog class="grDetail"/g)||[]).length,3,file);
 }
 console.log("Shared mounting cards verified on "+mountRoutes.size+" pages; all "+pages.length+" pages checked.");
+
+for(const part of ['clear','brush','bottom','shaft']){
+ for(const [suffix,width] of [['',1200],['-hd',1980]]){
+  const src='engineering/'+part+suffix+'.webp';
+  assert(company.includes(src));
+  const info=await sharp('dist/'+src).metadata();
+  assert(info.format==='webp'&&info.width===width&&info.height===width*.75);
+ }
+}
+for(const file of pages){
+ const source=read('dist/'+file);
+ const count=(source.match(/data-passport-profile="(?:clear|brush|bottom|shaft)"|data-company-tech=/g)||[]).length;
+ assert.equal(source.split('class="grPart"').length-1,count,file);
+ if(count)assert(source.includes('engineering/parts.css')&&source.includes('engineering/detail.js'),file);
+}
+if(process.env.GITHUB_ACTIONS==='true'&&fs.existsSync('/usr/bin/google-chrome')){
+ const {checkParts}=await import('./tools/check-parts.js');
+ checkParts(company);
+ console.log('Chrome parts verified at 375, 820 and 1440');
+}

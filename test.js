@@ -509,6 +509,15 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   }
   if(route==="shutters"){
     assert.ok(html.includes("data-anatomy") && !html.includes("mechanism.png"));
+    assert(html.includes('class="amRail"') && html.includes('aria-orientation="vertical"'));
+    const lift=fs.readFileSync("dist/engineering/anatomy/lift.bin");
+    let offset=0;
+    for(let i=0;i<=120;i++){
+      const size=lift.readUInt32LE(offset);
+      assert.equal(lift.toString("ascii",offset+12,offset+16),"WEBP");
+      offset+=4+size;
+    }
+    assert.equal(offset,lift.length);
     for(let i=1;i<=6;i++)assert.equal(html.split('data-am="'+i+'"').length,3);
   }
   if(route==="shutters")assert.equal((html.match(/id="scene"/g)||[]).length,1,route);

@@ -17,6 +17,7 @@ export const diagram=`<article><section id="scene" class="mechanism">
      <img class="amPoster" src="engineering/anatomy/cover.webp" loading="lazy" decoding="async" width="1280" height="720" alt="Разрез прозрачной рольставни с валом и трубчатым приводом в верхнем коробе">
      <div class="amMarks">${components.map(([title,,x,y],j)=>`<button type="button" style="left:${x}%;top:${y}%" data-am="${j+1}" aria-label="${j+1}. ${title}">${j+1}</button>`).join('')}</div>
      <div class="amProgress" hidden>Загрузка…</div>
+     <div class="amRail" hidden><span aria-hidden="true">↑</span><input type="range" min="0" max="120" value="0" aria-label="Высота подъёма полотна" aria-orientation="vertical"><span aria-hidden="true">↓</span></div>
     </div>
     <div class="amControls">
      <button type="button" data-action="up">↑　Поднять</button>
@@ -28,7 +29,7 @@ export const diagram=`<article><section id="scene" class="mechanism">
     ${components.map(([title,copy],j)=>`<button type="button" data-am="${j+1}" aria-pressed="false"><span>0${j+1}</span>${title}<span aria-hidden="true">+</span></button><template>${copy}</template>`).join('')}
    </div>
   </div>
-  <div id="am-info" aria-live="polite" aria-atomic="true"><strong>Система в сборе</strong><span>Выберите номер на модели или название детали. Чтобы увидеть работу всей системы, нажмите «Поднять».</span></div>
+  <div id="am-info" aria-live="polite" aria-atomic="true"><strong>Система в сборе</strong><span>Выберите номер на модели или название детали. Передвигайте ползунок справа или нажмите «Поднять».</span></div>
   <div class="amNote">Показан принцип работы. Разрезы и разборка условны. Комплектация зависит от проекта.</div>
  </div>
 </section></article>`;

@@ -107,11 +107,19 @@ for j in range(14):
  box(0,0,pitch/2-.027,6.47,.043,.012,seal,.002,g)
  box(0,.035,pitch/2-.011,6.47,.004,.006,rim,.001,g)
 tube(0,.031,6.46,bronze,lift,24,.49,0)
+# Append -- --lift to render the interactive linear sequence.
+interactive='--lift' in sys.argv
 def path(a):
+ if interactive:
+  radius=.425+.073*travel
+  if a<=0:return Vector((0,.49+(radius-.49)*max(0,1+a*.49/.74),a*.49))
+  r=radius-.011*a
+  return Vector((0,r*m.cos(a),r*m.sin(a)))
  if a<=0:return Vector((0,.49,a*.49))
  r=.49-.009*a
  return Vector((0,r*m.cos(a),r*m.sin(a)))
 def wind(u):
+ global travel;travel=u
  z=-3.39+u*2.628;lift.location.z=z
  a=z/.49
  for j,g in enumerate(bars):
@@ -125,6 +133,10 @@ def wind(u):
   # Expose shaft / drive in longitudinal section
   for o in g.children:
    trim=max(0,min(1,(g.location.z+.67)/.47))
+   if interactive:
+    if A.z>-.35 or a>1:trim=1
+    o.scale.x=1-.455*trim;o.location.x=-1.47*trim
+    continue
    if a>0:trim=1
    o.scale.x=1-.55*trim;o.location.x=-1.78*trim
  rot.rotation_euler.x=a
@@ -158,13 +170,19 @@ def pose(k,u):
    for ob in g.children:
     t=min(1.,u*1.6);ob.scale.x=ob.scale.x*(1-t)+.565*t;ob.location.x=ob.location.x*(1-t)-1.405*t
 def render(n,w,samples):
- s.cycles.samples=samples;s.render.resolution_x=w;s.render.resolution_y=w*9//16;s.render.resolution_percentage=100;s.render.filepath=os.path.abspath('am/'+n+'.png');b.ops.render.render(write_still=True)
-os.makedirs("am",exist_ok=True)
-for k in range(8):
- pose(k,1)
- render('hd'+str(k),2560,12)
-for k in [7,1,2,3,4,5,6]:
- n=63 if k==7 else 32
- for i in range(n):
-  pose(k,(1-m.cos(m.pi*i/(n-1)))/2)
-  render('f%d%02d'%(k,i),1440,3)
+ s.cycles.samples=samples;s.render.resolution_x=w;s.render.resolution_y=w*9//16;s.render.resolution_percentage=100;s.render.filepath=os.path.abspath(('move/' if interactive else 'am/')+n+'.png');b.ops.render.render(write_still=True)
+if interactive:
+ os.makedirs("move",exist_ok=True)
+ for i in range(121):
+  pose(7,i/120)
+  render('%03d'%i,1280,3)
+else:
+ os.makedirs("am",exist_ok=True)
+ for k in range(8):
+  pose(k,1)
+  render('hd'+str(k),2560,12)
+ for k in [7,1,2,3,4,5,6]:
+  n=63 if k==7 else 32
+  for i in range(n):
+   pose(k,(1-m.cos(m.pi*i/(n-1)))/2)
+   render('f%d%02d'%(k,i),1440,3)

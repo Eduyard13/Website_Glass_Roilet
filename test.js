@@ -507,6 +507,10 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
     assert(header.includes('class="catalogBenefitRequest"'),route);
     assert(!header.includes("configurator.html"),route);
   }
+  if(route==="shutters"){
+    assert.ok(html.includes("data-anatomy") && !html.includes("mechanism.png"));
+    for(let i=1;i<=6;i++)assert.equal(html.split('data-am="'+i+'"').length,3);
+  }
   if(route==="shutters")assert.equal((html.match(/id="scene"/g)||[]).length,1,route);
   assert.equal(html.includes('id="configurations"'), grid, route);
   if (grid) {

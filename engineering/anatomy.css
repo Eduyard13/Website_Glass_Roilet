@@ -1,0 +1,50 @@
+.amAssembly{--ink:#103c3d;--gold:#a48359;color:var(--ink);width:100%;text-align:left}
+.amAssembly button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:none;color:inherit;border:1px solid #a4835970;border-radius:10px;font-size:16px;line-height:1.26;font-family:inherit;font-weight:600;min-height:44px;padding:10px 16px;transition:background .22s,color .22s}
+.amAssembly button:focus-visible{outline:3px solid #de9e41;outline-offset:2px}
+.amAssembly .amHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
+.amAssembly .amHeading small,.amAssembly .amIndex span:first-child{color:#805c33;font-size:12px;letter-spacing:.13em;font-weight:700}
+.amAssembly .amHeading h2{color:inherit;margin:7px 0 0;font-size:clamp(28px,3.3vw,58px);line-height:1.08;letter-spacing:-.04em}
+.amAssembly .amExpand{flex:none}
+.amLayout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(295px,1fr);align-items:center;gap:clamp(15px,2.4vw,48px)}
+.amStage{position:relative;aspect-ratio:16/9;background:#eeeae2;overflow:hidden;border-radius:15px}
+.amAssembly .amStage :is(img,video,.amMarks){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-height:none;pointer-events:none}
+.amAssembly .amMarks button{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);background:var(--ink);color:#fff;border:1px solid #e8c691;border-radius:50%;height:clamp(30px,2.5vw,42px);width:clamp(30px,2.5vw,42px);min-height:0;padding:0;box-shadow:0 2px 10px #09212145;font-size:15px}
+.amAssembly .amMarks button:hover{background:#ffdfa8;color:#103c3d}
+.amAssembly [hidden]{display:none!important}
+.amProgress{position:absolute;bottom:10px;left:12px;background:#103c3ded;color:white;border-radius:6px;padding:5px 12px;font-size:14px}
+.amControls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.amAssembly .amControls button:last-child{margin-left:auto;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+.amIndex{display:grid}
+.amAssembly .amIndex button{display:grid;grid-template-columns:auto 1fr auto;text-align:left;border-width:0 0 1px;border-radius:0;font-size:clamp(16px,1.32vw,23px);line-height:1.2;padding:clamp(14px,1.45vw,30px) 10px;gap:14px}
+.amIndex span:last-child{font-size:21px;font-weight:400}
+.amAssembly .amIndex button[aria-pressed=true],.amAssembly .amControls button:hover,.amAssembly .amExpand:hover,.amAssembly .amIndex button:hover{background:#103c3d;color:#fff;border-radius:9px}
+.amAssembly .amIndex button:is(:hover,[aria-pressed=true]) span{color:#f2d5a5}
+.amAssembly #am-info{display:grid;grid-template-columns:30% 1fr;gap:16px;background:#103c3d;color:#fff;padding:22px 26px;border-radius:12px;line-height:1.5;font-size:clamp(16px,1.2vw,21px);margin-top:22px;align-items:center}
+.amAssembly #am-info strong{font-size:1.2em;line-height:1.2;color:#f5d6a5}
+.amNote{margin-top:12px;font-size:14px;color:#4d615e}
+dialog.amFull[open]{display:grid;align-items:safe center;justify-items:center;inset:0;margin:0;padding:3vw;background:#faf8f2;width:100%;height:100dvh;max-width:none;max-height:none;border:0;overflow:auto}
+.amFull .amAssembly{max-width:min(1700px, max(1100px,175vh))}
+body:has(.amFull[open]){overflow:hidden}
+@media(max-width:930px){
+.amLayout{grid-template-columns:100%}
+.amIndex{grid-template-columns:1fr 1fr;gap:0 10px}
+.amAssembly .amIndex button{gap:7px;padding:11px 5px}
+.amAssembly #am-info{grid-template-columns:1fr;gap:6px;padding:16px}
+}
+@media(max-width:620px){
+.catalogPassport #scene.mechanism:has(.amAssembly){padding:12px;margin-inline:0}
+.amAssembly .amHeading small{font-size:9px;letter-spacing:.06em}
+.amAssembly .amExpand{padding:9px}
+.amExpand span,.amIndex span:last-child{display:none}
+.amAssembly .amIndex button{font-size:14px;grid-template-columns:auto 1fr;overflow-wrap:anywhere;gap:4px;padding:11px 2px}
+.amAssembly .amIndex span:first-child{letter-spacing:0;font-size:11px}
+.amAssembly .amControls{gap:3px;display:grid;grid-template-columns:repeat(3,1fr)}
+.amAssembly .amControls button{font-size:13px;padding:5px 2px;width:100%}
+.amAssembly .amMarks button{width:26px;height:26px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.amAssembly button{transition:none}}
+.amAssembly #am-info span{color:white;letter-spacing:normal}
+.amStage{container-type:inline-size}
+.amStage[data-detail="4"]::before,.amStage[data-detail="4"]::after{position:absolute;z-index:1;left:45%;width:52%;padding-left:12%;color:#103c3d;font-size:clamp(11px,3cqw,26px);font-weight:650;line-height:1.16;background:linear-gradient(#805833,#805833) left center / 19% 1px no-repeat;transform:translateY(-50%);pointer-events:none}
+.amStage[data-detail="4"]::before{content:"Монолитный поликарбонат";top:33%}
+.amStage[data-detail="4"]::after{content:"Алюминиевый профиль";top:74%}

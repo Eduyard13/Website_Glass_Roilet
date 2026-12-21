@@ -1,5 +1,11 @@
 // Endpoints on a 1200 x 900 canvas, projected from the Blender scene.
 const details={
+ gate55:['Полотно с профилем PD/55mN','01 / Компактный профиль','55 × 11 мм · высота и глубина',[
+ ['Алюминиевая оболочка',576,210,691,87],['Пенное заполнение',317,337,171,282],['Стык ламелей',731,316,876,392]]],
+ gate77:['Полотно с профилем PD/77','02 / Крупный профиль','77 × 19 мм · высота и глубина',[
+ ['Алюминиевая оболочка',576,181,691,78],['Пенное заполнение',318,322,171,274],['Стык ламелей',731,316,876,392]]],
+ print:['Профиль под фотопечать','Декор','Один рисунок на всё полотно',[
+ ['Печать на лицевой стороне',690,206,824,81],['Стык ламелей',530,355,414,238],['Торец профиля',324,436,178,521]]],
  spring:['Пружинно-инерционный механизм','Ручное управление','Лёгкость управления без электричества',[
  ['Торсионная пружина',504,174,562,64],['Восьмигранный вал',799,200,924,309],['Полотно',379,370,235,284],['Ручка нижней планки',531,496,397,586]]],
  motor:['Электропривод','Автоматизация','Комфорт управления одним нажатием',[
@@ -23,6 +29,15 @@ function marker([label,x,y,a,b],i){
 }
 export function partView(key){
  const [title,,,labels]=details[key];
+ if(['print','gate55','gate77'].includes(key)){
+  const file='engineering/pa-'+key;
+  const note=key==='print'?'Рисунок нанесён на лицевую поверхность. При подготовке макета учитывают стыки, чтобы изображение совпадало на соседних ламелях.':'Показаны номинальные размеры профиля. Разъединение ламелей и форма замка показаны условно для сравнения сечений.';
+  return `<button type="button" class="grPart" data-profile-film="${file}.mp4" aria-haspopup="dialog" aria-label="Рассмотреть конструкцию — ${title}" data-large="${file}-hd.webp"><img src="${file}.webp" width="1280" height="720" loading="lazy" decoding="async" alt="${title} — ${labels.map(l=>l[0].toLowerCase()).join(', ')}"></button>
+  <template><dialog class="grDetail paDialog" aria-label="${title}"><div class="grBar"><strong>${title}</strong><button type="button" aria-label="Закрыть разрез">×</button></div>
+  <div class="grScene"><svg viewBox="0 0 1200 675" aria-hidden="true">${labels.map(marker).join('')}</svg></div>
+  <button class="paPlay" type="button">▶　${key==='print'?'Показать смену рисунка':'Рассмотреть сечение'}</button>
+  <ol>${labels.map(([label])=>`<li>${label}</li>`).join('')}</ol><p>${note}</p></dialog></template>`;
+ }
  if(key==='motor'||key==='spring'){
  const manual=key==='spring';
  const alt=manual?'Пружина внутри вала и ручка на нижней планке рольставни':'Трубчатый электропривод внутри вала рольставни в разрезе';
@@ -41,7 +56,7 @@ export function partView(key){
 export const hasPartView=key=>Object.hasOwn(details,key);
 export function partCopy(key,title,desc,{index,usage,heading='h3'}={}){
  const [,category,benefit]=details[key];
- return `<div class="grPartCopy"><small class="grPartCategory">${index===undefined?'':`0${index+1} / `}${category.toUpperCase()}</small><${heading} class="grPartTitle">${title}</${heading}><strong class="grBenefit">${benefit}</strong><p class="grPartDescription">${desc}</p>${key==='foam'||key==='extruded'?`<ul class="miPros">${(key==='foam'?['Небольшой вес полотна','Удобство при ежедневном подъёме']:['Высокая жёсткость','Стойкость к механическим нагрузкам']).map(item=>'<li>'+item+'</li>').join('')}</ul>`:''}${usage?`<div class="grPartUsage"><small>Где применяем</small><p>${usage}</p></div>`:''}<button class="grMore" type="button" aria-haspopup="dialog" aria-label="Рассмотреть конструкцию — ${title}"><span>Рассмотреть конструкцию</span><span class="grMoreArrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></span></button></div>`;
+ return `<div class="grPartCopy"><small class="grPartCategory">${index===undefined?'':`0${index+1} / `}${category.toUpperCase()}</small><${heading} class="grPartTitle">${title}</${heading}><strong class="grBenefit">${benefit}</strong><p class="grPartDescription">${desc}</p>${key==='print'?'<ul class="miPros"><li>Индивидуальный макет</li><li>Стыки ламелей остаются видимыми</li></ul>':key==='foam'||key==='extruded'?`<ul class="miPros">${(key==='foam'?['Небольшой вес полотна','Удобство при ежедневном подъёме']:['Высокая жёсткость','Стойкость к механическим нагрузкам']).map(item=>'<li>'+item+'</li>').join('')}</ul>`:''}${usage?`<div class="grPartUsage"><small>Где применяем</small><p>${usage}</p></div>`:''}<button class="grMore" type="button" aria-haspopup="dialog" aria-label="Рассмотреть конструкцию — ${title}"><span>Рассмотреть конструкцию</span><span class="grMoreArrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></span></button></div>`;
 }
 export function partCard([key,title,desc],i){
  return `<article data-company-tech="${key}">${partView(key)}${partCopy(key,title,desc,{index:i})}</article>`;

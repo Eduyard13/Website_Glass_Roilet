@@ -46,14 +46,13 @@ const line='#274b48', bronze='#aa7750';
 const wrap=body=>`<svg viewBox="0 0 320 180" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" fill="#eee7da"/><path d="M22 30H298M22 150H298" stroke="#ccb89f" stroke-dasharray="3 7"/>${body}</svg>`;
 const face='M30 50 Q30 41 45 41 H268 Q285 43 287 55 L287 121 Q284 137 270 138 H47 Q30 135 30 124Z';
 export function cross(type){
-  const foam=type==='foam'||type==='gate55'||type==='gate77'||type==='print';
+  const foam=type==='foam';
   const extrusion=type==='extruded';
   if(foam||extrusion){
     const fill=foam?'#e2c99e':'#d7e1d8';
     const body=`<path d="${face}" fill="#76918a" stroke="${line}" stroke-width="2"/><rect x="41" y="52" width="233" height="74" rx="8" fill="${fill}" stroke="${line}" stroke-width="1.5"/><path d="M35 42h238M35 136h238" stroke="#f4f4e9" stroke-width="2"/><path d="M32 54V32h21v10M286 124v22h-21v-8" fill="none" stroke="${line}" stroke-width="6" stroke-linecap="round"/>`;
     const core=foam?Array.from({length:28},(_,i)=>`<circle cx="${48+(i%9)*26+(i%2)*4}" cy="${60+Math.floor(i/9)*19}" r="${3+i%3}" fill="none" stroke="#b8996b" opacity=".8"/>`).join(''):'<path d="M119 52V126M196 52V126" stroke="#557e74" stroke-width="8"/>';
-    const decoration=type==='print'?'<path d="M53 51h67l-25 34-23-15-19 27z" fill="#985b4e" opacity=".75"/><path d="M125 54h53l-12 28-23-9z" fill="#929d88" opacity=".8"/>':'';
-    return wrap(`<g transform="${type==='gate77'?'translate(0,-6) scale(1,1.08)':type==='gate55'?'translate(0,8) scale(1,.91)':''}">${body}${core}${decoration}</g>`);
+    return wrap(body+core);
   }
   if(type==='grille')return wrap(`<rect x="35" y="38" width="250" height="104" rx="4" fill="#6a8880" stroke="${line}" stroke-width="2"/>${[52,112,172,232].map(x=>`<rect x="${x}" y="57" width="38" height="64" rx="4" fill="#eee7da" stroke="${line}" stroke-width="1.7"/>`).join('')}<path d="M35 41h250M35 138h250" stroke="#dce8df" stroke-width="2"/>`);
   if(type==='clear')return wrap(`<rect x="34" y="50" width="252" height="80" rx="2" fill="#a8d1cc" fill-opacity=".4" stroke="#638c87" stroke-width="2"/><path d="M42 117l118-60m10 60 112-57" stroke="#f9faf3" stroke-width="6" opacity=".9"/><rect x="32" y="44" width="256" height="9" rx="3" fill="#55786f"/><rect x="32" y="127" width="256" height="9" rx="3" fill="#55786f"/><path d="M35 45h250M35 128h250" stroke="#c1d5cc" stroke-width="1.8"/>`);
@@ -108,7 +107,7 @@ function structuralCard([key,file,category,title,benefit,copy,use,alt],mixed=fal
  </article>`;
 }
 function profileGrid(keys){
- return `<div class="catalogPassportProfileGrid"${keys.every(hasPartView)?' data-part-grid="all"':''}>${keys.map(key=>{if(structuralViews.some(v=>v[0]===key))return structuralCard(structuralViews.find(v=>v[0]===key),true);const [t,d,use]=parts[key];return `<div class="catalogPassportProfile" data-passport-profile="${key}"${key==='motor'?' id="electric-drive"':key==='spring'?' id="spring-drive"':''}>${hasPartView(key)?partView(key)+partCopy(key,t,d,{usage:use,index:key==='foam'?0:key==='extruded'?1:undefined,heading:"h4"}):cross(key)+`<div><h4>${t}</h4><p>${d}</p><small>Где применяем</small><p>${use}</p></div>`}</div>`;}).join('')}</div>`;
+ return `<div class="catalogPassportProfileGrid"${keys.includes('gate55')?' id="profile-architecture"':keys.includes('print')?' id="surface-art"':''}${!keys.includes('print')&&keys.every(hasPartView)?' data-part-grid="all"':''}>${keys.map(key=>{if(structuralViews.some(v=>v[0]===key))return structuralCard(structuralViews.find(v=>v[0]===key),true);const [t,d,use]=parts[key];return `<div class="catalogPassportProfile" data-passport-profile="${key}"${key==='motor'?' id="electric-drive"':key==='spring'?' id="spring-drive"':''}>${hasPartView(key)?partView(key)+partCopy(key,t,d,{usage:use,index:key==='foam'?0:key==='extruded'?1:undefined,heading:"h4"}):cross(key)+`<div><h4>${t}</h4><p>${d}</p><small>Где применяем</small><p>${use}</p></div>`}</div>`;}).join('')}</div>`;
 }
 function grilleChoice(){
  return `<div id="structural-intelligence" class="siBlock">

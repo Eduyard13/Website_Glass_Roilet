@@ -569,10 +569,21 @@ for(const part of ['clear','brush','bottom','shaft']){
 }
 for(const file of pages){
  const source=read('dist/'+file);
- const count=(source.match(/data-passport-profile="(?:clear|brush|bottom|shaft|foam|extruded|motor|spring)"|data-company-tech=/g)||[]).length;
+ const count=(source.match(/data-passport-profile="(?:clear|brush|bottom|shaft|foam|extruded|motor|spring|print|gate55|gate77)"|data-company-tech=/g)||[]).length;
  assert.equal(source.split('class="grPart"').length-1,count,file);
  assert.equal((source.match(/class="grMore" type="button"/g)||[]).length,count,file+" native detail buttons");
  assert.equal((source.match(/<strong class="grBenefit">/g)||[]).length,count,file+" marketing accents");
+ for(const key of ['gate55','gate77','print']){
+  if(!source.includes('data-passport-profile="'+key+'"'))continue;
+  const path='engineering/pa-'+key;
+  assert(source.includes('data-profile-film="'+path+'.mp4"')&&source.includes('engineering/profiles.js')&&source.includes('engineering/profiles.css'),file);
+  for(const [suffix,width] of [['',1280],['-hd',2560]]){
+   const image=path+suffix+'.webp';
+   const info=await sharp('dist/'+image).metadata();
+   assert(source.includes(image)&&info.width===width&&info.height===width*9/16,file+image);
+  }
+  assert(fs.statSync('dist/'+path+'.mp4').size>1000);
+ }
  const motor=source.includes('data-passport-profile="motor"');
  const spring=source.includes('data-passport-profile="spring"');
  if(spring){

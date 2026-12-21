@@ -336,7 +336,13 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   assert.equal(html.slice(html.indexOf(contact[0])+contact[0].length,html.indexOf(education[0])).trim(),"",route+" guide after consultation panel");
   assert.equal((education[0].match(/role="tab"/g)||[]).length,5,route);
   assert.equal((education[0].match(/role="tabpanel"/g)||[]).length,5,route);
-  assert.equal((education[0].match(/<svg viewBox=/g)||[]).length,8,route);
+  assert.equal((education[0].match(/<svg viewBox=/g)||[]).length,3,route);
+  const studio=education[0].split('id="guide-panel-drive"')[0];
+  assert.equal(studio.split('data-finish="').length,6,route);
+  const kind=['shutters','terrace','veranda','gazebo','cafe'].includes(route)?'clear':'wall';
+  assert(studio.includes('data-finish-studio="'+kind+'"'),route);
+  for(const name of ['ral','print',...[0,1,2,3,4].flatMap(i=>[kind+i,'macro'+i])])
+    assert(fs.statSync('dist/engineering/finish/'+name+'.webp').size>1000,name);
   if(route==='standard'){
     for(const key of ['spring','belt','crank','switch','remote']){
       const prefix='dist/engineering/ci-'+key;

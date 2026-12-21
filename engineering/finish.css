@@ -1,0 +1,49 @@
+.finishStudio{color:#103c3d}
+.finishStudio .fsLabel,.fsSample small{font-weight:700;letter-spacing:.15em;font-size:12px;color:#865e35;margin-bottom:12px;text-transform:uppercase}
+.finishStudio p{max-width:80ch;font-size:clamp(16px,1.3vw,19px);line-height:1.55}
+.fsViews{display:grid;grid-template-columns:2fr 1fr;border-radius:16px;overflow:hidden;background:#eee7db;margin:24px 0 16px}
+.fsFacade,.fsZoom{position:relative;overflow:hidden}
+.fsFacade{aspect-ratio:3/2;perspective:900px}
+.finishStudio img,.catalogGuideDetail .fsArt{display:block;width:100%;height:100%;object-fit:cover}
+.finishStudio .fsFade{position:absolute;inset:0;pointer-events:none}
+.fsSample{display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2vw,30px);padding:clamp(18px,2.4vw,36px);min-width:0}
+.fsSample strong{display:block;color:#103c3d;font-size:clamp(23px,2.5vw,41px);letter-spacing:-.04em}
+.finishStudio button{display:block;text-align:center;background:transparent;color:#103c3d;cursor:pointer;font:inherit;border:0;padding:0}
+.finishStudio button:focus-visible{outline:3px solid #aa7234;outline-offset:2px}
+.fsZoom{border-radius:11px;aspect-ratio:4/3;width:100%}
+.finishStudio .fsZoom span{position:absolute;inset:auto 0 0;padding:20% 5px 12px;color:white;font-size:clamp(13px,1.1vw,17px);font-weight:600;background:linear-gradient(transparent,#082426ed);z-index:1}
+.fsChoices{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(5px,1vw,16px)}
+.finishStudio .fsChoices button{display:block;height:auto;min-width:0;border-radius:10px;border:1px solid #a483594a;padding:6px;transition:transform .25s,border-color .25s}
+.fsChoices img{border-radius:6px}
+.finishStudio .fsChoices img{height:clamp(40px,5vw,84px)}
+.finishStudio .fsChoices span{display:block;color:inherit;font-weight:600;padding:7px 0 2px;font-size:clamp(14px,1.2vw,18px)}
+.finishStudio .fsChoices [aria-pressed=true]{color:white;background:#103c3d;border-color:#d6b780}
+.finishStudio .fsNote{font-size:14px;color:#4c615e;margin:13px 0 26px}
+.catalogGuideDetail .fsArt{height:auto;aspect-ratio:5/3;border-radius:12px;margin:6px 0 18px}
+.fsModal{padding:14px;background:#faf7ef;width:min(960px,94vw);margin:auto;border:0;border-radius:14px;color:#103c3d}
+.fsModal::backdrop{background:#031e21d4}
+.fsModal form{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.fsModal button{border:0;background:#103c3d;color:white;width:44px;height:44px;border-radius:50%;font-size:25px;cursor:pointer}
+.fsModal img{display:block;width:100%;max-height:73dvh;object-fit:contain}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .fsFacade img,.fsZoom img{transition:transform .65s}
+ .fsFacade:hover img{transform:scale(1.055) rotateY(-2deg)}
+ .fsZoom:hover img{transform:scale(1.08)}
+ .finishStudio .fsChoices button:hover{border-color:#a48359;transform:translateY(-3px)}
+}
+@media(max-width:850px){
+ .fsViews{grid-template-columns:1fr}
+ .fsSample{display:grid;grid-template-columns:1fr 46%;align-items:center;padding:12px;gap:6px}
+ .fsSample small{font-size:10px;letter-spacing:.07em}
+ .fsSample strong{font-size:clamp(17px,4vw,25px)}
+ .fsZoom{aspect-ratio:2}
+ .finishStudio .fsZoom span{font-size:12px;padding-bottom:5px}
+}
+@media(max-width:620px){
+ .fsChoices{grid-template-columns:repeat(6,1fr)}
+ .finishStudio .fsChoices button{grid-column:span 2;padding:4px}
+ .finishStudio .fsChoices button:nth-child(n+4){grid-column:span 3}
+ .finishStudio .fsChoices span{font-size:12px}
+ .fsZoom{aspect-ratio:1.45}
+}
+@media(prefers-reduced-motion:reduce){.finishStudio .fsChoices button{transition:none}}

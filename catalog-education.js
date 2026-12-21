@@ -9,10 +9,6 @@ export const official='https://alutech-group.com/tdc/file/';
 const colors=[['white','Белый','#f5f2ea','#c9cbc6'],['beige','Бежевый','#dfcbb1','#ac967c'],['grey','Серый','#91a09c','#49565a'],['brown','Коричневый','#846451','#3d312a'],['silver','Серебро','#cbd0d0','#788488']];
 const line='#244e4c', brass='#9b6946';
 const svg=(body,viewBox='0 0 360 236')=>`<svg viewBox="${viewBox}" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
-const swatch=(id,light,dark)=>svg(`<defs><linearGradient id="gc-${id}" x2="0" y2="1"><stop stop-color="${dark}"/><stop offset=".13" stop-color="${light}"/><stop offset=".42" stop-color="${light}"/><stop offset=".92" stop-color="${dark}"/><stop offset="1" stop-color="${dark}"/></linearGradient><linearGradient id="gf-${id}" x2="1" y2="0"><stop stop-color="${dark}"/><stop offset=".5" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
-<rect width="360" height="236" fill="#e9e2d6"/><path d="M56 32H298V211H56Z" fill="#a08e7b" opacity=".18"/>
-${Array.from({length:7},(_,i)=>`<rect x="45" y="${18+i*27}" width="270" height="28" rx="3" fill="url(#gc-${id})" stroke="${dark}" stroke-width=".5"/>`).join('')}
-<rect x="36" y="12" width="18" height="204" rx="2" fill="url(#gf-${id})"/><rect x="306" y="12" width="18" height="204" rx="2" fill="url(#gf-${id})"/>`);
 export function mountDrawing(mode,clear=false){
  const name=mounts[mode][0]+' монтаж';
  const points={
@@ -79,8 +75,18 @@ export function renderCatalogEducation(id,title){
  const transparent=['shutters','terrace','veranda','gazebo','cafe'].includes(id);
  const intro=transparent?'Выберите цвет алюминиевых направляющих и короба. Для прозрачного полотна отдельно доступны согласованные оттенки: бесцветный, бронзовый и серый.':'Пять базовых отделок алюминиевого полотна и профилей. Подберите оттенок в тон фасада, оконных рам или интерьера.';
  const bodies={
- colour:`<h3>Палитра, которая работает с архитектурой</h3><p>${intro} На экране оттенок может отличаться от реального образца.</p><div class="catalogGuideSwatches">${colors.map(([key,label,light,dark])=>`<figure>${swatch(key,light,dark)}<figcaption>${label}</figcaption></figure>`).join('')}</div>
- <div class="catalogGuideDetail"><div><h4>Особый цвет по RAL</h4><p>Если нужен индивидуальный оттенок, согласуем образец, возможность окраски, её стоимость и сроки до изготовления.</p><a href="colours.html">Подбор оттенка</a></div><div><h4>Фотопечать на полотне</h4><p>Согласуйте рисунок или логотип под ваш интерьер. Узнайте, как подготавливается макет для печати.</p><a href="printed-shutters.html">Рольставни с фотопечатью</a></div></div>`,
+ colour:`<div class="finishStudio" data-finish-studio="${transparent?'clear':'wall'}">
+ <div class="fsLabel">GLASS ROLLET　/　MATERIAL STUDIO</div>
+ <h3>Палитра, которая работает с архитектурой</h3><p>${intro}</p>
+ <div class="fsViews">
+  <div class="fsFacade"><img src="engineering/finish/${transparent?'clear':'wall'}3.webp" alt="Коричневый · ${transparent?'профили прозрачной рольставни':'рольставня на фасаде'}" width="1440" height="960" loading="lazy"></div>
+  <div class="fsSample"><div aria-live="polite"><small>Отделка алюминия</small><strong>Коричневый</strong></div>
+   <button type="button" class="fsZoom" aria-haspopup="dialog"><img src="engineering/finish/macro3.webp" width="960" height="720" alt="" loading="lazy"><span>Рассмотреть покрытие ↗</span></button>
+  </div>
+ </div>
+ <div class="fsChoices" role="group" aria-label="Цвет алюминия">${colors.map(([,label],i)=>`<button type="button" data-finish="${i}" aria-pressed="${i===3}"><img src="engineering/finish/macro${i}.webp" width="960" height="720" alt="" loading="lazy"><span>${label}</span></button>`).join('')}</div>
+ <p class="fsNote">На экране оттенок может отличаться от реального образца.${transparent?' На крупном плане показан пример покрытия алюминия.':''}</p></div>
+ <div class="catalogGuideDetail"><div><img class="fsArt" loading="lazy" src="engineering/finish/ral.webp" width="1200" height="720" alt="Веер оттенков и образцы металлических профилей"><h4>Особый цвет по RAL</h4><p>Если нужен индивидуальный оттенок, согласуем образец, возможность окраски, её стоимость и сроки до изготовления.</p><a href="colours.html">Подбор оттенка</a></div><div><img class="fsArt" loading="lazy" src="engineering/finish/print.webp" width="1200" height="720" alt="Горный пейзаж на лицевой поверхности ламелей"><h4>Фотопечать на полотне</h4><p>Согласуйте рисунок или логотип под ваш интерьер. Узнайте, как подготавливается макет для печати.</p><a href="printed-shutters.html">Рольставни с фотопечатью</a></div></div>`,
  drive:controlGuide(id),
  mount:`<h3>Монтаж, продуманный до миллиметра</h3><p>Нажмите на разрез, чтобы рассмотреть короб, полотно и направляющие. Выбираем вариант при замере с учётом основания, наличников и необходимого просвета.</p>${renderMountCards(transparent,{catalog:true})}<p>Схемы показывают принцип расположения, не служат инструкцией по сборке. Подготовку ниши согласуйте до отделки.</p><a href="mounting.html">Подробнее о монтаже</a>`,
  docs:`<h3>Документы и инструкции производителя</h3>

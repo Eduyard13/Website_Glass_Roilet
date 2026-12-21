@@ -13,23 +13,6 @@ const swatch=(id,light,dark)=>svg(`<defs><linearGradient id="gc-${id}" x2="0" y2
 <rect width="360" height="236" fill="#e9e2d6"/><path d="M56 32H298V211H56Z" fill="#a08e7b" opacity=".18"/>
 ${Array.from({length:7},(_,i)=>`<rect x="45" y="${18+i*27}" width="270" height="28" rx="3" fill="url(#gc-${id})" stroke="${dark}" stroke-width=".5"/>`).join('')}
 <rect x="36" y="12" width="18" height="204" rx="2" fill="url(#gf-${id})"/><rect x="306" y="12" width="18" height="204" rx="2" fill="url(#gf-${id})"/>`);
-const arrow=(x,y1,y2)=>`<path d="M${x} ${y1}V${y2}m-6 7 6-7 6 7M${x-6} ${y1-7}l6 7 6-7" fill="none" stroke="${brass}" stroke-width="2.4" stroke-linejoin="round"/>`;
-function controlDrawing(type) {
- const shell=`<rect width="360" height="236" rx="4" fill="#eee9de"/><path d="M20 30H335M20 203H335" stroke="#d4c5af" stroke-dasharray="3 7"/>
- <rect x="42" y="27" width="167" height="185" fill="#d5ddda" stroke="${line}" stroke-width="1.3"/><rect x="53" y="38" width="145" height="164" fill="#bbcfc8" stroke="#a1b9b1"/><path d="M65 190l115-140M100 202l96-113" stroke="#eef4ec" stroke-width="7" opacity=".5"/>
- <rect x="33" y="21" width="185" height="28" rx="4" fill="#234f4d"/><path d="M37 24H215" stroke="#75958b" stroke-width="2"/>
- ${Array.from({length:7},(_,i)=>`<rect x="51" y="${49+i*12}" width="149" height="12.5" rx="1" fill="${i%2?'#b1bdb9':'#cbd2cb'}" stroke="#718a85" stroke-width=".8"/>`).join('')}
- <rect x="42" y="47" width="10" height="165" fill="#496965"/><rect x="200" y="47" width="10" height="165" fill="#496965"/>
- <rect x="52" y="133" width="148" height="8" fill="#234f4d"/>`;
- const hardware={
- spring:`<path d="M106 137v12q20 16 40 0v-12" fill="none" stroke="${brass}" stroke-width="6" stroke-linecap="round"/>${arrow(249,183,91)}<path d="M223 140h-64" stroke="${brass}" stroke-width="2" stroke-dasharray="4 4"/>`,
- belt:`<rect x="233" y="154" width="32" height="43" rx="6" fill="#d4b68f" stroke="${line}" stroke-width="1.7"/><path d="M207 34q33 0 42 21v99" fill="none" stroke="#7b654d" stroke-width="9"/><path d="M207 34q33 0 42 21v99" fill="none" stroke="#d1bea2" stroke-width="4"/>${arrow(286,145,86)}`,
- crank:`<path d="M209 34h37v86l34 0v52" fill="none" stroke="${line}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><rect x="272" y="150" width="15" height="33" rx="6" fill="#b68e64"/><path d="M292 172a34 23 0 1 1-22-43l-7-8m7 8-11 0" fill="none" stroke="${brass}" stroke-width="2.5"/>`,
- switch:`<rect x="248" y="76" width="67" height="95" rx="8" fill="#faf6ed" stroke="${line}" stroke-width="2"/><path d="M257 124h49" stroke="#bcae93"/><path d="M271 111l10-11 10 11m-20 27 10 11 10-11" fill="none" stroke="${line}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="281" cy="106" r="20" fill="none" stroke="${brass}" stroke-width="1.6" stroke-dasharray="4 4"/>`,
- remote:`<g transform="rotate(-13 277 129)"><rect x="250" y="76" width="50" height="112" rx="10" fill="#faf6ed" stroke="${line}" stroke-width="2"/><circle cx="275" cy="100" r="11" fill="#e2e8df"/><circle cx="275" cy="130" r="11" fill="#e2e8df"/><circle cx="275" cy="159" r="11" fill="#e2e8df"/><path d="M269 103l6-6 6 6m-12 53 6 6 6-6M272 127h6v6h-6Z" fill="none" stroke="${line}" stroke-width="1.8"/></g><path d="M245 66l-8-7m0 22L222 78m34-15-2-14" stroke="${brass}" stroke-width="2.5" stroke-linecap="round"/>`,
- };
- return svg(shell+hardware[type]);
-}
 export function mountDrawing(mode,clear=false){
  const name=mounts[mode][0]+' монтаж';
  const points={
@@ -49,13 +32,33 @@ export function mountDrawing(mode,clear=false){
  <ol><li>Защитный короб</li><li>Вал</li><li>${clear?'Прозрачное':'Алюминиевое'} полотно</li><li>Направляющая</li><li>Стена</li></ol>
  <p>${mounts[mode][1]} Показан фрагмент со стороны улицы. Размеры и крепления уточняются при замере.</p></dialog></template>`;
 }
-const drawings={
- spring:['Пружинно-инерционный','Пружина компенсирует вес полотна; поднимается и опускается за нижний профиль.'],
- belt:['Ленточный','Плоская лента приводит вал в движение; свободная часть убирается в укладчик.'],
- crank:['Карданный','Вращение рукоятки передаётся через карданный привод на вал.'],
- switch:['Настенная кнопка','Открывайте и закрывайте полотно со стационарного переключателя.'],
- remote:['Дистанционный пульт','Управляйте одной или группой совместимых роллет из удобного места.'],
-};
+const controls = [
+ ['spring','Пружинно-инерционный','Лёгкость без электропривода','Поднимайте полотно за нижнюю ручку. Пружина на валу компенсирует часть веса.'],
+ ['belt','Ленточный','Открывайте из помещения','Потяните ленту вниз, чтобы поднять полотно. Свободная часть ленты убирается в укладчик.'],
+ ['crank','Карданный','Высоту задаёте вы','Поворачивайте рукоятку. Кардан передаёт вращение на редуктор, и полотно поднимается.'],
+ ['switch','Настенная кнопка','Один нажим у выхода','Клавиши на стене управляют электроприводом. Удобно, когда вы открываете рольставни по пути на террасу.'],
+ ['remote','Дистанционный пульт','Открывайте с удобного места','Управляйте одной рольставней или целой группой, если привод и пульт поддерживают такую настройку.']
+];
+function controlCard([key,title,benefit,copy],i){
+ const file='engineering/ci-'+key;
+ return `<div class="ciCard">
+ <button type="button" class="ciDemo" data-demo="${file}.mp4" aria-label="Показать в движении — ${title}">
+ <img src="${file}.webp" srcset="${file}-sm.webp 640w, ${file}.webp 1440w" sizes="(max-width:760px) 90vw, ${i<3?'33vw':'50vw'}" width="1440" height="1080" loading="lazy" decoding="async" alt="${title}">
+ <span>▶　В движении</span></button>
+ <div class="ciCopy"><small>0${i+1}　/　${i<3?'МЕХАНИКА':'АВТОМАТИКА'}</small><h5>${title}</h5><strong>${benefit}</strong><p>${copy}</p></div></div>`;
+}
+function controlGuide(id){
+ const note=id==='automatic'?'Для этой категории подходят кнопка и пульт. Механика показана для сравнения.':
+ ['manual','bathroom-shutters'].includes(id)?'Здесь подбираем ручной механизм. Автоматика показана для сравнения.':
+ 'Сравните способы подъёма полотна. Совместимость проверим по размеру проёма, весу и типу рольставней.';
+ return `<div class="ciGuide"><small>GLASS ROLLET　/　CONTROL INTELLIGENCE</small>
+ <h3>Управляйте комфортом. Выбирайте свободу.</h3><p>${note}</p>
+ <h4>Ручное управление</h4><div class="ciGrid">${controls.slice(0,3).map(controlCard).join('')}</div>
+ <h4>Автоматическое управление</h4><div class="ciGrid ciAuto">${controls.slice(3).map((item,i)=>controlCard(item,i+3)).join('')}</div>
+ <div class="ciEnd"><div><strong>Какой механизм подойдёт вам?</strong><p>Расскажите, где установят рольставни и как часто вы будете их открывать. Подберём управление под ваш объект.</p></div>
+ <button type="button" data-request="Подбор управления рольставнями">Подобрать управление ↗</button></div>
+ <a href="control.html">Подробнее об управлении</a></div>`;
+}
 const mounts={
  overlay:['Накладной','Короб над проёмом, направляющие на фасаде. Хороший вариант, когда отделка уже готова.'],
  inset:['Встроенный','Короб и направляющие в пределах проёма: меньше выступают, но занимают часть его высоты и ширины.'],
@@ -78,9 +81,7 @@ export function renderCatalogEducation(id,title){
  const bodies={
  colour:`<h3>Палитра, которая работает с архитектурой</h3><p>${intro} На экране оттенок может отличаться от реального образца.</p><div class="catalogGuideSwatches">${colors.map(([key,label,light,dark])=>`<figure>${swatch(key,light,dark)}<figcaption>${label}</figcaption></figure>`).join('')}</div>
  <div class="catalogGuideDetail"><div><h4>Особый цвет по RAL</h4><p>Если нужен индивидуальный оттенок, согласуем образец, возможность окраски, её стоимость и сроки до изготовления.</p><a href="colours.html">Подбор оттенка</a></div><div><h4>Фотопечать на полотне</h4><p>Согласуйте рисунок или логотип под ваш интерьер. Узнайте, как подготавливается макет для печати.</p><a href="printed-shutters.html">Рольставни с фотопечатью</a></div></div>`,
- drive:`<h3>Комфорт управления в любом сценарии</h3><p>Выбор механизма зависит от размеров, веса полотна и интенсивности использования. Сравните ручные и автоматические решения.</p>
- <h4>Ручное управление</h4><div class="catalogGuideDiagramGrid">${['spring','belt','crank'].map(k=>`<figure>${controlDrawing(k)}<figcaption><strong>${drawings[k][0]}</strong><span>${drawings[k][1]}</span></figcaption></figure>`).join('')}</div>
- <h4>Автоматическое управление</h4><div class="catalogGuideDiagramGrid automatic">${['switch','remote'].map(k=>`<figure>${controlDrawing(k)}<figcaption><strong>${drawings[k][0]}</strong><span>${drawings[k][1]}</span></figcaption></figure>`).join('')}</div><p>При совместимой комплектации можно настроить групповое управление несколькими полотнами. Специалист проверит возможность установки выбранного механизма.</p><a href="control.html">Подробнее об управлении</a>`,
+ drive:controlGuide(id),
  mount:`<h3>Монтаж, продуманный до миллиметра</h3><p>Нажмите на разрез, чтобы рассмотреть короб, полотно и направляющие. Выбираем вариант при замере с учётом основания, наличников и необходимого просвета.</p>${renderMountCards(transparent,{catalog:true})}<p>Схемы показывают принцип расположения, не служат инструкцией по сборке. Подготовку ниши согласуйте до отделки.</p><a href="mounting.html">Подробнее о монтаже</a>`,
  docs:`<h3>Документы и инструкции производителя</h3>
  <div class="catalogGuideDocs">${certificateFiles.map(([id,name,desc,date])=>`<a href="${official+id}/" target="_blank" rel="noopener"><img src="v3.1/technical/alutech-${id}.webp" width="430" height="608" loading="lazy" decoding="async" alt="Сертификат производителя: ${name}"><div><strong>${name}</strong><span>${desc}</span><small>Срок по документу: ${date}</small><b>Открыть PDF</b></div></a>`).join('')}</div>

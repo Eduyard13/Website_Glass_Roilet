@@ -116,7 +116,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=64')&&svc.includes('app.js?v=43'));
+assert(svc.includes('style.css?v=64')&&svc.includes('app.js?v=44'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -172,7 +172,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=43"));
+assert(read("dist/index.html").includes("app.js?v=44"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -302,7 +302,16 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   assert.equal(html.slice(html.indexOf(contact[0])+contact[0].length,html.indexOf(education[0])).trim(),"",route+" guide after consultation panel");
   assert.equal((education[0].match(/role="tab"/g)||[]).length,5,route);
   assert.equal((education[0].match(/role="tabpanel"/g)||[]).length,5,route);
-  assert.equal((education[0].match(/<svg viewBox=/g)||[]).length,13,route);
+  assert.equal((education[0].match(/<svg viewBox=/g)||[]).length,8,route);
+  const drivePanel=education[0].split('id="guide-panel-drive"')[1].split('id="guide-panel-mount"')[0];
+  assert(!drivePanel.includes('<svg') && drivePanel.includes('data-request="Подбор управления рольставнями"'),route);
+  assert.equal((drivePanel.match(/data-demo=/g)||[]).length,5,route);
+  for(const key of ['spring','belt','crank','switch','remote']){
+    for(const suffix of ['.webp','-sm.webp','.mp4']){
+      const asset='engineering/ci-'+key+suffix;
+      assert(drivePanel.includes(asset)&&fs.statSync('dist/'+asset).size>500,route+asset);
+    }
+  }
   assert.equal((education[0].match(/v3.1\/technical\/alutech-\d+\.webp/g)||[]).length,3,route);
   for(const id of [130128,18367,134830,136529,84525,2959])assert(education[0].includes("https://alutech-group.com/tdc/file/"+id+"/"),route);
   assert(!education[0].includes("rollmag.ru"),route);
@@ -515,4 +524,7 @@ if(process.env.GITHUB_ACTIONS==='true'&&fs.existsSync('/usr/bin/google-chrome'))
  const {checkMaterial}=await import('./tools/check-material.js');
  checkMaterial(read('dist/standard.html'));
  console.log('Chrome material verified at 375, 820 and 1440');
+ const {checkControls}=await import('./tools/check-controls.js');
+ checkControls(read('dist/standard.html'));
+ console.log('Chrome controls verified at 375, 820 and 1440');
 }

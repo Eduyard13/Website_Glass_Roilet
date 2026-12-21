@@ -494,7 +494,58 @@ all('[data-catalog-contact-card] input[type="tel"]').forEach(input=>input.addEve
 all("[data-catalog-education]").forEach(section=>{
  const tabs=[...section.querySelectorAll("[data-guide-tab]")];
  const panels=[...section.querySelectorAll('[role="tabpanel"]')];
+ const drive=section.querySelector('#guide-panel-drive');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let active=null;
+ function stopDemo(){
+  if(!active)return;
+  const {video,button}=active;
+  active=null;
+  video.pause();video.remove();video.removeAttribute('src');video.load();
+  button.querySelector('span').textContent='▶　В движении';
+  button.setAttribute('aria-label',button.dataset.playLabel);
+ }
+ function playDemo(button){
+  stopDemo();
+  const video=document.createElement('video');
+  video.muted=true;video.playsInline=true;
+  const label=button.querySelector('span');
+  const current=active={button,video};
+  video.onended=()=>{if(current===active)stopDemo()};
+  const fail=()=>{
+   if(current!==active)return;
+   stopDemo();label.textContent='↻ Повторить';
+  };
+  video.onerror=fail;
+  video.onplaying=()=>{if(current===active)button.insertBefore(video,label)};
+  video.src=button.dataset.demo;
+  label.textContent='Ⅱ　Остановить';
+  button.setAttribute('aria-label','Остановить — '+button.querySelector('img').alt);
+  video.play().catch(fail);
+ }
+ const observer=new IntersectionObserver(entries=>{
+  if(entries.some(entry=>entry.target===active?.button&&!entry.isIntersecting))stopDemo();
+ });
+ drive.querySelectorAll('[data-demo]').forEach(button=>{
+  button.dataset.playLabel=button.getAttribute('aria-label');
+  observer.observe(button);
+  button.onpointerenter=e=>{
+   if(e.pointerType==='mouse'&&!reduced.matches&&matchMedia('(hover:hover)').matches)playDemo(button);
+  };
+  button.onclick=()=>active?.button===button?stopDemo():playDemo(button);
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDemo()});
+ reduced.addEventListener('change',stopDemo);
+ function deepLink(){
+  if(location.hash!=='#guide-tab-drive')return;
+  const index=tabs.findIndex(t=>t.dataset.guideTab==='drive');
+  open(index);
+  section.querySelector('.catalogEducationTabs').scrollIntoView({block:'center'});
+ }
+ deepLink();
+ window.addEventListener('hashchange',deepLink);
  function open(index,focus=false){
+  stopDemo();
   tabs.forEach((tab,i)=>{
    const selected=i===index;
    tab.setAttribute("aria-selected",String(selected));

@@ -25,8 +25,8 @@ const chapters={
  equipment:['Комплектация, рассчитанная как система',['Единая отделка','Короб, полотно и направляющие согласуем вместе.','Работа без лишнего шума','Подбираем направляющие и соответствующие уплотнения.','Совместимость деталей','Учитываем размеры и тип крепления.','Правильный привод','Управление выбираем по нагрузке и режиму.'],['rail','shaft','bottom','motor']],
 };
 const parts={
- foam:['Пенонаполненный профиль','Лёгкая алюминиевая ламель с наполнителем. Может улучшать тепло- и шумоизоляцию.','Окна, двери и закрытые проёмы.'],
- extruded:['Экструдированный профиль','Жёсткая алюминиевая ламель, рассчитанная на механические нагрузки. Класс защиты зависит от серии и всей комплектации.','Там, где важна жёсткость и стойкость к воздействиям.'],
+ foam:['Пенонаполненный профиль','Внутри тонкой алюминиевой оболочки находится пена. Она заполняет ламель по всей длине.','Окна и двери частных домов, небольшие и средние проёмы.'],
+ extruded:['Экструдированный профиль','Полую ламель получают выдавливанием алюминия через форму. В показанном варианте стенки связаны перемычкой.','Входы, витрины и проёмы, где особенно важна прочность.'],
  grille:['Решётчатый профиль','Открытые ячейки частично сохраняют обзор. Допустимые размеры и класс защиты уточняются по серии.','Витрины, павильоны и торговые проходы.'],
  clear:['Монолитный поликарбонат','Светопрозрачное полотно из ламелей с соединительными профилями.','Террасы, веранды и беседки с обзором.'],
  brush:['Направляющие со щёточным уплотнителем','Уплотнения помогают уменьшать вибрации и шум при движении прозрачного полотна.','Боковые стороны прозрачных секций.'],
@@ -94,6 +94,33 @@ const categoryTips = {
 };
 
 const studioRoutes=new Set(['terrace','veranda','gazebo','cafe','shutters','standard']);
+const note='Визуализации демонстрируют принцип устройства. Конфигурация профиля определяется параметрами конкретного проекта.';
+function profileGrid(keys){
+ return `<div class="catalogPassportProfileGrid"${keys.every(hasPartView)?' data-part-grid="all"':''}>${keys.map(key=>{const [t,d,use]=parts[key];return `<div class="catalogPassportProfile" data-passport-profile="${key}">${hasPartView(key)?partView(key)+partCopy(key,t,d,{usage:use,index:key==='foam'?0:key==='extruded'?1:undefined,heading:"h4"}):cross(key)+`<div><h4>${t}</h4><p>${d}</p><small>Где применяем</small><p>${use}</p></div>`}</div>`;}).join('')}</div>`;
+}
+function profileChoice(id,keys){
+ const paired=keys.includes('foam')&&keys.includes('extruded');
+ if(!paired)return `<small>КОНСТРУКЦИЯ · ПОД ВАШУ ЗАДАЧУ</small><h3>${id==='parking-cabinets'?'Из чего состоит роллетный шкаф':id==='equipment'?'Основные элементы системы':id==='rolling-doors'?'Выбор профиля для ворот':'Выбор полотна и комплектующих'}</h3><p>Сравните конструктивные особенности. Полная комплектация зависит от размеров проёма и условий работы.</p>${profileGrid(keys)}${keys.includes('foam')?'<p class="miNote">'+note+'</p>':''}`;
+ const other=keys.filter(k=>k!=='foam'&&k!=='extruded');
+ const rows=[
+ ['Материал','Алюминий','Алюминий'],
+ ['Внутри ламели','Пенонаполнитель','Полости. В показанном варианте есть ребро жёсткости'],
+ ['Вес при одинаковой площади','Обычно меньше','Обычно больше'],
+ ['Приоритет','Лёгкость при подъёме','Жёсткость полотна'],
+ ['Механические нагрузки','Зависят от серии и размера проёма','Обычно выдерживает более высокие нагрузки'],
+ ['Комплектация','По параметрам проёма','По параметрам проёма']
+ ];
+ return `<div class="miChoice" id="material-intelligence">
+ <small>GLASS ROLLET / MATERIAL INTELLIGENCE</small>
+ <h3>Две технологии. Индивидуальный выбор</h3>
+ <p>Подбираем конструкцию полотна с учётом архитектуры объекта, условий эксплуатации и требований к прочности.</p>
+ ${profileGrid(['foam','extruded'])}
+ <table><caption>Какой профиль подойдёт вам?</caption><thead><tr><th scope="col">Характеристика</th><th scope="col">Пенонаполненный</th><th scope="col">Экструдированный</th></tr></thead>
+ <tbody>${rows.map(([t,a,b])=>`<tr><th scope="row">${t}</th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+ <p class="miNote">${note}</p></div>
+ ${other.length?'<h3>Другие элементы и варианты комплектации</h3>'+profileGrid(other):''}
+ <div class="miCTA"><div><strong>Каждый объект требует своего решения</strong><p>Поможем выбрать профиль под размеры проёма, условия эксплуатации и ваши задачи.</p></div><button type="button" data-request="Подбор профиля рольставней">Подобрать решение ↗</button></div>`;
+}
 export function renderCatalogPassport(id,copy,{mechanism="",studio="",requestOnly=false}={}){
 
  const data=chapters[id];if(!data)throw Error('Missing passport: '+id);
@@ -106,7 +133,7 @@ export function renderCatalogPassport(id,copy,{mechanism="",studio="",requestOnl
  <div class="catalogPassportProduction" data-passport-stage="production"><div class="catalogPassportProductionText"><small>СОБСТВЕННОЕ ПРОИЗВОДСТВО · МОСКВА</small><strong class="catalogPassportYear">С 2012 года</strong><h3>От вашего замера до готовой конструкции</h3><p>Изготавливаем роллеты по индивидуальным размерам и устанавливаем на объектах Москвы и Московской области. За качество конструкции отвечаем условиями договора.</p><div class="catalogPassportQuality">${rows.map(([t,d])=>`<div><h4>${t}</h4><p>${d}</p></div>`).join('')}</div><a href="production.html">О производстве</a></div>
  <figure><img src="64-720.webp" width="720" height="1280" alt="Монтаж рольставней на объекте Glass Rollet" loading="lazy" decoding="async"><figcaption>Монтаж на объекте Glass Rollet</figcaption></figure></div>
  <div class="catalogPassportPrice" data-passport-stage="estimate"><div><small>ПРОЗРАЧНЫЙ РАСЧЁТ</small><h3>Стоимость без сюрпризов</h3><p>Размеры, профиль, управление, способ монтажа и отделка формируют стоимость комплекта.</p></div><div class="catalogPassportSteps">${[['01','Онлайн-расчёт','Выберите размеры и параметры в калькуляторе.'],['02','Замер','Специалист проверит геометрию и условия монтажа.'],['03','Договор','Фиксируем стоимость, комплектацию и сроки. Изменения согласуем отдельно.']].map(([n,t,d])=>`<div><small>${n}</small><h4>${t}</h4><p>${d}</p></div>`).join('')}</div><a class="btn" href="${id}.html#catalog-calculator">Рассчитать стоимость</a></div>
- <div class="catalogPassportProfiles" data-passport-stage="profiles"><small>КОНСТРУКЦИЯ · ПОД ВАШУ ЗАДАЧУ</small><h3>${id==='parking-cabinets'?'Из чего состоит роллетный шкаф':id==='equipment'?'Основные элементы системы':id==='rolling-doors'?'Выбор профиля для ворот':'Выбор полотна и комплектующих'}</h3><p>Сравните конструктивные особенности. Полная комплектация зависит от размеров проёма и условий работы.</p><div class="catalogPassportProfileGrid"${partIds.every(hasPartView)?' data-part-grid="all"':''}>${partIds.map(key=>{const [t,d,use]=parts[key];return `<div class="catalogPassportProfile" data-passport-profile="${key}">${hasPartView(key)?partView(key)+partCopy(key,t,d,{usage:use,heading:"h4"}):cross(key)+`<div><h4>${t}</h4><p>${d}</p><small>Где применяем</small><p>${use}</p></div>`}</div>`;}).join('')}</div>
+ <div class="catalogPassportProfiles" data-passport-stage="profiles">${profileChoice(id,partIds)}
  ${categoryTips[id]?`<div class="catalogAdvice catalogPassportTip"${id==="shutters"?' id="guide"':''}><h4>${esc(copy.heading||"Перед заказом")}</h4>${copy.advice?`<p>${esc(copy.advice)}</p>`:""}<p>${esc(categoryTips[id])}</p>${studioRoutes.has(id)&&!requestOnly?`<a class="passportStudioLink" href="${esc(studio)}#options">Сравнить варианты в 3D-студии ↗</a>`:""}</div>`:""}</div>
  ${mechanism}
  </section>`;

@@ -1,5 +1,9 @@
 // Endpoints on a 1200 x 900 canvas, projected from the Blender scene.
 const details={
+ foam:['Пенонаполненный профиль','Комфорт','Лёгкость в каждом движении',[
+ ['Алюминиевая оболочка',246,604,94,652],['Пенонаполнитель',360,413,114,311],['Зацеп ламелей',684,574,1040,737],['Защитное покрытие',716,236,1040,104]]],
+ extruded:['Экструдированный профиль','Прочность','Прочность в каждой детали',[
+ ['Стенка профиля',246,604,94,652],['Полость',360,395,114,311],['Ребро жёсткости',445,422,105,505],['Зацеп ламелей',684,574,1040,737]]],
  clear:['Соединительный профиль','Прочность','Прочность без потери прозрачности',[
  ['Монолитный поликарбонат',473,315,159,165],['Алюминиевый профиль',748,472,1065,615],['Узел соединения ламелей',281,534,107,661]]],
  brush:['Щёточные направляющие','Комфорт','Плавность каждого движения',[
@@ -17,13 +21,13 @@ export function partView(key){
  const [title,,,labels]=details[key];
  return `<button type="button" class="grPart" aria-haspopup="dialog" aria-label="Рассмотреть конструкцию — ${title}" data-large="engineering/${key}-hd.webp"><img src="engineering/${key}.webp" width="1200" height="900" loading="lazy" decoding="async" alt="${title} — ${labels.map(l=>l[0].toLowerCase()).join(', ')}"></button>
  <template><dialog class="grDetail" aria-label="${title}"><div class="grBar"><strong>${title}</strong><button type="button" aria-label="Закрыть разрез">×</button></div><div class="grScene"><svg viewBox="0 0 1200 900" aria-hidden="true">${labels.map(marker).join('')}</svg></div>
- <ol>${labels.map(([label])=>`<li>${label}</li>`).join('')}</ol><p>${key==='shaft'?'При подъёме гибкие соединения поворачиваются, а прозрачные секции остаются плоскими. Форма витков показана условно.':'Показан пример устройства прозрачных рольставней. Комплектация зависит от проекта.'}</p></dialog></template>`;
+ <ol>${labels.map(([label])=>`<li>${label}</li>`).join('')}</ol><p>${key==='foam'||key==='extruded'?'Часть наружной стенки условно снята, чтобы показать устройство ламели. Форма профиля зависит от серии.':key==='shaft'?'При подъёме гибкие соединения поворачиваются, а прозрачные секции остаются плоскими. Форма витков показана условно.':'Показан пример устройства прозрачных рольставней. Комплектация зависит от проекта.'}</p></dialog></template>`;
 }
 // Shared, accessible copy and action for the engineering visual on every page.
 export const hasPartView=key=>Object.hasOwn(details,key);
 export function partCopy(key,title,desc,{index,usage,heading='h3'}={}){
  const [,category,benefit]=details[key];
- return `<div class="grPartCopy"><small class="grPartCategory">${index===undefined?'':`0${index+1} / `}${category.toUpperCase()}</small><${heading} class="grPartTitle">${title}</${heading}><strong class="grBenefit">${benefit}</strong><p class="grPartDescription">${desc}</p>${usage?`<div class="grPartUsage"><small>Где применяем</small><p>${usage}</p></div>`:''}<button class="grMore" type="button" aria-haspopup="dialog" aria-label="Рассмотреть конструкцию — ${title}"><span>Рассмотреть конструкцию</span><span class="grMoreArrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></span></button></div>`;
+ return `<div class="grPartCopy"><small class="grPartCategory">${index===undefined?'':`0${index+1} / `}${category.toUpperCase()}</small><${heading} class="grPartTitle">${title}</${heading}><strong class="grBenefit">${benefit}</strong><p class="grPartDescription">${desc}</p>${key==='foam'||key==='extruded'?`<ul class="miPros">${(key==='foam'?['Небольшой вес полотна','Удобство при ежедневном подъёме']:['Высокая жёсткость','Стойкость к механическим нагрузкам']).map(item=>'<li>'+item+'</li>').join('')}</ul>`:''}${usage?`<div class="grPartUsage"><small>Где применяем</small><p>${usage}</p></div>`:''}<button class="grMore" type="button" aria-haspopup="dialog" aria-label="Рассмотреть конструкцию — ${title}"><span>Рассмотреть конструкцию</span><span class="grMoreArrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></span></button></div>`;
 }
 export function partCard([key,title,desc],i){
  return `<article data-company-tech="${key}">${partView(key)}${partCopy(key,title,desc,{index:i})}</article>`;

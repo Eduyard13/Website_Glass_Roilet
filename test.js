@@ -483,7 +483,7 @@ for(const part of ['clear','brush','bottom','shaft']){
 }
 for(const file of pages){
  const source=read('dist/'+file);
- const count=(source.match(/data-passport-profile="(?:clear|brush|bottom|shaft)"|data-company-tech=/g)||[]).length;
+ const count=(source.match(/data-passport-profile="(?:clear|brush|bottom|shaft|foam|extruded)"|data-company-tech=/g)||[]).length;
  assert.equal(source.split('class="grPart"').length-1,count,file);
  assert.equal((source.match(/class="grMore" type="button"/g)||[]).length,count,file+" native detail buttons");
  assert.equal((source.match(/<strong class="grBenefit">/g)||[]).length,count,file+" marketing accents");
@@ -493,4 +493,26 @@ if(process.env.GITHUB_ACTIONS==='true'&&fs.existsSync('/usr/bin/google-chrome'))
  const {checkParts}=await import('./tools/check-parts.js');
  checkParts(company);
  console.log('Chrome parts verified at 375, 820 and 1440');
+}
+
+const compared=[];
+for(const file of pages){
+ const body=read('dist/'+file);
+ const both=['foam','extruded'].every(k=>body.includes('data-passport-profile="'+k+'"'));
+ assert.equal(body.includes('id="material-intelligence"'),both,file);
+ if(both){
+  compared.push(file);
+  assert(body.includes('data-request="Подбор профиля рольставней"'));
+  assert(body.includes('engineering/material.css'));
+ }
+}
+console.log("Material comparison",compared.join(','));
+for(const k of ['foam','extruded'])for(const [suffix,width] of [['',1200],['-hd',2400]]){
+ const meta=await sharp('dist/engineering/'+k+suffix+'.webp').metadata();
+ assert(meta.width===width&&meta.height===width*.75);
+}
+if(process.env.GITHUB_ACTIONS==='true'&&fs.existsSync('/usr/bin/google-chrome')){
+ const {checkMaterial}=await import('./tools/check-material.js');
+ checkMaterial(read('dist/standard.html'));
+ console.log('Chrome material verified at 375, 820 and 1440');
 }

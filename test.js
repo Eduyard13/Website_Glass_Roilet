@@ -293,8 +293,8 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   const calc = html.match(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs);
   assert.equal(calc?.length, 1, route);
   assert.equal(calc[0].split('data-mode-index="').length,5,route);
-  assert(html.includes('engineering/quote.css')&&html.includes('app.js?v=46'),route);
-  assert(calc[0].includes('data-diagram-frame')&&calc[0].includes('data-lift'),route);
+  assert(html.includes('engineering/quote.css')&&html.includes('app.js?v=47'),route);
+  assert(calc[0].includes('class="qWait"')&&calc[0].includes('data-diagram-frame')&&calc[0].includes('data-lift'),route);
   assert.equal(html.slice(html.indexOf(block)+block.length, html.indexOf(calc[0])).trim(),"",route+" calculator right after follow-up");
   assert(calc[0].includes(`data-catalog-calculator="${route}"`),route);
   const works=html.match(/<section class="catalogWorks"[^>]*>.*?<\/section>/gs);

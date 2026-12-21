@@ -121,10 +121,21 @@ export function renderCatalogCalculator(id,title,config) {
   <div class="catalogCalcGrid">
    <div class="catalogCalcDrawing" data-calc-figure="${config.figure}">
     <small>01 / ВАША КОНСТРУКЦИЯ</small>
-    <div class="catalogCalcScheme">${rulerSvg}<span data-calc-size>${base.width} × ${base.height}${base.depth?' × '+base.depth:''} мм</span></div>
-    <div class="qStudio" hidden>
+
+    <div class="qStudio" data-state="loading">
      <div class="qModes" role="group" aria-label="Режим просмотра">${['Фасад','Разрез','Движение','Профиль'].map((m,i)=>`<button type="button" aria-pressed="${!i}" data-mode-index="${i}">${m}</button>`).join('')}</div>
-     <div class="qViewport"><canvas aria-label="Модель изделия. Перетаскивайте по горизонтали или используйте стрелки клавиатуры" tabindex="0"></canvas><svg aria-hidden="true"></svg><button type="button" class="qDevice" hidden><i>⌃</i><i>▪</i><i>⌄</i></button></div>
+     <div class="qViewport"><canvas aria-label="Модель изделия. Перетаскивайте по горизонтали или используйте стрелки клавиатуры" tabindex="0"></canvas><svg aria-hidden="true"></svg><button type="button" class="qDevice" hidden><i>⌃</i><i>▪</i><i>⌄</i></button>
+    <div class="catalogCalcScheme" hidden>${rulerSvg}<span data-calc-size>${base.width} × ${base.height}${base.depth?' × '+base.depth:''} мм</span></div>
+      <div class="qWait" role="status">
+       <svg viewBox="0 0 144 96" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M32 77V20h80v57M39 77V31h66v46M32 31h80M40 38h64m-64 7h64m-64 7h64m-64 7h64"/>
+        <path stroke="#e8c794" stroke-width="1.5" d="M17 20v57m-5-57h10M12 77h10M32 88h80M32 83v10m80-10v10M27 8h90M27 3v10m90-10v10"/>
+       </svg>
+       <small>GLASS ROLLET</small>
+       <strong>Подготовка модели</strong>
+       <div>Предпросмотр появится здесь</div>
+      </div>
+     </div>
      <div class="qAngles"><button type="button" data-face>Вид спереди</button><button type="button" data-turn>Повернуть ↻</button></div>
      <div class="qLift"><button type="button" data-lift>Поднять</button><input type="range" min="0" max="100" value="0" aria-label="Подъём полотна"><b>0%</b></div>
      <p class="qDescription"></p>
@@ -191,23 +202,33 @@ export function mountCatalogCalculator(root) {
   const labels=Object.fromEntries(config.fields.map(([key,label,opts])=>[key,{label,options:Object.fromEntries(opts)}]));
   let latest,view;
   const scheme=root.querySelector('.catalogCalcScheme'), studio=root.querySelector('.qStudio');
-  const fallback=()=>{studio.hidden=true;scheme.hidden=false;view=null};
+  let unavailable=false,editing=false,settle;
+  const wait=studio.querySelector('.qWait');
+  const fallback=()=>{unavailable=true;studio.dataset.flat="";view=null;refreshView()};
   const observer=new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting)return;
     observer.disconnect();
     import('./quote-view.js').then(({createView})=>{
-      studio.hidden=false;
+
       view=createView(studio,config,fallback);
       refreshView();
     }).catch(fallback);
   },{rootMargin:'240px'});
   observer.observe(root);
   function refreshView(){
-    if(!view)return;
     const valid=latest && Math.min(latest.width,latest.height,latest.depth||Infinity)>=200 &&
       Math.max(latest.width,latest.height,latest.depth||0)<=7000;
-    scheme.hidden=!!valid;studio.hidden=!valid;
-    if(valid){
+    const state=editing||!valid?'editing':unavailable?'fallback':view?'ready':'loading';
+    studio.dataset.state=state;
+    scheme.hidden=state!=='fallback';
+    wait.hidden=state==='ready'||state==='fallback';
+    if(!wait.hidden){
+      wait.querySelector('strong').textContent=state==='loading'?'Подготовка модели':'Укажите размеры';
+      wait.lastElementChild.textContent=state==='loading'?'Предпросмотр появится здесь':
+        !editing&&latest?'Для 3D-просмотра нужны размеры от 200 до 7 000 мм':
+        config.depth?'Введите ширину, высоту и глубину в мм':'Введите ширину и высоту проёма в мм';
+    }
+    if(state==='ready'){
       try{view(latest)}catch{fallback()}
     }
   }
@@ -218,7 +239,10 @@ export function mountCatalogCalculator(root) {
     } else state[key]=node.value;
     return state;
   }
-  function update() {
+  function update(event) {
+    clearTimeout(settle);
+    editing=event?.type==='input' && event.target instanceof HTMLInputElement;
+    if(editing)settle=setTimeout(()=>{editing=false;refreshView()},380);
     const values=controls.reduce((acc,node)=>chooseSize(node,node.dataset.calcField,acc),{});
     const amount=catalogQuoteResult(config,values);
     if(preset){

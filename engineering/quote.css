@@ -51,3 +51,14 @@
  #catalog-calculator .catalogCalcTotal .catalogCalcPhone{grid-column:1/-1}
  #catalog-calculator .qMini:not([hidden]){display:block;position:sticky;bottom:8px;justify-self:start;max-width:72%;background:#103c3d;color:#fff4d8;border:1px solid #cda86d;border-radius:24px;padding:9px 14px;font-weight:650;font-size:14px;min-height:44px;z-index:2}
 }
+.qStudio:not([data-state="ready"]) :is(.qModes,.qAngles,.qLift,.qDescription,.qDevice,canvas,.qViewport>svg){visibility:hidden}
+.qStudio[data-flat] :is(.qModes,.qAngles,.qLift,.qDescription){display:none}
+.qViewport .catalogCalcScheme{position:absolute;inset:0;margin:0}
+.qViewport .catalogCalcScheme svg{position:static;max-height:100%;cursor:default}
+.qViewport .qWait{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:5%;gap:8px;color:#fffbef;background:radial-gradient(ellipse at 38% 15%,#265a58,transparent 70%),linear-gradient(140deg,#123b3d,#082629);container-type:inline-size}
+.qWait::before,.qWait::after{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(90deg,#ebd6a80d 1px,transparent 1px),linear-gradient(#ebd6a80d 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(115deg,black,transparent 55%,black)}
+.qWait::after{inset:12px;border:1px solid #dfbe854d;border-radius:6px;background:none;mask-image:none}
+.qViewport .qWait svg{position:static;color:#fffbef;width:28%;height:28%;margin-bottom:1%}
+.catalogCalcGrid .qWait small{margin:0;color:#e8c794;font-size:clamp(10px,2.1cqw,14px);letter-spacing:.23em}
+.catalogCalcGrid .qWait strong{color:#fffaf0;font:650 clamp(20px,5cqw,38px)/1.12 Manrope,sans-serif;letter-spacing:-.03em}
+.qWait div{max-width:90%;color:#e0ede8;font:400 clamp(13px,2.6cqw,19px)/1.4 Inter,sans-serif}

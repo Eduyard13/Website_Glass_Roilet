@@ -384,6 +384,23 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
     }
     assert(html.includes('engineering/structural.js') && html.includes('engineering/structural.css'));
   }
+  const structuralKeys=[...passport[0].matchAll(/data-passport-profile="(grille|rail)"/g)].map(m=>m[1]);
+  assert.equal((passport[0].match(/class="siPlay"/g)||[]).length,structuralKeys.length,route+' all structural cards upgraded');
+  assert.equal(html.includes('engineering/structural.js'),structuralKeys.length>0,route);
+  if(structuralKeys.length)assert(html.includes('engineering/structural.css?v=2'),route);
+  for(const key of structuralKeys){
+    const stem='engineering/si-'+(key==='grille'?'screen':'rail');
+    assert(new RegExp('<article class="siCard[^"]*" data-passport-profile="'+key+'">').test(passport[0]),route+' no stale schematic');
+    for(const suffix of ['.webp','-sm.webp','.mp4'])assert(passport[0].includes(stem+suffix)&&fs.statSync('dist/'+stem+suffix).size>500,route+stem+suffix);
+  }
+  const storageKeys=[...passport[0].matchAll(/data-passport-profile="(cabinet|cladding|shelves)"/g)].map(m=>m[1]);
+  assert.equal(storageKeys.length,route==='parking-cabinets'?3:0,route);
+  assert.equal((passport[0].match(/class="saView"/g)||[]).length,storageKeys.length,route);
+  if(storageKeys.length){
+    assert(html.includes('engineering/storage.js')&&html.includes('engineering/storage.css')&&html.includes('engineering/detail.css'),route);
+    assert.deepEqual(storageKeys,['cabinet','cladding','shelves']);
+    for(let i=0;i<3;i++)for(const suffix of ['.webp','-hd.webp','.mp4'])assert(fs.statSync('dist/engineering/storage-'+i+suffix).size>500,route+i+suffix);
+  }
   if(route==="shops")assert(["foam","extruded","grille"].every(k=>passport[0].includes('data-passport-profile="'+k+'"')),route);
   if(route==="shutters")assert(passport[0].includes('data-passport-profile="clear"')&&!passport[0].includes('data-passport-profile="foam"'),route);
   if(route==="rolling-doors")assert(passport[0].includes('data-passport-profile="gate77"'),route);

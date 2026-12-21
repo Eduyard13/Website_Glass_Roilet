@@ -303,6 +303,21 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   assert.equal((education[0].match(/role="tab"/g)||[]).length,5,route);
   assert.equal((education[0].match(/role="tabpanel"/g)||[]).length,5,route);
   assert.equal((education[0].match(/<svg viewBox=/g)||[]).length,8,route);
+  if(route==='standard'){
+    for(const key of ['spring','belt','crank','switch','remote']){
+      const prefix='dist/engineering/ci-'+key;
+      for(const [suffix,width] of [['.webp',1440],['-sm.webp',800]]){
+        const {width:w,height:h}=await sharp(prefix+suffix).metadata();
+        assert.deepEqual([w,h],[width,width*3/4],prefix+suffix);
+      }
+      // AVC visual sample entry in the single video track's stsd box.
+      const mp4=fs.readFileSync(prefix+'.mp4');
+      const stsd=mp4.indexOf('stsd');
+      const avc=stsd+16;
+      assert(stsd>0 && mp4.toString('ascii',avc,avc+4)==='avc1',prefix);
+      assert.deepEqual([mp4.readUInt16BE(avc+28),mp4.readUInt16BE(avc+30)],[1440,1080],prefix);
+    }
+  }
   const drivePanel=education[0].split('id="guide-panel-drive"')[1].split('id="guide-panel-mount"')[0];
   assert(!drivePanel.includes('<svg') && drivePanel.includes('data-request="Подбор управления рольставнями"'),route);
   assert.equal((drivePanel.match(/data-demo=/g)||[]).length,5,route);

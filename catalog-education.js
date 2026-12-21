@@ -34,7 +34,7 @@ export function mountDrawing(mode,clear=false){
 }
 const controls = [
  ['spring','Пружинно-инерционный','Лёгкость без электропривода','Поднимайте полотно за нижнюю ручку. Пружина на валу компенсирует часть веса.'],
- ['belt','Ленточный','Открывайте из помещения','Потяните ленту вниз, чтобы поднять полотно. Свободная часть ленты убирается в укладчик.'],
+ ['belt','Ленточный','Открывайте из помещения','Потяните ленту на себя и вниз. Она поворачивает вал, и полотно поднимается. Укладчик выбирает свободную ленту.'],
  ['crank','Карданный','Высоту задаёте вы','Поворачивайте рукоятку. Кардан передаёт вращение на редуктор, и полотно поднимается.'],
  ['switch','Настенная кнопка','Один нажим у выхода','Клавиши на стене управляют электроприводом. Удобно, когда вы открываете рольставни по пути на террасу.'],
  ['remote','Дистанционный пульт','Открывайте с удобного места','Управляйте одной рольставней или целой группой, если привод и пульт поддерживают такую настройку.']
@@ -42,8 +42,8 @@ const controls = [
 function controlCard([key,title,benefit,copy],i){
  const file='engineering/ci-'+key;
  return `<div class="ciCard">
- <button type="button" class="ciDemo" data-demo="${file}.mp4" aria-label="Показать в движении — ${title}">
- <img src="${file}.webp" srcset="${file}-sm.webp 640w, ${file}.webp 1440w" sizes="(max-width:760px) 90vw, ${i<3?'33vw':'50vw'}" width="1440" height="1080" loading="lazy" decoding="async" alt="${title}">
+ <button type="button" class="ciDemo" data-demo="${file}.mp4?v=2" aria-label="Показать в движении — ${title}">
+ <img src="${file}.webp?v=2" srcset="${file}-sm.webp?v=2 800w, ${file}.webp?v=2 1440w" sizes="(max-width:980px) 90vw, ${i<3?'33vw':'50vw'}" width="1440" height="1080" loading="lazy" decoding="async" alt="${title}">
  <span>▶　В движении</span></button>
  <div class="ciCopy"><small>0${i+1}　/　${i<3?'МЕХАНИКА':'АВТОМАТИКА'}</small><h5>${title}</h5><strong>${benefit}</strong><p>${copy}</p></div></div>`;
 }

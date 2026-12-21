@@ -261,7 +261,7 @@ function studioPanel(id, query=""){
   return `<section class="invitation"><div><small>Glass Rollet　 /　 3D-студия</small><h2>${heading}</h2></div><div><p>${text}</p>${prices[id] ? `<p>${prices[id]}</p>` : ""}<a class="btn" href="configurator.html${query?'?'+query:''}">${query?'Настроить в 3D':'Открыть 3D-студию'} ↗</a></div></section>`;
 }
 export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
-  page("index","Рольставни на заказ от производителя","Прозрачные и классические рольставни для дома и бизнеса. Производство, доставка и монтаж в Москве, МО, Твери, Туле, Калуге, Рязани и Владимире.",renderHome({promo:promo(),facts,p,card}));
+  page("index","Рольставни под заказ от производителя под ключ","Прозрачные и классические рольставни по индивидуальным размерам. Замер, изготовление, доставка и монтаж в Москве, МО, Твери, Туле, Калуге, Рязани и Владимире.",renderHome({promo:promo(),facts,p,card}));
   page("services","Услуги Glass Rollet","Замер, производство, доставка, монтаж и обслуживание рольставней в Москве и области.",renderServicePage("services",{p,card}),"Услуги по изготовлению, монтажу и ремонту рольставней");
   for (const x of pages) {
     const id = x.id,

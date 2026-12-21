@@ -124,7 +124,7 @@ ${documents?'<div class="documents">'+documents+'</div>':''}
 const page = (name, original, description, body, title=metadata[name]?.title||original,desc=metadata[name]?.description||description) =>
   write(
     name + ".html",
-    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="${process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,"/"):"/Website_Glass_Roilet/"}"><meta name="viewport" content="width=device-width,initial-scale=1">${Object.hasOwn(legacyTargets,name)?`<meta http-equiv="refresh" content="0;url=${legacyTargets[name]}">`:""}<title>${title} — Glass Rollet</title><meta name="description" content="${desc}">${meta(name,title,desc)}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg">${name==="contacts"?'<link rel="stylesheet" href="leaf/leaflet.css"><script defer src="leaf/leaflet.js"></script>':""}<link rel="stylesheet" href="style.css?v=66">${body.includes('class="ciGuide"')?'<link rel="stylesheet" href="engineering/controls.css">':''}<script type="module" src="app.js?v=44"></script>${/class="gr(Cut|Part)"/.test(body)?'<link rel="stylesheet" href="engineering/detail.css"><script type="module" src="engineering/detail.js?v='+(body.includes('data-motor=')?3:2)+'"></script>':''}${body.includes('class="grPart"')?'<link rel="stylesheet" href="engineering/parts.css?v=2">':''}${body.includes('class="miPros"')?'<link rel="stylesheet" href="engineering/material.css">':''}${name==="grille-shutters"?'<link rel="stylesheet" href="engineering/structural.css"><script type="module" src="engineering/structural.js"></script>':''}${body.includes('data-motor=')?'<link rel="stylesheet" href="engineering/motor.css">':''}</head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog>${concierge}</body></html>`.replace(/href="(measure|fabrication|installation|service|production|warranty|reviews)\.html"/g,(_,id)=>`href="${legacyTargets[id]}"`),
+    `<!doctype html><html lang="ru"><head><meta charset="utf-8"><base href="${process.env.SITE_URL?new URL(process.env.SITE_URL).pathname.replace(/\/?$/,"/"):"/Website_Glass_Roilet/"}"><meta name="viewport" content="width=device-width,initial-scale=1">${Object.hasOwn(legacyTargets,name)?`<meta http-equiv="refresh" content="0;url=${legacyTargets[name]}">`:""}<title>${title} — Glass Rollet</title><meta name="description" content="${desc}">${meta(name,title,desc)}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://eduyard13.github.io/Website_Glass_Roilet/${m[84].src}"><link rel="icon" href="icon.svg">${name==="contacts"?'<link rel="stylesheet" href="leaf/leaflet.css"><script defer src="leaf/leaflet.js"></script>':""}<link rel="stylesheet" href="style.css?v=67">${body.includes('class="ciGuide"')?'<link rel="stylesheet" href="engineering/controls.css">':''}<script type="module" src="app.js?v=44"></script>${/class="gr(Cut|Part)"/.test(body)?'<link rel="stylesheet" href="engineering/detail.css"><script type="module" src="engineering/detail.js?v='+(body.includes('data-motor=')?3:2)+'"></script>':''}${body.includes('class="grPart"')?'<link rel="stylesheet" href="engineering/parts.css?v=2">':''}${body.includes('class="miPros"')?'<link rel="stylesheet" href="engineering/material.css">':''}${name==="grille-shutters"?'<link rel="stylesheet" href="engineering/structural.css"><script type="module" src="engineering/structural.js"></script>':''}${body.includes('data-motor=')?'<link rel="stylesheet" href="engineering/motor.css">':''}</head><body><header><div>${logo}<nav id="primary" aria-label="Основное меню">${navigation(name)}${messengers}</nav><div class="direct">${phone(495)}${messengers}</div><button id="menu" aria-controls="primary" aria-label="Меню" aria-expanded="false">☰</button></div></header><main>${body}</main>${footer}<dialog id="request"><button class="close" aria-label="Закрыть">×</button>${form}</dialog><dialog id="popup"></dialog>${concierge}</body></html>`.replace(/href="(measure|fabrication|installation|service|production|warranty|reviews)\.html"/g,(_,id)=>`href="${legacyTargets[id]}"`),
   );
 const symbol = (i) =>
   `<svg width="54" height="54" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="${
@@ -232,8 +232,8 @@ const photos = (arr, a) =>
         `<button class="photo">${img(f, a + " • фото " + (i + 1), !i)}</button>`,
     )
     .join("");
-const albums=read("albums"), kinds=['Террасы','Беседки и павильоны','Веранды','Крыльца','Классические рольставни']
-const categories=[[1,5,6,8,10,14,17,20,22,24,25,30,33],[2,4,9,15,21],[3,7,11,12,16,18,19,23,26,27,29,34],[13,28],[31,32,35,36,37]]
+const albums=read("albums"), kinds=['Террасы','Беседки и павильоны','Веранды','Крыльца','Классические рольставни','Загородные дома','Навесы']
+const categories=[[1,5,8,10,14,17,20,22,24,25,30,33,36,37],[4,9,15,21],[3,7,11,12,18,19,23,26,27,29,34],[13,28],[31,32,35],[2,16],[6]]
 fs.cpSync('portfolio','dist/v3.1',{recursive:true})
 fs.copyFileSync('showcase.js','dist/showcase.js')
 fs.copyFileSync('showcase.css','dist/showcase.css')
@@ -242,10 +242,10 @@ for(const a of albums) await sharp('portfolio/'+a.pics[0]).resize({width:740,hei
 const views=[[1,3],[1,2,3,0],[1,3,0],[0,1,3],[0,2],[1,0,3]]
 p.forEach(({name,photos},i)=>{
  const pics=views[i].map(j=>'../'+m.find(x=>x.file===photos[j]).src)
- if(i===0)Object.assign(albums[15],{name:'Ленино · Веранда с цветником',pics:[...albums[15].pics,...pics],caseId:i})
+ if(i===0)Object.assign(albums[15],{name:'Деревня Ленино · Прозрачные рольставни',pics:[...albums[15].pics,...pics],caseId:i})
  else {
    const n=albums.push({name,pics,caseId:i})
-   categories[[0,2,0,2,2,0][i]].push(n)
+   categories[5].push(n)
  }
 })
 const tile=(n,featured=false)=>{

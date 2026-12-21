@@ -126,7 +126,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=66')&&svc.includes('app.js?v=44'));
+assert(svc.includes('style.css?v=67')&&svc.includes('app.js?v=44'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -223,6 +223,14 @@ const offers=JSON.parse(read(process.env.PROMOTIONS_FILE || 'data/promotions.jso
 const catalogCopy = data("catalog-copy");
 const seasonal = offers.some(x => x.id === "new-year" && x.status === "published");
 const homepage=read('dist/index.html');
+assert(homepage.includes('<h1>Рольставни под заказ от производителя под ключ</h1>')&&homepage.includes('id="home-selection"'));
+const confirmed={2:'Рольставни на барнхаус',3:'Прозрачные рольставни для веранды в загородном доме',4:'Кирпичная беседка, закрытая прозрачными рольставнями',6:'Прозрачные рольставни для навеса'};
+for(const [n,title] of Object.entries(confirmed)){
+ assert.equal(data('albums')[Number(n)-1].name,title);
+ for(const route of ['projects','photos'])assert(read('dist/'+route+'.html').includes(title),route+title);
+}
+assert(read('dist/videos.html').includes(confirmed[3]));
+for(const file of pages)assert(!/Бревенчатый дом в вечернем свете|Павильон у леса|Садовый павильон с дорожкой|Крытая площадка с подсветкой|Вечер в бревенчатом доме/.test(read('dist/'+file)),file);
 const homePerks=homepage.match(/<ul class="showroomPerks"[^>]*>.*?<\/ul>/s)?.[0];
 assert(homePerks);
 assert.deepEqual([...homePerks.matchAll(/data-showroom-perk="([^"]+)"/g)].map(m=>m[1]),['measure','delivery']);
@@ -236,7 +244,7 @@ assert(scaleMetrics&&scaleMetrics.includes('450+')&&scaleMetrics.includes('на�
 
 assert.equal((homepage.match(/class="grDemo"/g)||[]).length,2);
 assert(homepage.includes('v3.1/28-2.webp') && homepage.includes('data-gr-sound') && homepage.includes('data-gr-play'));
-const homeBlocks=['home-hero','home-offer','home-collections','home-studio','home-quote','home-projects','home-engineering','home-geography','home-questions','home-contact'];
+const homeBlocks=['home-hero','home-offer','home-collections','home-studio','home-quote','home-projects','home-engineering','home-geography','home-selection','home-questions','home-contact'];
 assert(homeBlocks.every((id,i)=>homepage.includes('id="'+id+'"')&&(!i||homepage.indexOf('id="'+id+'"')>homepage.indexOf('id="'+homeBlocks[i-1]+'"'))));
 assert(homepage.includes('data-home-studio-loading')&&homepage.includes('data-home-studio-live hidden')&&homepage.includes('data-mode="mini"'));
 assert(homepage.includes('v3.1/28-1.webp')&&homepage.includes('data-home-compare="open"')&&homepage.includes('cinema/33.mp4'));

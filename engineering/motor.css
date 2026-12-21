@@ -1,9 +1,9 @@
-#electric-drive{scroll-margin-top:135px}
-#electric-drive .grPart span,.motorDetail .motorToggle{
+:is(#electric-drive,#spring-drive){scroll-margin-top:135px}
+:is(#electric-drive,#spring-drive) .grPart span,.motorDetail .motorToggle{
  background:#103c3d;color:#fff9ed;border:1px solid #d5b987;border-radius:28px;
  font:600 14px/1.3 Inter,sans-serif;padding:11px 16px;cursor:pointer
 }
-#electric-drive .grPart span{position:absolute;bottom:10px;left:10px}
+:is(#electric-drive,#spring-drive) .grPart span{position:absolute;bottom:10px;left:10px}
 .motorDetail .grScene{width:min(100%,108vh);aspect-ratio:16/9;overflow:hidden;border-radius:10px}
 .motorDetail .grScene :is(img,video){width:100%;height:100%;aspect-ratio:16/9;object-fit:contain;display:block}
 .motorDetail .grScene video{position:absolute;inset:0}
@@ -13,3 +13,24 @@
 .motorDetail .grScene:has(video) svg{visibility:hidden}
 .motorDetail .grScene:has(video) img{visibility:hidden}
 @media(max-width:600px){.motorDetail .grScene{width:100%}.motorDetail ol{font-size:14px}.motorDetail p{font-size:14px}}
+#spring-drive{grid-column:1/-1;display:flex;grid-row:auto;flex-direction:column}
+#spring-drive>.grPartCopy{display:flex;grid-row:auto;justify-content:center}
+#spring-drive .grPartTitle,.springDetail .grBar strong{overflow-wrap:anywhere;hyphens:auto}
+#spring-drive .grPart{align-self:center;background:#eeeae2}
+#spring-drive .grPart img{height:auto;max-height:none}
+.springDetail .grBar strong{font-size:clamp(16px,2vw,24px)}
+@media(min-width:960px){
+ #spring-drive{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:auto;align-items:center}
+ #spring-drive>.grPartCopy{padding:clamp(18px,2vw,36px)}
+}
+.springDetail .grScene:has(video)[data-stroke]::after{
+ position:absolute;bottom:3%;left:2%;padding:.55em .75em;background:#103c3df5;border-radius:8px;
+ font:600 clamp(12px,1.5vw,17px)/1.35 Inter,system-ui,sans-serif;color:#ffe1ad;pointer-events:none
+}
+.springDetail .grScene:has(video)[data-stroke=up]::after{content:"↑  Пружина помогает поднять полотно"}
+.springDetail .grScene:has(video)[data-stroke=down]::after{content:"↓  Пружина закручивается"}
+@media(max-width:600px){
+ .springDetail .grScene:has(video)[data-stroke]::after{max-width:38%;font-size:11px}
+ .springDetail .grScene:has(video)[data-stroke=up]::after{content:"↑  Подъём"}
+ .springDetail .grScene:has(video)[data-stroke=down]::after{content:"↓  Опускание"}
+}

@@ -15,10 +15,12 @@ for (const trigger of document.querySelectorAll('button.grCut,button.grPart')) {
   if(trigger.dataset.motor){
    const play=modal.querySelector('.motorToggle');
    const scene=modal.querySelector('.grScene');
+   const spring=modal.classList.contains('springDetail');
    let current;
    function stop(retry=false){
     const movie=current;
     current=null;
+    if(spring)delete scene.dataset.stroke;
     if(movie){
      movie.pause();
      movie.remove();
@@ -32,6 +34,11 @@ for (const trigger of document.querySelectorAll('button.grCut,button.grPart')) {
     movie.muted=true;
     movie.playsInline=true;
     movie.setAttribute('aria-label','Вращение вала, подъём и опускание полотна');
+    if(spring){
+     movie.ontimeupdate=()=>{
+      if(movie===current)scene.dataset.stroke=movie.currentTime<movie.duration/2?'up':'down';
+     };
+    }
     movie.onplaying=()=>{if(current===movie)scene.append(movie)};
     movie.onended=()=>{if(current===movie)stop()};
     const fail=()=>{if(current===movie)stop(true)};

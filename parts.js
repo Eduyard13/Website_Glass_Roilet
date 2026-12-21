@@ -1,5 +1,7 @@
 // Endpoints on a 1200 x 900 canvas, projected from the Blender scene.
 const details={
+ spring:['Пружинно-инерционный механизм','Ручное управление','Лёгкость управления без электричества',[
+ ['Торсионная пружина',504,174,562,64],['Восьмигранный вал',799,200,924,309],['Полотно',379,370,235,284],['Ручка нижней планки',531,496,397,586]]],
  motor:['Электропривод','Автоматизация','Комфорт управления одним нажатием',[
  ['Трубчатый электропривод',485,199,390,64],['Приводное колесо',762,230,830,76],['Намоточный вал',809,270,984,365],['Полотно',530,484,332,555]]],
  foam:['Пенонаполненный профиль','Комфорт','Лёгкость в каждом движении',[
@@ -21,12 +23,16 @@ function marker([label,x,y,a,b],i){
 }
 export function partView(key){
  const [title,,,labels]=details[key];
- if(key==='motor')return `<button type="button" class="grPart" aria-haspopup="dialog" aria-label="Показать работу электропривода" data-large="engineering/motor-hd.webp" data-motor="engineering/motor.mp4"><img src="engineering/motor.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Трубчатый электропривод внутри вала рольставни в разрезе"><span>▶　В движении</span></button>
- <template><dialog class="grDetail motorDetail" aria-label="Электропривод"><div class="grBar"><strong>Электропривод</strong><button type="button" aria-label="Закрыть разрез">×</button></div>
+ if(key==='motor'||key==='spring'){
+ const manual=key==='spring';
+ const alt=manual?'Пружина внутри вала и ручка на нижней планке рольставни':'Трубчатый электропривод внутри вала рольставни в разрезе';
+ return `<button type="button" class="grPart" aria-haspopup="dialog" aria-label="Показать работу — ${title}" data-large="engineering/${key}-hd.webp" data-motor="engineering/${key}.mp4"><img src="engineering/${key}.webp" width="1280" height="720" loading="lazy" decoding="async" alt="${alt}"><span>▶　В движении</span></button>
+ <template><dialog class="grDetail motorDetail${manual?' springDetail':''}" aria-label="${title}"><div class="grBar"><strong>${title}</strong><button type="button" aria-label="Закрыть разрез">×</button></div>
  <div class="grScene"><svg viewBox="0 0 1200 675" aria-hidden="true">${labels.map(marker).join('')}</svg></div>
  <button type="button" class="motorToggle">▶　Показать движение</button>
  <ol>${labels.map(([label])=>`<li>${label}</li>`).join('')}</ol>
- <p>Часть короба и вала условно снята. Корпус привода закреплён на опоре. Приводное колесо вращает вал, и полотно наматывается на него. При обратном вращении полотно опускается.</p></dialog></template>`;
+ <p>${manual?'Разрез короба и вала показан условно. Когда вы тянете ручку вниз, пружина закручивается. При подъёме она помогает вращать вал, на который наматывается полотно.':'Часть короба и вала условно снята. Корпус привода закреплён на опоре. Приводное колесо вращает вал, и полотно наматывается на него. При обратном вращении полотно опускается.'}</p></dialog></template>`;
+ }
  return `<button type="button" class="grPart" aria-haspopup="dialog" aria-label="Рассмотреть конструкцию — ${title}" data-large="engineering/${key}-hd.webp"><img src="engineering/${key}.webp" width="1200" height="900" loading="lazy" decoding="async" alt="${title} — ${labels.map(l=>l[0].toLowerCase()).join(', ')}"></button>
  <template><dialog class="grDetail" aria-label="${title}"><div class="grBar"><strong>${title}</strong><button type="button" aria-label="Закрыть разрез">×</button></div><div class="grScene"><svg viewBox="0 0 1200 900" aria-hidden="true">${labels.map(marker).join('')}</svg></div>
  <ol>${labels.map(([label])=>`<li>${label}</li>`).join('')}</ol><p>${key==='foam'||key==='extruded'?'Часть наружной стенки условно снята, чтобы показать устройство ламели. Форма профиля зависит от серии.':key==='shaft'?'При подъёме гибкие соединения поворачиваются, а прозрачные секции остаются плоскими. Форма витков показана условно.':'Показан пример устройства прозрачных рольставней. Комплектация зависит от проекта.'}</p></dialog></template>`;

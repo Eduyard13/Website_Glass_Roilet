@@ -120,13 +120,22 @@ export function renderCatalogCalculator(id,title,config) {
   <div class="catalogCalcIntro"><small>GLASS ROLLET · КАЛЬКУЛЯТОР</small><h2 id="catalog-calculator-title">${heading}</h2><p>${summary}</p>${compare}</div>
   <div class="catalogCalcGrid">
    <div class="catalogCalcDrawing" data-calc-figure="${config.figure}">
-    <small>01 / РАЗМЕРЫ</small>
+    <small>01 / ВАША КОНСТРУКЦИЯ</small>
     <div class="catalogCalcScheme">${rulerSvg}<span data-calc-size>${base.width} × ${base.height}${base.depth?' × '+base.depth:''} мм</span></div>
-    <div class="catalogCalcDimensions">${dimensions.map(([label,field])=>`<label>${label}<input type="number" inputmode="numeric" min="1" max="20000" step="1" data-calc-field="${field}" value="${base[field]}"></label>`).join('')}</div>
-    <p data-calc-range>${config.type==='metal'?'Укажите габариты одного изделия.':'Для нескольких проёмов начните с одного.'}</p>
+    <div class="qStudio" hidden>
+     <div class="qModes" role="group" aria-label="Режим просмотра">${['Фасад','Разрез','Движение','Профиль'].map((m,i)=>`<button type="button" aria-pressed="${!i}" data-mode-index="${i}">${m}</button>`).join('')}</div>
+     <div class="qViewport"><canvas aria-label="Модель изделия. Перетаскивайте по горизонтали или используйте стрелки клавиатуры" tabindex="0"></canvas><svg aria-hidden="true"></svg><button type="button" class="qDevice" hidden><i>⌃</i><i>▪</i><i>⌄</i></button></div>
+     <div class="qAngles"><button type="button" data-face>Вид спереди</button><button type="button" data-turn>Повернуть ↻</button></div>
+     <div class="qLift"><button type="button" data-lift>Поднять</button><input type="range" min="0" max="100" value="0" aria-label="Подъём полотна"><b>0%</b></div>
+     <p class="qDescription"></p>
+     <p class="qDisclaimer">Предварительный вид. Сечение профиля, размер короба, фурнитуру и оттенок уточняем по спецификации после замера.</p>
+    </div>
+
    </div>
    <div class="catalogCalcOptions">
     <small>02 / КОМПЛЕКТАЦИЯ</small>${specialtyExample}
+    <div class="catalogCalcDimensions">${dimensions.map(([label,field])=>`<label>${label}<input type="number" inputmode="numeric" min="1" max="20000" step="1" data-calc-field="${field}" value="${base[field]}"></label>`).join('')}</div>
+    <p data-calc-range>${config.type==='metal'?'Укажите габариты одного изделия.':'Для нескольких проёмов начните с одного.'}</p>
     <div class="catalogCalcFields">${config.fields.map(([key,label,options])=>`<label>${label}<select data-calc-field="${key}">${options.map(([value,label])=>`<option value="${escape(value)}"${base[key]===value?' selected':''}>${escape(label)}</option>`).join('')}</select></label>`).join('')}</div>
    </div>
    <div class="catalogCalcTotal">
@@ -136,6 +145,7 @@ export function renderCatalogCalculator(id,title,config) {
     <button type="button" class="catalogCalcAsk" data-request="Расчёт комплектации&#10;${escape(title)}">Получить точный расчёт</button>
     <a class="catalogCalcPhone phone" href="tel:+74952335855">+7 (495) 233-58-55</a>
    </div>
+   <button type="button" class="qMini" hidden></button>
   </div>
   <script type="application/json" data-calc-config>${configJson}</script>
  </section>`;
@@ -175,7 +185,32 @@ export function mountCatalogCalculator(root) {
   const total = root.querySelector('[data-calc-total]'), note=root.querySelector('[data-calc-note]');
   const range = root.querySelector('[data-calc-range]');
   const ask = root.querySelector('.catalogCalcAsk');
+  const mini=root.querySelector('.qMini');
+  mini.onclick=()=>{ask.scrollIntoView({block:'center'});ask.focus({preventScroll:true})};
+  new IntersectionObserver(([entry])=>mini.hidden=entry.isIntersecting).observe(total);
   const labels=Object.fromEntries(config.fields.map(([key,label,opts])=>[key,{label,options:Object.fromEntries(opts)}]));
+  let latest,view;
+  const scheme=root.querySelector('.catalogCalcScheme'), studio=root.querySelector('.qStudio');
+  const fallback=()=>{studio.hidden=true;scheme.hidden=false;view=null};
+  const observer=new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting)return;
+    observer.disconnect();
+    import('./quote-view.js').then(({createView})=>{
+      studio.hidden=false;
+      view=createView(studio,config,fallback);
+      refreshView();
+    }).catch(fallback);
+  },{rootMargin:'240px'});
+  observer.observe(root);
+  function refreshView(){
+    if(!view)return;
+    const valid=latest && Math.min(latest.width,latest.height,latest.depth||Infinity)>=200 &&
+      Math.max(latest.width,latest.height,latest.depth||0)<=7000;
+    scheme.hidden=!!valid;studio.hidden=!valid;
+    if(valid){
+      try{view(latest)}catch{fallback()}
+    }
+  }
   function chooseSize(node,key,state){
     if(node instanceof HTMLInputElement){
       const size=u(node.value);
@@ -194,7 +229,11 @@ export function mountCatalogCalculator(root) {
       preset.value=chosen?.id||'';
     }
     const sizeOk=Boolean(values.width&&values.height&&(!config.depth||values.depth));
+    const previous=total.textContent;
     total.textContent=sizeOk?formatPrice(amount):'Укажите размеры';
+    if(total.animate&&previous!==total.textContent&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      total.animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:240});
+    mini.textContent=total.textContent+' · К расчёту ↓';
     note.textContent=sizeOk?notes(config,amount):'Можно оставить заявку и уточнить размеры позже.';
     if(config.type==='metal'){
       const limit=metalRange(values.drive);
@@ -204,6 +243,8 @@ export function mountCatalogCalculator(root) {
     const selected=(config.fields.map(([key])=>displaySpec(values[key]) ? labels[key].label+': '+labels[key].options[values[key]] : '').filter(Boolean));
     ask.dataset.request=['Расчёт комплектации',config.title,...dimensions.filter(([,v])=>v).map(([k,v])=>k+': '+v+' мм'),...selected,...(amount!=null?['Расчёт калькулятора: '+formatPrice(amount)]:[])].join('\n');
     draw(root,config,values);
+    latest=sizeOk?{...values,color:palette[colorId(values.finish)]||'#bbc1bd',finishId:colorId(values.finish),inset:root.querySelector('.catalogCalcDrawing').dataset.calcMount==='inset',summary:selected.join(' · ')}:null;
+    refreshView();
   }
   for(const node of controls){node.addEventListener('input',update);node.addEventListener('change',update);}
   preset?.addEventListener('change',()=>{

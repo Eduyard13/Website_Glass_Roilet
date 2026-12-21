@@ -98,7 +98,27 @@ const note='Визуализации демонстрируют принцип �
 function profileGrid(keys){
  return `<div class="catalogPassportProfileGrid"${keys.every(hasPartView)?' data-part-grid="all"':''}>${keys.map(key=>{const [t,d,use]=parts[key];return `<div class="catalogPassportProfile" data-passport-profile="${key}">${hasPartView(key)?partView(key)+partCopy(key,t,d,{usage:use,index:key==='foam'?0:key==='extruded'?1:undefined,heading:"h4"}):cross(key)+`<div><h4>${t}</h4><p>${d}</p><small>Где применяем</small><p>${use}</p></div>`}</div>`;}).join('')}</div>`;
 }
+function grilleChoice(){
+ const views=[
+  ['grille','screen','01 / CURTAIN SYSTEM','Решётчатый профиль','Витрина остаётся на виду','Через открытые ячейки видно товары и подсветку, даже когда решётка опущена.','Витрины, павильоны и торговые проходы.','Вид на освещённую витрину через ячейки алюминиевого полотна'],
+  ['rail','rail','02 / GUIDANCE SYSTEM','Направляющие','Точность каждого движения','Края полотна движутся в пазах боковых направляющих. На разрезе видно, как профиль удерживает ламели.','По обеим сторонам проёма.','Край ламелей в пазу направляющей с частичным разрезом передней стенки']
+ ];
+ return `<div id="structural-intelligence" class="siBlock">
+ <small>GLASS ROLLET · STRUCTURAL INTELLIGENCE</small>
+ <h3>Инженерия в каждой детали</h3>
+ <p>Посмотрите, как устроена роллетная решётка и как полотно движется внутри направляющих.</p>
+ <div class="siGrid">${views.map(([key,file,category,title,benefit,copy,use,alt])=>`
+ <article class="siCard" data-passport-profile="${key}">
+ <button type="button" class="siPlay" data-film="engineering/si-${file}.mp4" aria-label="Принцип работы — ${title}">
+ <img src="engineering/si-${file}.webp" srcset="engineering/si-${file}-sm.webp 960w, engineering/si-${file}.webp 2560w" sizes="(max-width:740px) 90vw, (max-width:1500px) 44vw, 660px" width="2560" height="1440" loading="lazy" decoding="async" alt="${alt}">
+ <span>▶　Принцип работы</span></button>
+ <small>${category}</small><h4>${title}</h4><strong>${benefit}</strong>
+ <p>${copy}</p><div class="siUse"><small>Применение</small><p>${use}</p></div>
+ </article>`).join('')}</div>
+ <p class="siNote">Показан принцип работы. Размер ячеек, направляющие и класс защиты зависят от выбранной серии.</p></div>`;
+}
 function profileChoice(id,keys){
+ if(id==='grille-shutters')return grilleChoice();
  const paired=keys.includes('foam')&&keys.includes('extruded');
  if(!paired)return `<small>КОНСТРУКЦИЯ · ПОД ВАШУ ЗАДАЧУ</small><h3>${id==='parking-cabinets'?'Из чего состоит роллетный шкаф':id==='equipment'?'Основные элементы системы':id==='rolling-doors'?'Выбор профиля для ворот':'Выбор полотна и комплектующих'}</h3><p>Сравните конструктивные особенности. Полная комплектация зависит от размеров проёма и условий работы.</p>${profileGrid(keys)}${keys.includes('foam')?'<p class="miNote">'+note+'</p>':''}`;
  const other=keys.filter(k=>k!=='foam'&&k!=='extruded');

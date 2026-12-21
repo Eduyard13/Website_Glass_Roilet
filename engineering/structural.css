@@ -1,0 +1,23 @@
+.siBlock{scroll-margin-top:120px;color:#103c3d}
+.siBlock small{display:block;color:#82532e;font:650 12px/1.5 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.siBlock h3{margin:12px 0}
+.siBlock p{margin:0;color:#365454;font:400 clamp(16px,1.15vw,18px)/1.55 Inter,sans-serif}
+.siGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(14px,1.6vw,24px);margin:26px 0 16px}
+.siCard{--pad:clamp(16px,2vw,30px);display:flex;flex-direction:column;min-width:0;background:#fffcf6;border:1px solid #d8cbb6;border-radius:16px;overflow:hidden;padding:0 var(--pad) var(--pad)}
+.siCard:is(:hover,:focus-within){border-color:#a48359}
+.siCard .siPlay{position:relative;display:block;width:calc(100% + 2 * var(--pad));margin:0 calc(-1 * var(--pad)) var(--pad);aspect-ratio:16/9;overflow:hidden;padding:0;border:0;border-radius:0;background:#e5ded2;cursor:pointer}
+.siPlay img,.siPlay video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;display:block}
+.siPlay span{position:absolute;bottom:12px;left:12px;background:#103c3df5;color:#fff9ed;font:600 14px/1.2 Inter,sans-serif;border:1px solid #e6ca99;border-radius:40px;padding:12px 17px}
+.siPlay:focus-visible{outline:3px solid #ffd68a;outline-offset:-5px}
+.siCard h4{font:700 clamp(23px,2vw,34px)/1.16 Manrope,sans-serif;letter-spacing:-.03em;margin:8px 0 16px;color:#103c3d}
+.siCard strong{display:block;background:#f2ecdf;border-left:3px solid #a48359;padding:10px 14px;font:700 clamp(17px,1.35vw,22px)/1.3 Manrope,sans-serif}
+.siCard>p{margin:14px 0 20px}
+.siUse{margin-top:auto;border-top:1px solid #dfcfb9;padding-top:16px}
+.siUse small{margin-bottom:5px}
+.siBlock .siNote{font-size:14px}
+@supports(grid-template-rows:subgrid){.siCard{display:grid;grid-row:span 6;grid-template-rows:subgrid}.siUse{margin-top:0}}
+@media(max-width:740px){.siGrid{grid-template-columns:1fr;row-gap:16px}.siGrid .siCard{display:flex;gap:0;grid-row:auto}.siPlay span{font-size:13px}.siBlock small{font-size:11px}}
+.siGrid .siPlay{max-width:none;justify-self:start}
+.siGrid .siCard .siUse{display:block;padding:14px 0 0}
+.siGrid .siCard .siUse p{margin:0}
+.siGrid .siCard h4{margin:8px 0 16px}

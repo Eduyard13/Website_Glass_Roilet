@@ -1,0 +1,40 @@
+const buttons=document.querySelectorAll('.siPlay');
+let current;
+function stop(retry=false){
+ if(!current)return;
+ const {button,video,label}=current;
+ current=null;
+ video.pause();
+ video.remove();
+ video.removeAttribute('src');
+ video.load();
+ button.querySelector('span').textContent=retry?'↻　Повторить':'▶　Принцип работы';
+ button.setAttribute('aria-label',label);
+}
+const observer=new IntersectionObserver(entries=>{
+ if(entries.some(entry=>entry.target===current?.button&&!entry.isIntersecting))stop();
+});
+for(const button of buttons){
+ observer.observe(button);
+ button.addEventListener('click',()=>{
+  if(current?.button===button)return stop();
+  stop();
+  const video=document.createElement('video');
+  const label=button.getAttribute('aria-label');
+  const session=current={button,video,label};
+  const badge=button.querySelector('span');
+  const fail=()=>{if(current===session)stop(true)};
+  video.muted=true;
+  video.playsInline=true;
+  video.setAttribute('aria-hidden','true');
+  video.onplaying=()=>{if(current===session)button.insertBefore(video,badge)};
+  video.onended=()=>{if(current===session)stop()};
+  video.onerror=fail;
+  video.src=button.dataset.film;
+  badge.textContent='Ⅱ　Остановить';
+  button.setAttribute('aria-label',label.replace('Принцип работы','Остановить'));
+  video.play().catch(fail);
+ });
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});

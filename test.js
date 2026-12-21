@@ -343,6 +343,17 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   assert(passport[0].includes(`href="${route}.html#catalog-calculator"`),route);
   assert(passport[0].includes('64-720.webp'),route);
   assert((passport[0].match(/data-passport-profile=/g)||[]).length>=2,route);
+  assert.equal(passport[0].includes('id="structural-intelligence"'),route==='grille-shutters',route);
+  if(route==='grille-shutters'){
+    assert.deepEqual([...passport[0].matchAll(/data-passport-profile="([^"]+)"/g)].map(m=>m[1]),['grille','rail']);
+    for(const kind of ['screen','rail']){
+      const stem='engineering/si-'+kind;
+      for(const suffix of ['.webp','-sm.webp','.mp4']){
+        assert(passport[0].includes(stem+suffix) && fs.statSync('dist/'+stem+suffix).size>500,stem+suffix);
+      }
+    }
+    assert(html.includes('engineering/structural.js') && html.includes('engineering/structural.css'));
+  }
   if(route==="shops")assert(["foam","extruded","grille"].every(k=>passport[0].includes('data-passport-profile="'+k+'"')),route);
   if(route==="shutters")assert(passport[0].includes('data-passport-profile="clear"')&&!passport[0].includes('data-passport-profile="foam"'),route);
   if(route==="rolling-doors")assert(passport[0].includes('data-passport-profile="gate77"'),route);

@@ -24,12 +24,14 @@ for(const button of buttons){
   const session=current={button,video,label};
   const badge=button.querySelector('span');
   const fail=()=>{if(current===session)stop(true)};
-  video.muted=true;
-  video.playsInline=true;
+  video.muted=video.defaultMuted=true;
+  video.playsInline=true;video.setAttribute('playsinline','');
+  video.poster=button.querySelector('img')?.currentSrc||button.querySelector('img')?.src||'';
   video.setAttribute('aria-hidden','true');
-  video.onplaying=()=>{if(current===session)button.insertBefore(video,badge)};
+  video.onplaying=()=>{if(current===session&&!video.isConnected)button.insertBefore(video,badge)};
   video.onended=()=>{if(current===session)stop()};
   video.onerror=fail;
+  button.insertBefore(video,badge);
   video.src=button.dataset.film;
   badge.textContent='Ⅱ　Остановить';
   button.setAttribute('aria-label',label.replace('Принцип работы','Остановить'));

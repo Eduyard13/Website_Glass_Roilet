@@ -1,0 +1,28 @@
+/* Shared explicit Play affordance, taken from the approved homepage treatment.
+   Only moving engineering previews receive the circular control. */
+button[data-profile-film]>.paInlinePlay,
+.ciDemo>span,.siPlay>span,
+:is(#electric-drive,#spring-drive) .grPart[data-motor]>span,
+#storage-architecture .saView>span{
+ pointer-events:none;position:absolute;z-index:2;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+ width:64px;height:64px;display:grid;place-items:center;padding:0;box-sizing:border-box;border-radius:50%;
+ border:1px solid #e6c58e;background:#103c3dd9;color:#fff9ed;backdrop-filter:blur(8px);
+ box-shadow:0 6px 24px #102f3050,inset 0 1px 3px #ffffff38;cursor:pointer;font-size:0;
+}
+.ciDemo>span::before,.siPlay>span::before,
+:is(#electric-drive,#spring-drive) .grPart[data-motor]>span::before,
+#storage-architecture .saView>span::before{
+ content:"";position:absolute;inset:0;margin:auto;width:26px;height:26px;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath fill='%23fff9ed' d='M7 3L24 13 7 23Z'/%3E%3C/svg%3E");
+}
+#storage-architecture .saView>span svg{display:none}
+.ciDemo>video+span,.siPlay>video+span{display:none}
+button[data-profile-film],button[data-motor],#storage-architecture .saView,#storage-architecture [data-passport-profile]{cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+ button[data-profile-film]>.paInlinePlay,.ciDemo>span,.siPlay>span,
+ :is(#electric-drive,#spring-drive) .grPart[data-motor]>span,#storage-architecture .saView>span{transition:transform .22s}
+ button[data-profile-film]:is(:hover,:focus-visible)>.paInlinePlay,
+ .ciDemo:is(:hover,:focus-visible)>span,.siPlay:is(:hover,:focus-visible)>span,
+ :is(#electric-drive,#spring-drive) .grPart[data-motor]:is(:hover,:focus-visible)>span,
+ #storage-architecture .saView:is(:hover,:focus-visible)>span{transform:translate(-50%,-50%) scale(1.07)}
+}

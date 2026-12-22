@@ -508,7 +508,8 @@ all("[data-catalog-education]").forEach(section=>{
  function playDemo(button){
   stopDemo();
   const video=document.createElement('video');
-  video.muted=true;video.playsInline=true;
+  video.muted=video.defaultMuted=true;video.playsInline=true;video.setAttribute('playsinline','');
+  video.poster=button.querySelector('img')?.currentSrc||button.querySelector('img')?.src||'';
   const label=button.querySelector('span');
   const current=active={button,video};
   video.onended=()=>{if(current===active)stopDemo()};
@@ -517,7 +518,8 @@ all("[data-catalog-education]").forEach(section=>{
    stopDemo();label.textContent='↻ Повторить';
   };
   video.onerror=fail;
-  video.onplaying=()=>{if(current===active)button.insertBefore(video,label)};
+  video.onplaying=()=>{if(current===active&&!video.isConnected)button.insertBefore(video,label)};
+  button.insertBefore(video,label);
   video.src=button.dataset.demo;
   label.textContent='Ⅱ　Остановить';
   button.setAttribute('aria-label','Остановить — '+button.querySelector('img').alt);
@@ -538,9 +540,6 @@ all("[data-catalog-education]").forEach(section=>{
  drive.querySelectorAll('[data-demo]').forEach(button=>{
   button.dataset.playLabel=button.getAttribute('aria-label');
   observer.observe(button);
-  button.onpointerenter=e=>{
-   if(e.pointerType==='mouse'&&!reduced.matches&&matchMedia('(hover:hover)').matches)playDemo(button);
-  };
   button.onclick=()=>active?.button===button?stopDemo():playDemo(button);
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDemo()});

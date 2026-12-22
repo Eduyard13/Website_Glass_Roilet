@@ -3,7 +3,6 @@ const labels=[
  [['Стойка каркаса',402,149,374,34],['Поперечина',365,200,289,166],['Профлист',469,156,542,114],['Точка крепления',466,226,544,261]],
  [['Стойка',314,186,256,152],['Полка',410,239,518,194],['Зона хранения',228,262,118,226]]
 ];
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let current;
 function stop(error=false){
  if(!current)return;
@@ -18,28 +17,24 @@ function stop(error=false){
 function run(scene,index,control){
  stop();
  const video=document.createElement('video');
- video.muted=true;
- video.playsInline=true;
+ video.muted=video.defaultMuted=true;
+ video.playsInline=true;video.setAttribute('playsinline','');
+ video.poster=scene.querySelector('img')?.src||'';
  video.setAttribute('aria-hidden','true');
  current={scene,video,control};
  if(control)control.textContent='Ⅱ　Остановить';
- video.onplaying=()=>{if(current?.video===video)scene.append(video)};
+ video.onplaying=()=>{if(current?.video===video&&!video.isConnected)scene.append(video)};
  video.onended=()=>{if(current?.video===video)stop()};
  video.onerror=()=>{if(current?.video===video)stop(true)};
+ scene.append(video);
  video.src='engineering/storage-'+index+'.mp4';
  video.play().catch(video.onerror);
 }
-const observer=new IntersectionObserver(entries=>{
- if(entries.some(entry=>entry.target===current?.scene&&!entry.isIntersecting))stop();
-});
 for(const button of document.querySelectorAll('#storage-architecture .saView')){
  const index=Number(button.dataset.scene);
- observer.observe(button);
- button.onpointerenter=e=>{
-  if(e.pointerType==='mouse'&&!reduced.matches&&!document.querySelector('dialog[open]'))run(button,index);
- };
- button.onpointerleave=()=>{if(current?.scene===button)stop()};
- button.onclick=e=>{
+ const card=button.closest('[data-passport-profile]');
+ button.setAttribute('aria-label','Открыть и воспроизвести — '+card.querySelector('h4').textContent);
+ card.addEventListener('click',()=>{
   stop();
   const dialog=button.parentElement.querySelector('template').content.firstElementChild.cloneNode(true);
   const scene=dialog.querySelector('.grScene');
@@ -75,7 +70,7 @@ for(const button of document.querySelectorAll('#storage-architecture .saView')){
   };
   document.body.append(dialog);
   dialog.showModal();
-  if(e.pointerType==='touch'&&!reduced.matches)run(scene,index,control);
- };
+  run(scene,index,control);
+ });
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});

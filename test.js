@@ -41,6 +41,16 @@ for (const file of pages) {
   }
 }
 assert.equal(titles.size, pages.length);
+// Every animated engineering preview uses the same explicit Play affordance.
+let playPages=0,playCards=0;
+for(const file of pages){
+ const html=read('dist/'+file);
+ const cards=[...html.matchAll(/<button[^>]*(?:data-profile-film=|data-demo=|data-motor=|class="siPlay"|class="saView")[^>]*>/g)];
+ if(cards.length){playPages++;playCards+=cards.length;assert(html.includes('engineering/play.css?v=1'),file);}
+ else assert(!html.includes('engineering/play.css?v=1'),file);
+}
+console.log('Play controls shared across '+playPages+' pages, '+playCards+' animated cards');
+
 const serviceLinks={measure:"services.html#measure",fabrication:"services.html#fabrication",installation:"services.html#installation",service:"services.html#repair"};
 const canonical=(process.env.SITE_URL?.replace(/\/?$/,"/")||"https://eduyard13.github.io/Website_Glass_Roilet/")+"services.html";
 for(const route of Object.keys(serviceLinks)){
@@ -127,7 +137,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=68')&&svc.includes('app.js?v=45'));
+assert(svc.includes('style.css?v=68')&&svc.includes('app.js?v=46'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -183,7 +193,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=51"));
+assert(read("dist/index.html").includes("app.js?v=52"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -271,7 +281,7 @@ for(const key of ['gate55','gate77'])for(let i=1;i<=7;i++){
  const info=await sharp(path).metadata();
  assert.equal(info.width,3200,path);assert.equal(info.height,1350,path);
 }
-assert(homepage.includes('55 × 11 мм')&&homepage.includes('77 × 19 мм')&&homepage.includes('engineering/profiles.js?v=6')&&homepage.includes('engineering/detail.js')&&!homepage.includes('data-profile-autoplay')&&homepage.includes('Нажмите на любую часть карточки'));
+assert(homepage.includes('55 × 11 мм')&&homepage.includes('77 × 19 мм')&&homepage.includes('engineering/profiles.js?v=7')&&homepage.includes('engineering/detail.js')&&!homepage.includes('data-profile-autoplay')&&homepage.includes('Нажмите на любую часть карточки'));
 
 assert.deepEqual([...homepage.matchAll(/data-mode-index="(\d+)"/g)].map(m=>m[1]),['0','1','3','0','1','3']);
 assert(homepage.includes('home-showroom.css?v=9')&&homepage.includes('data-home-visual-quote'));
@@ -312,7 +322,7 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   const calc = html.match(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs);
   assert.equal(calc?.length, 1, route);
   assert.equal(calc[0].split('data-mode-index="').length,5,route);
-  assert(html.includes('engineering/quote.css')&&html.includes('app.js?v=51'),route);
+  assert(html.includes('engineering/quote.css')&&html.includes('app.js?v=52'),route);
   assert(calc[0].includes('class="qWait"')&&calc[0].includes('data-diagram-frame')&&calc[0].includes('data-lift'),route);
   assert.equal(html.slice(html.indexOf(block)+block.length, html.indexOf(calc[0])).trim(),"",route+" calculator right after follow-up");
   assert(calc[0].includes(`data-catalog-calculator="${route}"`),route);
@@ -634,7 +644,7 @@ for(const file of pages){
    assert(source.includes(asset)&&fs.statSync('dist/'+asset).size>500,file+asset);
   }
  }
- if(count)assert(source.includes('engineering/parts.css?v=2')&&source.includes('engineering/detail.js?v='+(spring?4:motor?3:2)),file);
+ if(count)assert(source.includes('engineering/parts.css?v=2')&&source.includes('engineering/detail.js?v=5'),file);
  if(motor){
   assert(source.includes('id="electric-drive"')&&source.includes('engineering/motor.css'),file);
   for(const suffix of ['.webp','-hd.webp','.mp4']){

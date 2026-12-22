@@ -31,25 +31,27 @@ for (const trigger of document.querySelectorAll('button.grCut,button.grPart')) {
    }
    function start(){
     const movie=current=document.createElement('video');
-    movie.muted=true;
-    movie.playsInline=true;
+    movie.muted=movie.defaultMuted=true;
+    movie.playsInline=true;movie.setAttribute('playsinline','');
+    movie.poster=scene.querySelector('img').src;
     movie.setAttribute('aria-label','Вращение вала, подъём и опускание полотна');
     if(spring){
      movie.ontimeupdate=()=>{
       if(movie===current)scene.dataset.stroke=movie.currentTime<movie.duration/2?'up':'down';
      };
     }
-    movie.onplaying=()=>{if(current===movie)scene.append(movie)};
+    movie.onplaying=()=>{if(current===movie&&!movie.isConnected)scene.append(movie)};
     movie.onended=()=>{if(current===movie)stop()};
     const fail=()=>{if(current===movie)stop(true)};
     movie.onerror=fail;
+    scene.append(movie);
     movie.src=trigger.dataset.motor;
     play.textContent='Ⅱ　Остановить';
     movie.play().catch(fail);
    }
    play.onclick=()=>current?stop():start();
    modal.addEventListener('close',()=>stop(),{once:true});
-   if(active===trigger && event.target.closest('button')===trigger)start();
+   start();
   }
 
  });

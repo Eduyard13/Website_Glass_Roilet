@@ -100,3 +100,7 @@
 .homeProfileAuto:is(:hover,:focus-visible){background:#103c3d;color:#fff9ed}
 .homeProfilesPanel .catalogPassportProfile:has([data-profile-playing]){border-color:#ad8b59;box-shadow:0 0 0 1px #ad8b59,0 8px 22px #103c3d26}
 @media(max-width:620px){.homeProfilesHint{gap:10px}.homeProfileAuto{width:100%;text-align:center}}
+
+/* Frame-based autoplay is immune to browser video-autoplay restrictions. */
+.homeProfilesPanel button[data-profile-film] .paAutoCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+.homeProfilesPanel button[data-profile-playing]::after{z-index:1}

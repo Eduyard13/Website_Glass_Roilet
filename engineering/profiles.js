@@ -1,19 +1,17 @@
 // The shared detail handler opens the annotated dialog before the click reaches document.
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let current,showroom;
-function stop(error=false,reason='interrupt'){
+function stop(error=false){
  if(!current)return;
- const {host,film,control,label,complete}=current;
+ const {film,control,label}=current;
  current=null;
- delete host.dataset.profilePlaying;
  film.pause();
  film.remove();
  film.removeAttribute('src');
  film.load();
  if(control)control.textContent=error?'↻　Повторить':label;
- complete?.(error?'error':reason);
 }
-function play(host,src,control,complete){
+function play(host,src,control){
  stop();
  const film=document.createElement('video');
  film.muted=true;
@@ -21,82 +19,142 @@ function play(host,src,control,complete){
  film.playsInline=true;
  film.setAttribute('playsinline','');
  film.setAttribute('aria-hidden','true');
- current={host,film,control,label:control?.textContent,complete};
+ current={host,film,control,label:control?.textContent};
  if(control)control.textContent='Ⅱ　Остановить';
  film.onplaying=()=>{
-  if(current?.film===film){
-   host.append(film);
-   if(complete)host.dataset.profilePlaying='true';
-  }
+  if(current?.film===film)host.append(film)
  };
- film.onended=()=>{if(current?.film===film)stop(false,'ended')};
+ film.onended=()=>{if(current?.film===film)stop()};
  film.onerror=()=>{if(current?.film===film)stop(true)};
  film.src=src;
  film.play().catch(film.onerror);
 }
 
-// Homepage only: one muted film at a time, in DOM order. On narrow screens
-// the second waits until its image is visible instead of playing below the fold.
+// Homepage only. Draw the original animation frames directly onto a canvas.
+// This does not depend on autoplay permission, video decoding or user gestures.
+// At most two small sprite sheets are held decoded; no background playback.
 function setupShowroom(root){
  const buttons=[...root.querySelectorAll('button[data-profile-film]')];
  const toggle=root.querySelector('[data-profile-autoplay]');
  if(!buttons.length||!toggle)return null;
  const ratios=buttons.map(()=>0);
- let next=0,enabled=!reduced.matches,timer;
- const owns=button=>buttons.includes(button)&&enabled&&next<buttons.length;
+ const WIDTH=800,HEIGHT=450,PER_SHEET=12,FRAMES=76,FPS=12;
+ let next=0,enabled=!reduced.matches,timer,active;
+ const owns=button=>buttons.includes(button)&&enabled;
  function updateLabel(){
-  toggle.textContent=next>=buttons.length?'↻ Повторить автопоказ':enabled?'Ⅱ Остановить автопоказ':'▶ Запустить автопоказ';
+  toggle.textContent=enabled?'Ⅱ Пауза':'▶ Продолжить показ';
+  toggle.setAttribute('aria-label',enabled?'Остановить автоматическую анимацию':'Продолжить автоматическую анимацию');
  }
- function schedule(){
+ function schedule(delay=200){
   clearTimeout(timer);
-  timer=setTimeout(run,180);
+  timer=setTimeout(run,delay);
+ }
+ function stopFrames(){
+  if(!active)return;
+  const previous=active;
+  active=null;
+  clearTimeout(previous.timer);
+  previous.cache.clear();
+  previous.canvas.remove();
+  delete previous.host.dataset.profilePlaying;
+ }
+ function loadSheet(state,number){
+  if(!state.cache.has(number)){
+   const pending=new Promise((resolve,reject)=>{
+    const image=new Image();
+    image.onload=()=>resolve(image);
+    image.onerror=()=>reject(Error('profile frame'));
+    image.src='engineering/profile-frames/'+state.key+'-'+String(number+1).padStart(2,'0')+'.webp';
+   });
+   // The next sheet is prefetched; handle a failure until it is actually needed.
+   pending.catch(()=>{});
+   state.cache.set(number,pending);
+  }
+  return state.cache.get(number);
+ }
+ function begin(index){
+  const host=buttons[index];
+  const key=host.dataset.profileFilm.match(/pa-(gate55|gate77)\.mp4$/)?.[1];
+  if(!key)return;
+  const canvas=document.createElement('canvas');
+  canvas.width=WIDTH;canvas.height=HEIGHT;canvas.className='paAutoCanvas';
+  canvas.setAttribute('aria-hidden','true');
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  const state=active={index,key,host,canvas,cache:new Map(),frame:0,timer:null};
+  async function draw(){
+   if(active!==state||!enabled)return;
+   if(document.hidden||ratios[index]<.15){stopFrames();schedule();return}
+   if(state.frame>=FRAMES){
+    stopFrames();
+    next=(index+1)%buttons.length;
+    schedule(320);
+    return;
+   }
+   const number=Math.floor(state.frame/PER_SHEET),slot=state.frame%PER_SHEET;
+   try{
+    const sheet=await loadSheet(state,number);
+    if(active!==state||!enabled||document.hidden)return;
+    ctx.drawImage(sheet,(slot%4)*WIDTH,Math.floor(slot/4)*HEIGHT,WIDTH,HEIGHT,0,0,WIDTH,HEIGHT);
+    canvas.dataset.frame=String(state.frame);
+    if(!canvas.isConnected){host.append(canvas);host.dataset.profilePlaying='true'}
+    if(slot===0){
+     for(const old of state.cache.keys())if(old<number)state.cache.delete(old);
+     if((number+1)*PER_SHEET<FRAMES)loadSheet(state,number+1);
+    }
+    state.frame++;
+    state.timer=setTimeout(draw,1000/FPS);
+   }catch{
+    if(active!==state)return;
+    stopFrames();
+    next=(index+1)%buttons.length;
+    schedule(1200);
+   }
+  }
+  draw();
  }
  function run(){
-  if(!enabled||next>=buttons.length||current||document.hidden||document.querySelector('dialog[open]'))return;
-  // A fast mobile scroll should never force the visitor back to an already passed card.
-  // Normal desktop viewing runs both films left-to-right without a restart.
-  if(ratios[next]<.4&&ratios[next+1]>=.4&&buttons[next].getBoundingClientRect().bottom<=90)next++;
-  if(ratios[next]<.4)return;
-  const index=next,button=buttons[index];
-  play(button,button.dataset.profileFilm,null,reason=>{
-   if(reason==='ended'||reason==='error')next=index+1;
-   else if(reason==='out'&&ratios[index+1]>=.4&&button.getBoundingClientRect().bottom<=90)next=index+1;
-   updateLabel();
-   schedule();
-  });
+  if(!enabled||active||current||document.hidden||document.querySelector('dialog[open]'))return;
+  // Desktop: alternate continuously. Mobile: wait for a visible card; do not
+  // play the second model somewhere below the visitor's screen.
+  const index=ratios[next]>=.5?next:ratios.findIndex(value=>value>=.5);
+  if(index!==-1)begin(index);
  }
  function pause(){
   enabled=false;
   clearTimeout(timer);
-  if(current?.complete)stop();
+  stopFrames();
   updateLabel();
  }
  toggle.hidden=false;
  updateLabel();
  toggle.onclick=()=>{
-  if(enabled&&next<buttons.length){pause();return}
-  if(next>=buttons.length)next=0;
-  enabled=true;
+  if(enabled){pause();return}
+  enabled=true;next=0;
+  if(current)stop();
   updateLabel();
   schedule();
  };
  const visibility=new IntersectionObserver(entries=>{
   for(const entry of entries)ratios[buttons.indexOf(entry.target)]=entry.intersectionRatio;
-  if(current?.complete&&ratios[buttons.indexOf(current.host)]<.15)stop(false,'out');
+  if(active&&ratios[active.index]<.15){next=(active.index+1)%buttons.length;stopFrames()}
+  if(ratios.every(value=>value<.15)){next=0;clearTimeout(timer);return}
   schedule();
- },{threshold:[0,.15,.4],rootMargin:'-80px 0px 0px 0px'});
+ },{threshold:[0,.15,.5],rootMargin:'-80px 0px 0px 0px'});
  buttons.forEach(button=>visibility.observe(button));
- reduced.addEventListener('change',()=>{if(reduced.matches)pause()});
+ const preferenceChanged=()=>{if(reduced.matches)pause()};
+ if(reduced.addEventListener)reduced.addEventListener('change',preferenceChanged);
+ else reduced.addListener?.(preferenceChanged);
  document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&current?.complete)stop(false,'out');
-  if(!document.hidden)schedule();
+  if(document.hidden){clearTimeout(timer);stopFrames();next=0}
+  else schedule();
  });
  return {owns,pause,has:button=>buttons.includes(button)};
 }
 showroom=document.querySelector('#home-profiles')?setupShowroom(document.querySelector('#home-profiles')):null;
 
 const observer=new IntersectionObserver(entries=>{
- if(!current?.complete&&entries.some(entry=>entry.target===current?.host&&!entry.isIntersecting))stop();
+ if(entries.some(entry=>entry.target===current?.host&&!entry.isIntersecting))stop();
 });
 for(const button of document.querySelectorAll('button[data-profile-film]')){
  observer.observe(button);
@@ -104,7 +162,7 @@ for(const button of document.querySelectorAll('button[data-profile-film]')){
   if(showroom?.owns(button))return;
   if(e.pointerType==='mouse'&&!reduced.matches&&!document.querySelector('dialog[open]'))play(button,button.dataset.profileFilm);
  });
- button.addEventListener('pointerleave',()=>{if(current?.host===button&&!current.complete)stop()});
+ button.addEventListener('pointerleave',()=>{if(current?.host===button)stop()});
 }
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-passport-profile]')?.querySelector('[data-profile-film]');
@@ -119,4 +177,4 @@ document.addEventListener('click',e=>{
  modal.addEventListener('close',()=>{if(current?.host===host)stop()},{once:true});
  if(e.pointerType==='touch'&&e.target.closest('button')===button&&!reduced.matches)start();
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!current?.complete)stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});

@@ -54,7 +54,7 @@ const configure=()=>{
  </div></section>`;
 };
 const profiles=()=>`<section class="showroomSection homeProfiles" id="home-profiles">${heading('02.3','Инженерная точность','Точность в каждом миллиметре.','Сравните два профиля для рулонных ворот: посмотрите, как соединяются ламели, из чего состоит полотно и чем отличаются размеры сечений.')}
- <div class="homeProfilesPanel"><div class="homeProfilesHint"><div><small>GLASS ROLLET　/　PROFILE ARCHITECTURE</small><p>Анимации запускаются по очереди. Нажмите на модель, чтобы рассмотреть детали крупнее.</p></div><button type="button" class="homeProfileAuto" data-profile-autoplay hidden>Ⅱ Остановить автопоказ</button></div>
+ <div class="homeProfilesPanel"><div class="homeProfilesHint"><div><small>GLASS ROLLET　/　PROFILE ARCHITECTURE</small><p>Демонстрация начинается автоматически и повторяется, пока модели на экране. Нажмите на модель, чтобы рассмотреть детали крупнее.</p></div><button type="button" class="homeProfileAuto" data-profile-autoplay hidden>Ⅱ Пауза</button></div>
  ${profileGrid(['gate55','gate77'])}
  <p class="homeProfilesNote">Номинальные размеры профилей. Для конкретного проёма подберём совместимую конструкцию по размеру и нагрузке.</p>
  <div class="homeShowcaseActions"><a href="rolling-doors.html#profile-architecture">Подробнее о рулонных воротах ${arrow}</a><a href="index.html#home-design">Выбрать цвет и управление ${arrow}</a></div></div></section>`;

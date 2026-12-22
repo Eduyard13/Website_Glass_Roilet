@@ -96,25 +96,15 @@
 /* Only the homepage comparison has sequential automatic playback. */
 .homeProfilesHint{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .homeProfilesHint>div{flex:1 1 420px;min-width:0}
-.homeProfileAuto{flex:none;min-height:44px;padding:10px 15px;border:1px solid #b69a76;border-radius:8px;background:#fff9ee;color:#103c3d;font:650 13px/1.35 Inter,sans-serif;cursor:pointer}
-.homeProfileAuto:is(:hover,:focus-visible){background:#103c3d;color:#fff9ed}
-.homeProfilesPanel .catalogPassportProfile:has([data-profile-playing]){border-color:#ad8b59;box-shadow:0 0 0 1px #ad8b59,0 8px 22px #103c3d26}
-@media(max-width:620px){.homeProfilesHint{gap:10px}.homeProfileAuto{width:100%;text-align:center}}
-
-/* Frame-based autoplay is immune to browser video-autoplay restrictions. */
-.homeProfilesPanel button[data-profile-film] .paAutoCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
-.homeProfilesPanel button[data-profile-playing]::after{z-index:1}
-
-.homeProfilesPanel .paPreview{position:relative;display:block;min-width:0}
-.homeProfilesPanel .paInlinePlay{
+.homeProfilesPanel [data-passport-profile],.homeProfilesPanel .grPart{cursor:pointer}
+.homeProfilesPanel [data-passport-profile]:is(:hover,:focus-within){border-color:#ad8b59;box-shadow:0 0 0 1px #ad8b59,0 8px 22px #103c3d26}
+.homeProfilesPanel .paInlinePlay{pointer-events:none;
  position:absolute;z-index:2;inset:50% auto auto 50%;transform:translate(-50%,-50%);
  width:64px;height:64px;display:grid;place-items:center;padding:0;border-radius:50%;
  border:1px solid #e6c58e;background:#103c3dd9;color:#fff9ed;backdrop-filter:blur(8px);
  box-shadow:0 6px 24px #102f3050,inset 0 1px 3px #ffffff38;cursor:pointer
 }
-.homeProfilesPanel .paInlinePlay[hidden]{display:none}
-.homeProfilesPanel .paInlinePlay:focus-visible{outline:3px solid white;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
  .homeProfilesPanel .paInlinePlay{transition:transform .22s}
- .homeProfilesPanel .paInlinePlay:hover{transform:translate(-50%,-50%) scale(1.07)}
+ .homeProfilesPanel [data-passport-profile]:is(:hover,:focus-within) .paInlinePlay{transform:translate(-50%,-50%) scale(1.07)}
 }

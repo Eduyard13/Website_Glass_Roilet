@@ -221,7 +221,7 @@ export function createView(root,config,fallback){
  sun.shadow.camera.far=40000;sun.shadow.normalBias=1.5;
  scene.add(sun,sun.target,new T.HemisphereLight('#dedede','#c4b197',.97));
  const textures={stone:finishTexture(false),print:finishTexture(true)};
- const interior=config.figure==="cabinet"?null:emeraldRoom(textures.stone);
+ const interior=config.figure==="cabinet"?null:emeraldRoom(invalidate);
  if(interior)scene.add(interior.room);
  let mode=0,model,values,key='',angle=.32,open=0,frame,transition,animation,drag,dead=false;
  const device=q('.qDevice');
@@ -263,11 +263,14 @@ export function createView(root,config,fallback){
   if(mode===1)focus.y=model.cutHeight;
   const size=mode===1?Math.max(width/A*1.22,(height-model.cutHeight)*5):scale;
   camera.left=-size*A/2;camera.right=-camera.left;camera.top=size/2;camera.bottom=-size/2;
-  camera.position.copy(focus).add(new T.Vector3(Math.sin(angle),Math.abs(angle)*.34,Math.cos(angle)).multiplyScalar(18000));
+  const aperture=dimensions(values,config.figure);
+  const limit=interior&&(mode===0||mode===2)&&aperture.inset?Math.atan(.46*aperture.w/(aperture.box+12)):1.15;
+  const viewAngle=clamp(angle,-limit,limit);
+  camera.position.copy(focus).add(new T.Vector3(Math.sin(viewAngle),Math.abs(viewAngle)*.34,Math.cos(viewAngle)).multiplyScalar(18000));
   camera.lookAt(focus);camera.updateProjectionMatrix();
   if(interior){
    interior.room.visible=mode===0||mode===2;
-   if(interior.room.visible)interior.place(values.width,values.height,angle);
+   if(interior.room.visible)interior.place(aperture,viewAngle);
   }
   renderer.render(scene,camera);
   if(mode===3||mode===1){svg.replaceChildren();return}

@@ -106,7 +106,8 @@ const rulerSvg = `<svg viewBox="0 0 360 236" aria-hidden="true">
    <path data-diagram-ruler fill="none" stroke="#835534" stroke-width="1" stroke-linecap="round"/>
  </g></svg>`;
 
-export function renderCatalogCalculator(id,title,config) {
+export function renderCatalogCalculator(id,title,config,domId="catalog-calculator") {
+  const svg=domId==="catalog-calculator"?rulerSvg:rulerSvg.replaceAll("quote-lamellas",domId+"-lamellas").replaceAll("quote-grid",domId+"-grid");
   const [heading,summary] = routeCopy[id];
   const base=config.base, amount=catalogQuoteResult(config,base);
   const dimensions = [[id==='parking-cabinets'?'Ширина ниши, мм':'Ширина проёма, мм','width'],[id==='parking-cabinets'?'Высота ниши, мм':'Высота проёма, мм','height'],...(config.depth?[['Глубина ниши, мм','depth']]:[])];
@@ -116,8 +117,8 @@ export function renderCatalogCalculator(id,title,config) {
     return `<option value="${r.id}"${i===0?' selected':''}>${r.width} × ${r.height}${r.depth?' × '+r.depth:''} мм · ${escape(description)}</option>`;
   }).join('')}</select></label>` : '';
   const compare = id==='catalog' || id==='shops' ? `<div class="catalogCalcLinks"><a href="shutters.html#catalog-calculator">Прозрачные</a><a href="grille-shutters.html#catalog-calculator">Решётчатые</a>${id==='catalog'?'<a href="rolling-doors.html#catalog-calculator">Рулонные ворота</a><a href="parking-cabinets.html#catalog-calculator">Шкафы</a>':''}</div>` : '';
-  return `<section class="catalogCalc" id="catalog-calculator" data-catalog-calculator="${id}" aria-labelledby="catalog-calculator-title">
-  <div class="catalogCalcIntro"><small>GLASS ROLLET · КАЛЬКУЛЯТОР</small><h2 id="catalog-calculator-title">${heading}</h2><p>${summary}</p>${compare}</div>
+  return `<section class="catalogCalc" id="${domId}" data-catalog-calculator="${id}" aria-labelledby="${domId}-title">
+  <div class="catalogCalcIntro"><small>GLASS ROLLET · КАЛЬКУЛЯТОР</small><h2 id="${domId}-title">${heading}</h2><p>${summary}</p>${compare}</div>
   <div class="catalogCalcGrid">
    <div class="catalogCalcDrawing" data-calc-figure="${config.figure}">
     <small>01 / ВАША КОНСТРУКЦИЯ</small>
@@ -125,7 +126,7 @@ export function renderCatalogCalculator(id,title,config) {
     <div class="qStudio" data-state="loading">
      <div class="qModes" role="group" aria-label="Режим просмотра">${['Фасад','Разрез','Движение','Профиль'].map((m,i)=>`<button type="button" aria-pressed="${!i}" data-mode-index="${i}">${m}</button>`).join('')}</div>
      <div class="qViewport"><canvas aria-label="Модель изделия. Перетаскивайте по горизонтали или используйте стрелки клавиатуры" tabindex="0"></canvas><svg aria-hidden="true"></svg><button type="button" class="qDevice" hidden><i>⌃</i><i>▪</i><i>⌄</i></button>
-    <div class="catalogCalcScheme" hidden>${rulerSvg}<span data-calc-size>${base.width} × ${base.height}${base.depth?' × '+base.depth:''} мм</span></div>
+    <div class="catalogCalcScheme" hidden>${svg}<span data-calc-size>${base.width} × ${base.height}${base.depth?' × '+base.depth:''} мм</span></div>
       <div class="qWait" role="status">
        <svg viewBox="0 0 144 96" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M32 77V20h80v57M39 77V31h66v46M32 31h80M40 38h64m-64 7h64m-64 7h64m-64 7h64"/>
@@ -187,7 +188,7 @@ function draw(root, config, values) {
   set('left',{height:h-22});set('right',{height:h-22,x:w-7});
   set('base',{width:w-14,y:h-6});
   set('ruler',{d:`M0 ${h+12}h${w}M0 ${h+8}v8m${w} -8v8M-10 0v${h}m-4 0h8M-14 0h8`});
-  set('pattern',{fill:config.figure==='grille'?'url(#quote-grid)':'url(#quote-lamellas)'});
+  set('pattern',{fill:'url(#'+scheme.querySelectorAll('pattern')[config.figure==='grille'?1:0].id+')'});
 }
 export function mountCatalogCalculator(root) {
   const config = JSON.parse(root.querySelector('[data-calc-config]').textContent);

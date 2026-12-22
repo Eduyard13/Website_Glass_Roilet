@@ -526,6 +526,15 @@ all("[data-catalog-education]").forEach(section=>{
  const observer=new IntersectionObserver(entries=>{
   if(entries.some(entry=>entry.target===active?.button&&!entry.isIntersecting))stopDemo();
  });
+ const mechanismChoices=[...drive.querySelectorAll('[data-home-mechanism]')];
+ mechanismChoices.forEach(choice=>choice.addEventListener('click',()=>{
+  stopDemo();
+  const selected=choice.dataset.homeMechanism;
+  mechanismChoices.forEach(b=>b.setAttribute('aria-pressed',String(b===choice)));
+  drive.querySelectorAll('[data-home-mechanism-panel]').forEach(p=>p.hidden=p.dataset.homeMechanismPanel!==selected);
+  const target=drive.querySelector('[data-home-mechanism-panel="'+selected+'"] [data-demo]');
+  if(target&&!reduced.matches)playDemo(target);
+ }));
  drive.querySelectorAll('[data-demo]').forEach(button=>{
   button.dataset.playLabel=button.getAttribute('aria-label');
   observer.observe(button);

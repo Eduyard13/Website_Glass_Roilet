@@ -36,6 +36,22 @@ export function mountHome(ask){
   },{rootMargin:'320px',threshold:0});
   observer.observe($('#home-studio'));
  }else startStudio();
+ const calcTabs=all('[data-home-calc]');
+ function showCalc(key,focus=false){
+  calcTabs.forEach(tab=>{
+   const selected=tab.dataset.homeCalc===key;
+   tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;
+   $('#'+tab.getAttribute('aria-controls')).hidden=!selected;
+   if(focus&&selected)tab.focus({preventScroll:true});
+  });
+ }
+ calcTabs.forEach((tab,i)=>{
+  tab.onclick=()=>showCalc(tab.dataset.homeCalc);
+  tab.onkeydown=e=>{
+   const next={ArrowLeft:1-i,ArrowRight:1-i,Home:0,End:1}[e.key];
+   if(next!==undefined){e.preventDefault();showCalc(calcTabs[next].dataset.homeCalc,true);}
+  };
+ });
  const cfg=JSON.parse($('[data-home-quote-config]').textContent);
  const fields=Object.fromEntries(all('[data-home-quote]').map(el=>[el.dataset.homeQuote,el]));
  const total=$('[data-home-quote-total]'),note=$('[data-home-quote-note]'),link=$('[data-home-quote-link]'),request=$('.showroomQuoteAsk'),advanced=$('[data-home-metal]');
@@ -62,6 +78,22 @@ export function mountHome(ask){
   link.href=type==='unknown'?'catalog.html':route+'.html?'+params+'#catalog-calculator';
   link.firstChild.textContent=type==='unknown'?'Перейти в каталог ':'Подробный калькулятор ';
  }
+ $('[data-home-visual-quote]')?.addEventListener('click',()=>{
+  const key=fields.type.value==='metal'?'metal':'glass';
+  showCalc(key);
+  const panel=$('#home-calc-panel-'+key);
+  const map=key==='metal'?{}:{manual:'Ручное, замок',switch:'Автоматическое, клавиша',remote:'Автоматическое, пульт'};
+  panel.querySelectorAll('[data-calc-field]').forEach(node=>{
+   const field=node.dataset.calcField,source=fields[field];
+   if(!source || (key==='glass'&&['profile','mount','finish'].includes(field)))return;
+   if(fields.unknown.checked&&node instanceof HTMLInputElement){node.value='';node.dispatchEvent(new Event('change'));return;}
+   const value=map[source.value]||source.value;
+   if(!value)return;
+   if(node instanceof HTMLInputElement||[...node.options].some(o=>o.value===value)){
+    node.value=value;node.dispatchEvent(new Event('change'));
+   }
+  });
+ });
  Object.values(fields).forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update);});
  update();
 }

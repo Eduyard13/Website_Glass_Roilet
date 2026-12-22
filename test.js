@@ -127,7 +127,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=68')&&svc.includes('app.js?v=44'));
+assert(svc.includes('style.css?v=68')&&svc.includes('app.js?v=45'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -183,7 +183,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=44"));
+assert(read("dist/index.html").includes("app.js?v=50"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -257,8 +257,17 @@ assert(scaleMetrics&&scaleMetrics.includes('450+')&&scaleMetrics.includes('на�
 
 assert.equal((homepage.match(/class="grDemo"/g)||[]).length,2);
 assert(homepage.includes('v3.1/28-2.webp') && homepage.includes('data-gr-sound') && homepage.includes('data-gr-play'));
-const homeBlocks=['home-hero','home-offer','home-collections','home-studio','home-quote','home-projects','home-engineering','home-geography','home-selection','home-questions','home-contact'];
+const homeBlocks=['home-hero','home-offer','home-collections','home-studio','home-anatomy','home-design','home-quote','home-configure','home-projects','home-engineering','home-geography','home-selection','home-questions','home-contact'];
 assert(homeBlocks.every((id,i)=>homepage.includes('id="'+id+'"')&&(!i||homepage.indexOf('id="'+id+'"')>homepage.indexOf('id="'+homeBlocks[i-1]+'"'))));
+const homeIds=[...homepage.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(homeIds).size,homeIds.length,'Unique homepage anchors and SVG patterns');
+assert.equal((homepage.match(/data-home-mechanism-panel="/g)||[]).length,5);
+assert.equal((homepage.match(/data-am="[1-6]"/g)||[]).length,12);
+assert.equal((homepage.match(/data-finish="[0-4]"/g)||[]).length,5);
+assert.equal((homepage.match(/class="qStudio"/g)||[]).length,2);
+assert(homepage.includes('home-showroom.css?v=1')&&homepage.includes('data-home-visual-quote'));
+assert(homepage.includes('engineering/anatomy.js?v=2')&&homepage.includes('engineering/finish.js')&&homepage.includes('engineering/controls.css'));
+for(const config of [...homepage.matchAll(/data-calc-config>(.*?)<\/script>/gs)].map(m=>JSON.parse(m[1])))assert.equal(config.priced,pagesPreview||referencePreview);
 assert(homepage.includes('data-home-studio-loading')&&homepage.includes('data-home-studio-live hidden')&&homepage.includes('data-mode="mini"'));
 assert(homepage.includes('v3.1/28-1.webp')&&homepage.includes('data-home-compare="open"')&&homepage.includes('cinema/33.mp4'));
 assert(homepage.includes('data-home-quote-config')&&homepage.includes('data-home-quote-total')&&homepage.includes('Владимир'));
@@ -294,7 +303,7 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   const calc = html.match(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs);
   assert.equal(calc?.length, 1, route);
   assert.equal(calc[0].split('data-mode-index="').length,5,route);
-  assert(html.includes('engineering/quote.css')&&html.includes('app.js?v=49'),route);
+  assert(html.includes('engineering/quote.css')&&html.includes('app.js?v=50'),route);
   assert(calc[0].includes('class="qWait"')&&calc[0].includes('data-diagram-frame')&&calc[0].includes('data-lift'),route);
   assert.equal(html.slice(html.indexOf(block)+block.length, html.indexOf(calc[0])).trim(),"",route+" calculator right after follow-up");
   assert(calc[0].includes(`data-catalog-calculator="${route}"`),route);

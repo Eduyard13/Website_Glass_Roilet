@@ -1,0 +1,80 @@
+.showroom .homeShowcaseDark{
+ background-color:#285553;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1500' fill='none' stroke='%23dfbf98' stroke-width='1.15'%3E%0A%3Cg stroke-opacity='.23' transform='translate%28520 15%29 scale%281.12%29'%3E%3Cpath d='M5 410V151L350 24L633 135V410M5 169L350 42L633 153M350 24V410M342 45V410M358 45V410M170 108V410M492 98V410M5 183L350 56L633 167M5 197L350 75L633 182M5 211L350 94L633 197M5 225L350 113L633 212M5 239L350 132L633 227M5 253L350 151L633 242M5 267L350 170L633 257M5 281L350 189L633 272M5 295L350 208L633 287M5 309L350 227L633 302M5 323L350 246L633 317M5 337L350 265L633 332M5 351L350 284L633 347M5 365L350 303L633 362M5 379L350 322L633 377M5 393L350 341L633 392M5 407L350 360L633 407M5 421L350 379L633 422M5 435L350 398L633 437'/%3E%3C/g%3E%0A%3Cg stroke-opacity='.27'%3E%3Cpath d='M-50 790V510L220 414L822 538V795M-50 534L220 438L822 562M220 414V795M226 439V795M18 484V795M405 473V795M605 516V795M812 561V795M-50 550L220 455L822 579M-50 569L220 474L822 598M-50 588L220 493L822 617M-50 607L220 512L822 636M-50 626L220 531L822 655M-50 645L220 550L822 674M-50 664L220 569L822 693M-50 683L220 588L822 712M-50 702L220 607L822 731M-50 721L220 626L822 750M-50 740L220 645L822 769M-50 759L220 664L822 788M-50 778L220 683L822 807'/%3E%3C/g%3E%0A%3Cg stroke-opacity='.23'%3E%3Cpath d='M340 1180V865L576 820H1100L1250 909V1180M340 889L576 844H1100L1250 933M576 820V1180M592 845V1180M825 845V1180M1100 821V1180M1111 850V1180M340 908L576 864H1100L1250 953M340 928L576 884H1100L1250 973M340 948L576 904H1100L1250 993M340 968L576 924H1100L1250 1013M340 988L576 944H1100L1250 1033M340 1008L576 964H1100L1250 1053M340 1028L576 984H1100L1250 1073M340 1048L576 1004H1100L1250 1093M340 1068L576 1024H1100L1250 1113M340 1088L576 1044H1100L1250 1133M340 1108L576 1064H1100L1250 1153M340 1128L576 1084H1100L1250 1173M340 1148L576 1104H1100L1250 1193M340 1168L576 1124H1100L1250 1213'/%3E%3C/g%3E%0A%3Cg stroke-opacity='.25'%3E%3Cpath d='M-60 1500V1320L318 1132L748 1265V1500M-60 1343L318 1155L748 1287M318 1132V1500M306 1160V1500M330 1160V1500M108 1260V1500M555 1209V1500M-60 1360L318 1175L748 1307M-60 1379L318 1194L748 1326M-60 1398L318 1213L748 1345M-60 1417L318 1232L748 1364M-60 1436L318 1251L748 1383M-60 1455L318 1270L748 1402M-60 1474L318 1289L748 1421M-60 1493L318 1308L748 1440M-60 1512L318 1327L748 1459M-60 1531L318 1346L748 1478M-60 1550L318 1365L748 1497M-60 1569L318 1384L748 1516'/%3E%3C/g%3E%0A%3Cg stroke-opacity='.14' stroke-dasharray='4 8'%3E%3Cpath d='M23 480V808M1176 838V1195M23 1190V1490M422 810H1176M12 805H840M0 1487H762'/%3E%3C/g%3E%0A%3C/svg%3E"),
+  repeating-linear-gradient(120deg,transparent 0 76px,#dfbf980b 77px,transparent 78px),
+  radial-gradient(ellipse at 92% 0%,#63918566 0%,transparent 55%),
+  linear-gradient(110deg,#1d494b 0%,#2c605e 53%,#376c66 100%);
+ background-position:center top,center,center,center;
+ background-size:100% auto,auto,auto,auto;
+ background-repeat:repeat-y,repeat,no-repeat,no-repeat;
+ color:white;
+}
+/* A coherent interactive showroom, without altering the original catalogue views. */
+.showroom .homeShowcaseDark{width:100%;margin:0;padding:0;scroll-margin-top:100px}
+.showroom .homeShowcaseDark>.showroomSection{padding-block:clamp(34px,5vw,76px)}
+.homeShowcaseHead{max-width:900px;margin-bottom:clamp(22px,3vw,42px)}
+.homeShowcaseHead small{color:#f3d9b2;font:650 12px/1.5 Inter,sans-serif;letter-spacing:.14em}
+.homeShowcaseHead h2{color:#fffaf0;margin:12px 0;font:650 clamp(32px,4.2vw,64px)/1.07 Manrope,sans-serif;letter-spacing:-.043em;display:block;text-wrap:balance}
+.homeShowcaseHead h2::after{display:none}
+.homeShowcaseHead p{color:#eaf1e9;font-size:clamp(16px,1.35vw,20px);line-height:1.55;margin:10px 0}
+.homeStudioSteps{width:100%;margin:0 auto 24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px;border:1px solid #d6bea0;border-radius:13px;background:linear-gradient(125deg,#f7f0e2,#e6d9c5)}
+.homeStudioSteps a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:14px;color:#103c3d;background:#fffaf0b0;border:1px solid #d6bea0;border-radius:8px;text-decoration:none;transition:background .22s,color .22s,transform .22s}
+.homeStudioSteps a small{grid-column:1/-1;color:#916a40;font:700 11px Inter,sans-serif;letter-spacing:.12em;margin:0}
+.homeStudioSteps strong{font:650 clamp(13px,1.3vw,18px)/1.2 Manrope,sans-serif}
+.homeStudioSteps svg{width:17px;height:17px;color:#a48359}
+.homeStudioSteps a:is(:hover,:focus-visible){background:#103c3d;color:#fff;text-decoration:none}
+.homeStudioSteps a:is(:hover,:focus-visible) small{color:#f5d6a5}
+.homeAnatomyCard{background:linear-gradient(145deg,#fffdf5,#f1e7d5);border:1px solid #e8ca98;border-radius:18px;padding:clamp(12px,2.4vw,36px);box-shadow:0 18px 50px #082a2d44;color:#103c3d}
+.homeAnatomyCard article{background:none;margin:0;padding:0}
+.homeAnatomyCard #home-anatomy-scene{width:100%;margin:0;padding:0;background:none;color:#103c3d}
+.homeAnatomyCard .amHeading h2::after{display:none}
+.homeShowcaseActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.homeShowcaseActions a,.homeShowcaseActions button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 18px;border:1px solid #bba178;background:#fffaf0;color:#103c3d;font:650 14px/1.35 Inter,sans-serif;text-decoration:none;border-radius:8px;text-align:center;transition:background .22s,color .22s,transform .22s}
+.homeShowcaseActions :is(a,button):is(:hover,:focus-visible){background:#103c3d;color:#fff;text-decoration:none}
+.homeShowcaseDark .homeShowcaseActions a:first-child{background:#f3dec2;border-color:#e3c18f;color:#103c3d}
+.homeShowcaseDark .homeShowcaseActions a:last-child{background:#124041a8;border-color:#d8b481;color:#fff5e3}
+.homeDesign{scroll-margin-top:100px}
+.homeShowcaseTabs{padding:0!important;width:100%;margin:0}
+.homeShowcaseTabs .catalogEducationShell{box-shadow:0 14px 40px #10383b16;border-radius:15px}
+.homeShowcaseTabs .catalogEducationTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.homeShowcaseTabs .catalogEducationTabs button{min-height:68px;font-size:clamp(14px,1.7vw,22px)}
+.homeShowcaseTabs .catalogEducationPanel{padding:clamp(12px,2.4vw,34px)}
+.homeMechanismChoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:20px 0 16px}
+.homeMechanismChoices button{display:flex;flex-direction:column;gap:5px;text-align:left;justify-content:center;min-height:64px;overflow-wrap:anywhere;white-space:normal;padding:10px;border:1px solid #c9b797;background:#f3eadd;color:#103c3d;border-radius:8px;font:650 clamp(12px,1.2vw,16px)/1.25 Manrope,sans-serif}
+.homeMechanismChoices button small{margin:0}
+.homeMechanismChoices button[aria-pressed=true]{background:#103c3d;color:#fff;border-color:#a48359}
+.homeMechanismChoices button[aria-pressed=true] small{color:#f5d6a5}
+.homeMechanismStage .ciCard{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:auto;grid-row:auto;align-items:center;box-shadow:0 12px 25px #10383b15}
+.homeMechanismStage .ciCopy{display:block;grid-row:auto;padding:clamp(18px,3vw,40px)}
+.homeMechanismStage .ciCopy h5{font-size:clamp(22px,2.4vw,36px);margin:8px 0 18px}
+.homeMechanismStage .ciDemo img{object-fit:contain;max-height:none}
+.homeMechanismStage [hidden],.homeCalcPanel[hidden]{display:none!important}
+.homeCalcSwitch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;background:#0c3436a8;border:1px solid #c4a575;border-radius:13px;padding:7px;margin-bottom:14px}
+.homeCalcSwitch button{min-height:56px;padding:10px 12px;color:#fffaed;border:1px solid #c4a57555;border-radius:8px;background:transparent;font:650 clamp(14px,1.7vw,22px)/1.25 Manrope,sans-serif;white-space:normal}
+.homeCalcSwitch button[aria-selected=true]{background:#f4dfbf;color:#103c3d;border-color:#e5c290}
+.homeCalcPanel{border:1px solid #d8bd8e;border-radius:16px;background:linear-gradient(145deg,#fffdf7,#f1e8da);padding:clamp(12px,2.4vw,34px);color:#103c3d}
+.homeCalcPanel .catalogCalc{width:100%;margin:0;padding:0}
+.homeCalcPanel .catalogCalcIntro h2{font-size:clamp(24px,3vw,42px)}
+.homeCalcPanel .homeShowcaseActions a:last-child{background:#103c3d;color:#fff}
+.homeCalcPanel .qMini{display:none!important}
+.homeVisualQuoteLink{border:1px solid #d6b98f;border-radius:8px;min-height:44px;padding:10px 12px}
+.homeVisualQuoteLink:hover{background:#f7ecd9;color:#10383b}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.homeStudioSteps a:hover,.homeShowcaseActions :is(a,button):hover{transform:translateY(-3px)}}
+@media(max-width:760px){
+ .showroom .homeShowcaseDark{background-size:145% auto,auto,auto,auto}
+ .homeStudioSteps{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:18px}
+ .homeStudioSteps a{min-height:75px;padding:10px}
+ .homeShowcaseHead h2{font-size:clamp(29px,7vw,44px)}
+ .homeShowcaseActions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+ .homeShowcaseActions :is(a,button){width:100%}
+ .homeMechanismChoices{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ .homeMechanismChoices button{grid-column:span 2;min-height:60px;padding:7px;font-size:13px}
+ .homeMechanismChoices button:nth-child(n+4){grid-column:span 3}
+ .homeMechanismStage .ciCard{display:block}
+ .homeMechanismStage .ciCopy{padding:15px}
+ .homeCalcPanel .catalogCalcDrawing,.homeCalcPanel .catalogCalcOptions{padding:12px}
+ .homeCalcPanel .catalogCalcTotal{grid-template-columns:minmax(0,1fr);align-items:start}
+ .homeCalcPanel .catalogCalcTotal output,.homeCalcPanel .catalogCalcTotal button{grid-area:auto}
+ .homeCalcPanel .catalogCalcTotal button{min-height:48px}
+}
+@media(max-width:390px){.homeMechanismChoices button{font-size:12px}.homeCalcPanel .catalogCalcDimensions{gap:6px}.homeCalcPanel .catalogCalcDimensions label{font-size:12px}.homeAnatomyCard .amHeading small{letter-spacing:0}}

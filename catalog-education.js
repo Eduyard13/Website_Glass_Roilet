@@ -71,11 +71,9 @@ export function renderMountCards(clear=false,{catalog=false}={}){
  return `<div class="serviceMountGrid">${mountModes.map(([mode,title,desc,extra])=>`<article data-mount-mode="${mode}">${mountDrawing(mode,clear)}<div><${tag}>${title}</${tag}><p>${desc}</p><small>${extra}</small></div></article>`).join('')}</div>`;
 }
 const tabs=[['colour','Палитра'],['drive','Управление'],['mount','Монтаж'],['docs','Документы'],['delivery','Доставка и оплата']];
-export function renderCatalogEducation(id,title){
- const transparent=['shutters','terrace','veranda','gazebo','cafe'].includes(id);
+export function finishStudio(transparent){
  const intro=transparent?'Выберите цвет алюминиевых направляющих и короба. Для прозрачного полотна отдельно доступны согласованные оттенки: бесцветный, бронзовый и серый.':'Пять базовых отделок алюминиевого полотна и профилей. Подберите оттенок в тон фасада, оконных рам или интерьера.';
- const bodies={
- colour:`<div class="finishStudio" data-finish-studio="${transparent?'clear':'wall'}">
+ return `<div class="finishStudio" data-finish-studio="${transparent?'clear':'wall'}">
  <div class="fsLabel">GLASS ROLLET　/　MATERIAL STUDIO</div>
  <h3>Палитра, которая работает с архитектурой</h3><p>${intro}</p>
  <div class="fsViews">
@@ -85,7 +83,18 @@ export function renderCatalogEducation(id,title){
   </div>
  </div>
  <div class="fsChoices" role="group" aria-label="Цвет алюминия">${colors.map(([,label],i)=>`<button type="button" data-finish="${i}" aria-pressed="${i===3}"><img src="engineering/finish/macro${i}.webp" width="960" height="720" alt="" loading="lazy"><span>${label}</span></button>`).join('')}</div>
- <p class="fsNote">На экране оттенок может отличаться от реального образца.${transparent?' На крупном плане показан пример покрытия алюминия.':''}</p></div>
+ <p class="fsNote">На экране оттенок может отличаться от реального образца.${transparent?' На крупном плане показан пример покрытия алюминия.':''}</p></div>`;
+}
+export function homeControlStudio(){
+ return `<div class="ciGuide homeControlGuide"><small>GLASS ROLLET　/　CONTROL INTELLIGENCE</small><h3>Управляйте одним движением.</h3><p>Выберите механизм и посмотрите, как он открывает рольставни.</p>
+ <div class="homeMechanismChoices" role="group" aria-label="Механизмы управления">${controls.map(([key,title],i)=>`<button type="button" data-home-mechanism="${i}" aria-pressed="${i===0}"><small>0${i+1}</small>${title}</button>`).join('')}</div>
+ <div class="homeMechanismStage">${controls.map((item,i)=>`<div data-home-mechanism-panel="${i}"${i===0?'':' hidden'}>${controlCard(item,i)}</div>`).join('')}</div>
+ <div class="homeShowcaseActions"><a href="standard.html#guide-tab-drive">Все механизмы управления ↗</a><button type="button" data-request="Подбор управления рольставнями">Подобрать управление ↗</button></div></div>`;
+}
+export function renderCatalogEducation(id,title){
+ const transparent=['shutters','terrace','veranda','gazebo','cafe'].includes(id);
+ const bodies={
+ colour:finishStudio(transparent)+`
  <div class="catalogGuideDetail"><div><img class="fsArt" loading="lazy" src="engineering/finish/ral.webp" width="1200" height="720" alt="Веер оттенков и образцы металлических профилей"><h4>Особый цвет по RAL</h4><p>Если нужен индивидуальный оттенок, согласуем образец, возможность окраски, её стоимость и сроки до изготовления.</p><a href="colours.html">Подбор оттенка</a></div><div><img class="fsArt" loading="lazy" src="engineering/finish/print.webp" width="1200" height="720" alt="Горный пейзаж на лицевой поверхности ламелей"><h4>Фотопечать на полотне</h4><p>Согласуйте рисунок или логотип под ваш интерьер. Узнайте, как подготавливается макет для печати.</p><a href="printed-shutters.html">Рольставни с фотопечатью</a></div></div>`,
  drive:controlGuide(id),
  mount:`<h3>Монтаж, продуманный до миллиметра</h3><p>Нажмите на разрез, чтобы рассмотреть короб, полотно и направляющие. Выбираем вариант при замере с учётом основания, наличников и необходимого просвета.</p>${renderMountCards(transparent,{catalog:true})}<p>Схемы показывают принцип расположения, не служат инструкцией по сборке. Подготовку ниши согласуйте до отделки.</p><a href="mounting.html">Подробнее о монтаже</a>`,

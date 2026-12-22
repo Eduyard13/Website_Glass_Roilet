@@ -53,9 +53,32 @@ function setupShowroom(root){
   if(!v.src)v.src=buttons[i].dataset.profileFilm;
   return v;
  }
+ const plays=buttons.map((host,index)=>{
+  const wrap=document.createElement('span'),play=document.createElement('button');
+  wrap.className='paPreview';
+  play.className='paInlinePlay';play.type='button';
+  play.setAttribute('aria-label','Воспроизвести на странице — '+host.querySelector('img').alt.split(' — ')[0]);
+  play.innerHTML='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path fill="currentColor" d="M7 3L24 13 7 23Z"/></svg>';
+  host.before(wrap);wrap.append(host,host.nextElementSibling,play);
+  play.onclick=e=>{
+   e.stopPropagation();
+   clearTimeout(timer);stopFrames();stop();
+   enabled=true;next=index;ratios[index]=1;
+   begin(index);
+  };
+  return play;
+ });
+ function moving(state){
+  if(active!==state||state.host.dataset.profilePlaying)return;
+  state.host.dataset.profilePlaying='true';
+  if(document.activeElement===plays[state.index])state.host.focus({preventScroll:true});
+  plays[state.index].hidden=true;
+  updateLabel();
+ }
  function updateLabel(){
-  toggle.textContent=enabled?'Ⅱ Пауза':'▶ Продолжить показ';
-  toggle.setAttribute('aria-label',enabled?'Остановить автоматическую анимацию':'Продолжить автоматическую анимацию');
+  const playing=!!active?.host.dataset.profilePlaying;
+  toggle.textContent=playing?'Ⅱ Пауза':'▶ Начать показ';
+  toggle.setAttribute('aria-label',playing?'Остановить автоматическую анимацию':'Запустить автоматическую анимацию');
  }
  function schedule(delay=200){
   clearTimeout(timer);
@@ -75,6 +98,8 @@ function setupShowroom(root){
   previous.cache.clear();
   previous.canvas?.remove();
   delete previous.host.dataset.profilePlaying;
+  plays[previous.index].hidden=false;
+  updateLabel();
  }
  function loadSheet(state,number){
   if(!state.cache.has(number)){
@@ -90,33 +115,33 @@ function setupShowroom(root){
   }
   return state.cache.get(number);
  }
- function begin(index){
+ function begin(index,retry=true){
   const host=buttons[index],video=warm(index);
   if(video.error||!video.canPlayType('video/mp4'))return frames(index);
   const state=active={index,host,video,cache:new Map()};
   function fallback(){
    if(active!==state)return;
    stopFrames();
-   if(enabled&&!document.hidden&&ratios[index]>.05)frames(index);
+   if(!enabled||document.hidden||ratios[index]<.06)return;
+   if(retry&&!video.error)begin(index,false);
+   else frames(index);
   }
   video.onerror=fallback;
   video.onended=()=>{
    if(active!==state)return;
    stopFrames();next=(index+1)%buttons.length;schedule(120);
   };
-  video.onplaying=()=>{
-   if(active!==state)return;
+  video.onplaying=()=>{if(active===state)warm((index+1)%buttons.length)};
+  let last=0;
+  video.ontimeupdate=()=>{
+   if(active!==state||video.paused||video.currentTime<=last)return;
+   last=video.currentTime;
+   moving(state);
    clearTimeout(state.timer);
    state.timer=setTimeout(fallback,2200);
-   warm((index+1)%buttons.length);
-  };
-  video.ontimeupdate=()=>{
-   if(active!==state)return;
-   clearTimeout(state.timer);
-   if(!video.ended)state.timer=setTimeout(fallback,2200);
   };
   // Inline video must be in the visible document before play (WebKit).
-  host.append(video);host.dataset.profilePlaying='true';
+  host.append(video);
   state.timer=setTimeout(fallback,2200);
   if(video.currentTime)video.currentTime=0;
   video.play().catch(fallback);
@@ -146,7 +171,8 @@ function setupShowroom(root){
     if(active!==state||!enabled||document.hidden)return;
     ctx.drawImage(sheet,(slot%4)*WIDTH,Math.floor(slot/4)*HEIGHT,WIDTH,HEIGHT,0,0,WIDTH,HEIGHT);
     canvas.dataset.frame=String(state.frame);
-    if(!canvas.isConnected){host.append(canvas);host.dataset.profilePlaying='true'}
+    if(!canvas.isConnected)host.append(canvas);
+    if(state.frame>0)moving(state);
     if(slot===0){
      for(const old of state.cache.keys())if(old<number)state.cache.delete(old);
      if((number+1)*PER_SHEET<FRAMES)loadSheet(state,number+1);
@@ -185,30 +211,43 @@ function setupShowroom(root){
  toggle.hidden=false;
  updateLabel();
  toggle.onclick=()=>{
-  if(enabled){pause();return}
+  if(active?.host.dataset.profilePlaying){pause();return}
+  stopFrames();clearTimeout(timer);
   enabled=true;next=0;
   if(current)stop();
   updateLabel();
-  schedule();
+  check();
  };
- const visibility=new IntersectionObserver(entries=>{
-  for(const entry of entries)ratios[buttons.indexOf(entry.target)]=entry.intersectionRatio;
+ function check(){
+  for(const [i,host] of buttons.entries()){
+   const r=host.getBoundingClientRect();
+   ratios[i]=r.height&&r.width?Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(80,r.top))/Math.min(innerHeight-80,r.height):0;
+  }
   if(active&&ratios[active.index]<.06){next=(active.index+1)%buttons.length;stopFrames()}
   if(ratios.every(value=>value<.06)){next=0;clearTimeout(timer);return}
   run();
- },{threshold:[0,.06,.2,.5],rootMargin:'-80px 0px 0px 0px'});
+ }
+ let queued=false;
+ function recheck(){
+  if(queued)return;
+  queued=true;
+  requestAnimationFrame(()=>{queued=false;check()});
+ }
+ const visibility=new IntersectionObserver(recheck,{threshold:[0,.06,.2,.5],rootMargin:'-80px 0px 0px 0px'});
+ for(const event of ['scroll','resize','pageshow','focus'])window.addEventListener(event,recheck,{passive:true});
+ recheck();
  const near=new IntersectionObserver(entries=>{
   if(enabled)for(const e of entries)if(e.isIntersecting)warm(buttons.indexOf(e.target));
  },{rootMargin:'650px 0px'});
  buttons.forEach(button=>{near.observe(button);visibility.observe(button)});
  document.addEventListener('close',()=>schedule(0),true);
- window.addEventListener('pageshow',()=>schedule(0));
+
  const preferenceChanged=()=>{if(reduced.matches)pause()};
  if(reduced.addEventListener)reduced.addEventListener('change',preferenceChanged);
  else reduced.addListener?.(preferenceChanged);
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden){clearTimeout(timer);stopFrames();next=0}
-  else schedule();
+  else recheck();
  });
  return {suspend:stopFrames,has:button=>buttons.includes(button)};
 }

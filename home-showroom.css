@@ -98,13 +98,23 @@
 .homeProfilesHint>div{flex:1 1 420px;min-width:0}
 .homeProfilesPanel [data-passport-profile],.homeProfilesPanel .grPart{cursor:pointer}
 .homeProfilesPanel [data-passport-profile]:is(:hover,:focus-within){border-color:#ad8b59;box-shadow:0 0 0 1px #ad8b59,0 8px 22px #103c3d26}
-.homeProfilesPanel .paInlinePlay{pointer-events:none;
+.homeProfilesPanel .paInlinePlay,
+.homeMechanismStage .ciDemo > span{pointer-events:none;
  position:absolute;z-index:2;inset:50% auto auto 50%;transform:translate(-50%,-50%);
  width:64px;height:64px;display:grid;place-items:center;padding:0;border-radius:50%;
  border:1px solid #e6c58e;background:#103c3dd9;color:#fff9ed;backdrop-filter:blur(8px);
  box-shadow:0 6px 24px #102f3050,inset 0 1px 3px #ffffff38;cursor:pointer
 }
 @media(prefers-reduced-motion:no-preference){
- .homeProfilesPanel .paInlinePlay{transition:transform .22s}
- .homeProfilesPanel [data-passport-profile]:is(:hover,:focus-within) .paInlinePlay{transform:translate(-50%,-50%) scale(1.07)}
+ .homeProfilesPanel .paInlinePlay,
+.homeMechanismStage .ciDemo > span{transition:transform .22s}
+ .homeProfilesPanel [data-passport-profile]:is(:hover,:focus-within) .paInlinePlay,
+ .homeMechanismStage .ciDemo:is(:hover,:focus-visible) > span{transform:translate(-50%,-50%) scale(1.07)}
 }
+
+.homeMechanismStage .ciDemo > span{font-size:0;padding:0;box-sizing:border-box}
+.homeMechanismStage .ciDemo > span::before{
+ content:"";width:26px;height:26px;background:currentColor;
+ clip-path:polygon(27% 12%,92% 50%,27% 88%)
+}
+.homeMechanismStage .ciDemo > video + span{display:none}

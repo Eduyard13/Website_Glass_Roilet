@@ -119,3 +119,7 @@
  clip-path:path("M7 3L24 13 7 23Z")
 }
 .homeMechanismStage .ciDemo > video + span{display:none}
+
+.homeCalcPanel .qModes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.homeCalcPanel .qModes button{min-width:0;margin:0;padding-inline:2px}
+@media(max-width:360px){.homeCalcPanel .qModes button{font-size:12px}}

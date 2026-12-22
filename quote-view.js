@@ -321,7 +321,8 @@ export function createView(root,config,fallback){
   q('.qLift').hidden=mode===3;
   invalidate();
  }
- modes.forEach((b,i)=>b.onclick=()=>{
+ modes.forEach(b=>b.onclick=()=>{
+  const i=Number(b.dataset.modeIndex);
   mode=i;modes.forEach(node=>node.setAttribute('aria-pressed',String(node===b)));
   rebuild(values,true);
   if(i===2&&!animation&&!reduced.matches)lift.click();

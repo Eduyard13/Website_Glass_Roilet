@@ -183,7 +183,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=50"));
+assert(read("dist/index.html").includes("app.js?v=51"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -273,7 +273,8 @@ for(const key of ['gate55','gate77'])for(let i=1;i<=7;i++){
 }
 assert(homepage.includes('55 × 11 мм')&&homepage.includes('77 × 19 мм')&&homepage.includes('engineering/profiles.js?v=6')&&homepage.includes('engineering/detail.js')&&!homepage.includes('data-profile-autoplay')&&homepage.includes('Нажмите на любую часть карточки'));
 
-assert(homepage.includes('home-showroom.css?v=8')&&homepage.includes('data-home-visual-quote'));
+assert.deepEqual([...homepage.matchAll(/data-mode-index="(\d+)"/g)].map(m=>m[1]),['0','1','3','0','1','3']);
+assert(homepage.includes('home-showroom.css?v=9')&&homepage.includes('data-home-visual-quote'));
 assert(homepage.includes('engineering/anatomy.js?v=2')&&homepage.includes('engineering/finish.js')&&homepage.includes('engineering/controls.css'));
 for(const config of [...homepage.matchAll(/data-calc-config>(.*?)<\/script>/gs)].map(m=>JSON.parse(m[1])))assert.equal(config.priced,pagesPreview||referencePreview);
 assert(homepage.includes('data-home-studio-loading')&&homepage.includes('data-home-studio-live hidden')&&homepage.includes('data-mode="mini"'));
@@ -311,7 +312,7 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   const calc = html.match(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs);
   assert.equal(calc?.length, 1, route);
   assert.equal(calc[0].split('data-mode-index="').length,5,route);
-  assert(html.includes('engineering/quote.css')&&html.includes('app.js?v=50'),route);
+  assert(html.includes('engineering/quote.css')&&html.includes('app.js?v=51'),route);
   assert(calc[0].includes('class="qWait"')&&calc[0].includes('data-diagram-frame')&&calc[0].includes('data-lift'),route);
   assert.equal(html.slice(html.indexOf(block)+block.length, html.indexOf(calc[0])).trim(),"",route+" calculator right after follow-up");
   assert(calc[0].includes(`data-catalog-calculator="${route}"`),route);

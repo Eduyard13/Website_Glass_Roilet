@@ -124,7 +124,7 @@ export function renderCatalogCalculator(id,title,config,domId="catalog-calculato
     <small>01 / ВАША КОНСТРУКЦИЯ</small>
 
     <div class="qStudio" data-state="loading">
-     <div class="qModes" role="group" aria-label="Режим просмотра">${['Фасад','Разрез','Движение','Профиль'].map((m,i)=>`<button type="button" aria-pressed="${!i}" data-mode-index="${i}">${m}</button>`).join('')}</div>
+     <div class="qModes" role="group" aria-label="Режим просмотра">${['Фасад','Разрез','Движение','Профиль'].map((m,i)=>i===2 && domId.startsWith('home-calc-') ? '' : `<button type="button" aria-pressed="${!i}" data-mode-index="${i}">${m}</button>`).join('')}</div>
      <div class="qViewport"><canvas aria-label="Модель изделия. Перетаскивайте по горизонтали или используйте стрелки клавиатуры" tabindex="0"></canvas><svg aria-hidden="true"></svg><button type="button" class="qDevice" hidden><i>⌃</i><i>▪</i><i>⌄</i></button>
     <div class="catalogCalcScheme" hidden>${svg}<span data-calc-size>${base.width} × ${base.height}${base.depth?' × '+base.depth:''} мм</span></div>
       <div class="qWait" role="status">

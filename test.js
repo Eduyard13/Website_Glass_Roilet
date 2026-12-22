@@ -273,7 +273,7 @@ for(const key of ['gate55','gate77'])for(let i=1;i<=7;i++){
 }
 assert(homepage.includes('55 × 11 мм')&&homepage.includes('77 × 19 мм')&&homepage.includes('engineering/profiles.js?v=6')&&homepage.includes('engineering/detail.js')&&!homepage.includes('data-profile-autoplay')&&homepage.includes('Нажмите на любую часть карточки'));
 
-assert(homepage.includes('home-showroom.css?v=7')&&homepage.includes('data-home-visual-quote'));
+assert(homepage.includes('home-showroom.css?v=8')&&homepage.includes('data-home-visual-quote'));
 assert(homepage.includes('engineering/anatomy.js?v=2')&&homepage.includes('engineering/finish.js')&&homepage.includes('engineering/controls.css'));
 for(const config of [...homepage.matchAll(/data-calc-config>(.*?)<\/script>/gs)].map(m=>JSON.parse(m[1])))assert.equal(config.priced,pagesPreview||referencePreview);
 assert(homepage.includes('data-home-studio-loading')&&homepage.includes('data-home-studio-live hidden')&&homepage.includes('data-mode="mini"'));

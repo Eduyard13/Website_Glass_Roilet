@@ -114,7 +114,8 @@
 
 .homeMechanismStage .ciDemo > span{font-size:0;padding:0;box-sizing:border-box}
 .homeMechanismStage .ciDemo > span::before{
- content:"";width:26px;height:26px;background:currentColor;
- clip-path:polygon(27% 12%,92% 50%,27% 88%)
+ content:"";position:absolute;inset:0;margin:auto;
+ width:26px;height:26px;background:currentColor;
+ clip-path:path("M7 3L24 13 7 23Z")
 }
 .homeMechanismStage .ciDemo > video + span{display:none}

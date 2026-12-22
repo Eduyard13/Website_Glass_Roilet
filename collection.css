@@ -46,7 +46,23 @@
 .cin #collection .grTools button:is([aria-pressed=true],:hover){background:var(--gold);color:#102f32}
 .cin #collection .grTools button:focus-visible{outline:2px solid #f4dfbb;outline-offset:3px}
 @media(max-width:650px){.cin #collection{background-size:145% auto,auto,auto,auto;background-position:center top,center,center,center}}
-.art #collection{background:#e9e5dc}
+/* Gallery in warm champagne stone, with the same continuous architectural language. */
+.art #collection{
+ background-color:#eee3d2;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1500' fill='none' stroke='%23976d42' stroke-width='1.15'%3E%0A%3Cg stroke-opacity='.20' transform='translate%28520 15%29 scale%281.12%29'%3E%3Cpath d='M5 410V151L350 24L633 135V410M5 169L350 42L633 153M350 24V410M342 45V410M358 45V410M170 108V410M492 98V410M5 183L350 56L633 167M5 197L350 75L633 182M5 211L350 94L633 197M5 225L350 113L633 212M5 239L350 132L633 227M5 253L350 151L633 242M5 267L350 170L633 257M5 281L350 189L633 272M5 295L350 208L633 287M5 309L350 227L633 302M5 323L350 246L633 317M5 337L350 265L633 332M5 351L350 284L633 347M5 365L350 303L633 362M5 379L350 322L633 377M5 393L350 341L633 392M5 407L350 360L633 407M5 421L350 379L633 422M5 435L350 398L633 437'/%3E%3C/g%3E%0A%3Cg stroke-opacity='.24'%3E%3Cpath d='M-50 790V510L220 414L822 538V795M-50 534L220 438L822 562M220 414V795M226 439V795M18 484V795M405 473V795M605 516V795M812 561V795M-50 550L220 455L822 579M-50 569L220 474L822 598M-50 588L220 493L822 617M-50 607L220 512L822 636M-50 626L220 531L822 655M-50 645L220 550L822 674M-50 664L220 569L822 693M-50 683L220 588L822 712M-50 702L220 607L822 731M-50 721L220 626L822 750M-50 740L220 645L822 769M-50 759L220 664L822 788M-50 778L220 683L822 807'/%3E%3C/g%3E%0A%3Cg stroke-opacity='.20'%3E%3Cpath d='M340 1180V865L576 820H1100L1250 909V1180M340 889L576 844H1100L1250 933M576 820V1180M592 845V1180M825 845V1180M1100 821V1180M1111 850V1180M340 908L576 864H1100L1250 953M340 928L576 884H1100L1250 973M340 948L576 904H1100L1250 993M340 968L576 924H1100L1250 1013M340 988L576 944H1100L1250 1033M340 1008L576 964H1100L1250 1053M340 1028L576 984H1100L1250 1073M340 1048L576 1004H1100L1250 1093M340 1068L576 1024H1100L1250 1113M340 1088L576 1044H1100L1250 1133M340 1108L576 1064H1100L1250 1153M340 1128L576 1084H1100L1250 1173M340 1148L576 1104H1100L1250 1193M340 1168L576 1124H1100L1250 1213'/%3E%3C/g%3E%0A%3Cg stroke-opacity='.22'%3E%3Cpath d='M-60 1500V1320L318 1132L748 1265V1500M-60 1343L318 1155L748 1287M318 1132V1500M306 1160V1500M330 1160V1500M108 1260V1500M555 1209V1500M-60 1360L318 1175L748 1307M-60 1379L318 1194L748 1326M-60 1398L318 1213L748 1345M-60 1417L318 1232L748 1364M-60 1436L318 1251L748 1383M-60 1455L318 1270L748 1402M-60 1474L318 1289L748 1421M-60 1493L318 1308L748 1440M-60 1512L318 1327L748 1459M-60 1531L318 1346L748 1478M-60 1550L318 1365L748 1497M-60 1569L318 1384L748 1516'/%3E%3C/g%3E%0A%3Cg stroke-opacity='.14' stroke-dasharray='4 8'%3E%3Cpath d='M23 480V808M1176 838V1195M23 1190V1490M422 810H1176M12 805H840M0 1487H762'/%3E%3C/g%3E%0A%3C/svg%3E"),
+  repeating-linear-gradient(120deg,transparent 0 76px,#a67d5010 77px,transparent 78px),
+  radial-gradient(ellipse at 82% 0%,#fffaf0a0 0%,transparent 55%),
+  linear-gradient(110deg,#f6f0e5 0%,#eee3d2 53%,#e6d7c1 100%);
+ background-position:center top,center,center,center;
+ background-size:100% auto,auto,auto,auto;
+ background-repeat:repeat-y,repeat,no-repeat,no-repeat;
+ color:var(--ink);
+}
+.art #collection>small{color:#8a6038}
+.art #collection .grTools button{background:#fffaf038;border-color:#9c80644f}
+.art #collection .grTools button:is([aria-pressed=true],:hover){background:#10383b;color:#fffaf0;border-color:#10383b}
+.art #collection .grTools button:focus-visible{outline:2px solid #2e7061;outline-offset:3px}
+@media(max-width:650px){.art #collection{background-size:145% auto,auto,auto,auto}}
 .grTools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:32px;font-size:14px}
 .grTools button{border:1px solid #91876955;border-radius:28px}
 .grTools button[aria-pressed=true],.grTools button:hover,.gr .grBtn:hover{background:#10383b;color:white}
@@ -100,3 +116,20 @@ body:has(#grViewer[open]){overflow:hidden}
 @media (hover:none){
  .cin .grTile:active{box-shadow:0 0 0 2px #e7c38c}
 }
+
+
+/* Photo cards: emerald edge, gentle green glow and lift. */
+.art .grTile:focus-visible{
+ outline:2px solid #2e7566;outline-offset:3px;
+ box-shadow:0 0 0 1px #287060,0 0 22px #28706055;
+ z-index:2;
+}
+@media (hover:hover) and (pointer:fine){
+ .art .grTile:hover{
+  z-index:2;box-shadow:0 0 0 2px #28745f,0 0 22px #348b6f66,0 16px 30px #10383b40;
+ }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .art .grTile:hover{transform:translateY(-8px)}
+}
+@media (hover:none){.art .grTile:active{box-shadow:0 0 0 2px #28745f}}

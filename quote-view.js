@@ -1,3 +1,4 @@
+import {emeraldRoom} from "./emerald.js";
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -124,11 +125,6 @@ function build(v,kind,mode,textures){
   block(0,h+m/2,-210,w+2*m,m,420,stone,group);
   block(0,-m/2,-210,w+2*m,m,420,stone,group);
   block(0,-16,10,w+110,32,115,stone,group,5);
-  block(0,h/2,-720,w+800,h+500,40,surface('#877667',0),group);
-  const wood=surface('#684536',0);
-  for(let j=-9;j<10;j++)block(j*w/15,h/2,-675,w/29,h+150,40,wood,group);
-  block(0,h/2,-470,w,h,8,surface('#557779',.3,.22,{transparent:true,opacity:.45}),group);
-  block(0,h/2,-451,32,h,36,dark,group);
  }else{
   block(0,h/2,-dep,w,h,14,metal);
   for(const sign of [-1,1]){
@@ -225,6 +221,8 @@ export function createView(root,config,fallback){
  sun.shadow.camera.far=40000;sun.shadow.normalBias=1.5;
  scene.add(sun,sun.target,new T.HemisphereLight('#dedede','#c4b197',.97));
  const textures={stone:finishTexture(false),print:finishTexture(true)};
+ const interior=config.figure==="cabinet"?null:emeraldRoom(textures.stone);
+ if(interior)scene.add(interior.room);
  let mode=0,model,values,key='',angle=.32,open=0,frame,transition,animation,drag,dead=false;
  const device=q('.qDevice');
  device.onclick=()=>lift.click();
@@ -267,6 +265,10 @@ export function createView(root,config,fallback){
   camera.left=-size*A/2;camera.right=-camera.left;camera.top=size/2;camera.bottom=-size/2;
   camera.position.copy(focus).add(new T.Vector3(Math.sin(angle),Math.abs(angle)*.34,Math.cos(angle)).multiplyScalar(18000));
   camera.lookAt(focus);camera.updateProjectionMatrix();
+  if(interior){
+   interior.room.visible=mode===0||mode===2;
+   if(interior.room.visible)interior.place(values.width,values.height,angle);
+  }
   renderer.render(scene,camera);
   if(mode===3||mode===1){svg.replaceChildren();return}
   const [w,h]=model.opening;

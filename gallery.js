@@ -29,7 +29,7 @@ export function gallery(albums,categories,kinds,projects){
  <em>${time||urls.length+' фото'}</em><i aria-hidden="true">${film?'▷':'↗'}</i>
  <span><small>${kind}</small><strong>${name}</strong>${info?'<b>'+info+'</b>':''}</span></button>`
  }
- return `<link rel="stylesheet" href="collection.css?v=3"><div class="gr ${film?'cin':'art'}">
+ return `<link rel="stylesheet" href="collection.css?v=4"><div class="gr ${film?'cin':'art'}">
  <div class="grHero">${film?'<video playsinline muted autoplay loop poster="cinema/2.webp" src="cinema/2.mp4"></video>':'<img src="v3.1/06-1.webp" alt="Панорамная терраса в сумерках">'}
  <div><small>GLASS ROLLET　 /　 ${film?'Видеогалерея':'Фотогалерея'}</small>
  <h1>${film?'Архитектура<br>в движении':'Пространства, в которых хочется жить'}</h1>

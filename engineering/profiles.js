@@ -30,9 +30,7 @@ function play(host,src,control){
  film.play().catch(film.onerror);
 }
 
-// Homepage only. Draw the original animation frames directly onto a canvas.
-// This does not depend on autoplay permission, video decoding or user gestures.
-// At most two small sprite sheets are held decoded; no background playback.
+// Prefer the original 30 fps clips. WebP frames cover autoplay restrictions.
 function setupShowroom(root){
  const buttons=[...root.querySelectorAll('button[data-profile-film]')];
  const toggle=root.querySelector('[data-profile-autoplay]');
@@ -40,7 +38,21 @@ function setupShowroom(root){
  const ratios=buttons.map(()=>0);
  const WIDTH=800,HEIGHT=450,PER_SHEET=12,FRAMES=76,FPS=12;
  let next=0,enabled=!reduced.matches,timer,active;
- const owns=button=>buttons.includes(button)&&enabled;
+
+ const clips=buttons.map(host=>{
+  const v=document.createElement('video');
+  v.muted=v.defaultMuted=v.playsInline=true;
+  v.setAttribute('muted','');
+  v.setAttribute('playsinline','');
+  v.setAttribute('aria-hidden','true');
+  v.preload='auto';
+  return v;
+ });
+ function warm(i){
+  const v=clips[i];
+  if(!v.src)v.src=buttons[i].dataset.profileFilm;
+  return v;
+ }
  function updateLabel(){
   toggle.textContent=enabled?'Ⅱ Пауза':'▶ Продолжить показ';
   toggle.setAttribute('aria-label',enabled?'Остановить автоматическую анимацию':'Продолжить автоматическую анимацию');
@@ -54,8 +66,14 @@ function setupShowroom(root){
   const previous=active;
   active=null;
   clearTimeout(previous.timer);
+  cancelAnimationFrame(previous.raf);
+  if(previous.video){
+   const v=previous.video;
+   v.onplaying=v.onerror=v.onended=v.ontimeupdate=null;
+   v.pause();v.remove();
+  }
   previous.cache.clear();
-  previous.canvas.remove();
+  previous.canvas?.remove();
   delete previous.host.dataset.profilePlaying;
  }
  function loadSheet(state,number){
@@ -73,6 +91,37 @@ function setupShowroom(root){
   return state.cache.get(number);
  }
  function begin(index){
+  const host=buttons[index],video=warm(index);
+  if(video.error||!video.canPlayType('video/mp4'))return frames(index);
+  const state=active={index,host,video,cache:new Map()};
+  function fallback(){
+   if(active!==state)return;
+   stopFrames();
+   if(enabled&&!document.hidden&&ratios[index]>.05)frames(index);
+  }
+  video.onerror=fallback;
+  video.onended=()=>{
+   if(active!==state)return;
+   stopFrames();next=(index+1)%buttons.length;schedule(120);
+  };
+  video.onplaying=()=>{
+   if(active!==state)return;
+   clearTimeout(state.timer);
+   state.timer=setTimeout(fallback,2200);
+   warm((index+1)%buttons.length);
+  };
+  video.ontimeupdate=()=>{
+   if(active!==state)return;
+   clearTimeout(state.timer);
+   if(!video.ended)state.timer=setTimeout(fallback,2200);
+  };
+  // Inline video must be in the visible document before play (WebKit).
+  host.append(video);host.dataset.profilePlaying='true';
+  state.timer=setTimeout(fallback,2200);
+  if(video.currentTime)video.currentTime=0;
+  video.play().catch(fallback);
+ }
+ function frames(index){
   const host=buttons[index];
   const key=host.dataset.profileFilm.match(/pa-(gate55|gate77)\.mp4$/)?.[1];
   if(!key)return;
@@ -84,7 +133,7 @@ function setupShowroom(root){
   const state=active={index,key,host,canvas,cache:new Map(),frame:0,timer:null};
   async function draw(){
    if(active!==state||!enabled)return;
-   if(document.hidden||ratios[index]<.15){stopFrames();schedule();return}
+   if(document.hidden||ratios[index]<.06){stopFrames();schedule();return}
    if(state.frame>=FRAMES){
     stopFrames();
     next=(index+1)%buttons.length;
@@ -103,7 +152,13 @@ function setupShowroom(root){
      if((number+1)*PER_SHEET<FRAMES)loadSheet(state,number+1);
     }
     state.frame++;
-    state.timer=setTimeout(draw,1000/FPS);
+    state.due=Math.max(performance.now(),(state.due||performance.now())+1000/FPS);
+    function tick(now){
+     if(active!==state)return;
+     if(now>=state.due)draw();
+     else state.raf=requestAnimationFrame(tick);
+    }
+    state.raf=requestAnimationFrame(tick);
    }catch{
     if(active!==state)return;
     stopFrames();
@@ -114,10 +169,11 @@ function setupShowroom(root){
   draw();
  }
  function run(){
-  if(!enabled||active||current||document.hidden||document.querySelector('dialog[open]'))return;
+  if(!enabled||active||document.hidden||document.querySelector('dialog[open]'))return;
+  if(current){schedule(250);return}
   // Desktop: alternate continuously. Mobile: wait for a visible card; do not
   // play the second model somewhere below the visitor's screen.
-  const index=ratios[next]>=.5?next:ratios.findIndex(value=>value>=.5);
+  const index=ratios[next]>=.2?next:ratios.findIndex(value=>value>=.2);
   if(index!==-1)begin(index);
  }
  function pause(){
@@ -137,11 +193,16 @@ function setupShowroom(root){
  };
  const visibility=new IntersectionObserver(entries=>{
   for(const entry of entries)ratios[buttons.indexOf(entry.target)]=entry.intersectionRatio;
-  if(active&&ratios[active.index]<.15){next=(active.index+1)%buttons.length;stopFrames()}
-  if(ratios.every(value=>value<.15)){next=0;clearTimeout(timer);return}
-  schedule();
- },{threshold:[0,.15,.5],rootMargin:'-80px 0px 0px 0px'});
- buttons.forEach(button=>visibility.observe(button));
+  if(active&&ratios[active.index]<.06){next=(active.index+1)%buttons.length;stopFrames()}
+  if(ratios.every(value=>value<.06)){next=0;clearTimeout(timer);return}
+  run();
+ },{threshold:[0,.06,.2,.5],rootMargin:'-80px 0px 0px 0px'});
+ const near=new IntersectionObserver(entries=>{
+  if(enabled)for(const e of entries)if(e.isIntersecting)warm(buttons.indexOf(e.target));
+ },{rootMargin:'650px 0px'});
+ buttons.forEach(button=>{near.observe(button);visibility.observe(button)});
+ document.addEventListener('close',()=>schedule(0),true);
+ window.addEventListener('pageshow',()=>schedule(0));
  const preferenceChanged=()=>{if(reduced.matches)pause()};
  if(reduced.addEventListener)reduced.addEventListener('change',preferenceChanged);
  else reduced.addListener?.(preferenceChanged);
@@ -149,7 +210,7 @@ function setupShowroom(root){
   if(document.hidden){clearTimeout(timer);stopFrames();next=0}
   else schedule();
  });
- return {owns,pause,has:button=>buttons.includes(button)};
+ return {suspend:stopFrames,has:button=>buttons.includes(button)};
 }
 showroom=document.querySelector('#home-profiles')?setupShowroom(document.querySelector('#home-profiles')):null;
 
@@ -159,7 +220,7 @@ const observer=new IntersectionObserver(entries=>{
 for(const button of document.querySelectorAll('button[data-profile-film]')){
  observer.observe(button);
  button.addEventListener('pointerenter',e=>{
-  if(showroom?.owns(button))return;
+  if(showroom?.has(button))return;
   if(e.pointerType==='mouse'&&!reduced.matches&&!document.querySelector('dialog[open]'))play(button,button.dataset.profileFilm);
  });
  button.addEventListener('pointerleave',()=>{if(current?.host===button)stop()});
@@ -168,7 +229,7 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('[data-passport-profile]')?.querySelector('[data-profile-film]');
  const modal=document.querySelector('dialog.paDialog[open]');
  if(!button||!modal)return;
- if(showroom?.has(button))showroom.pause();
+ if(showroom?.has(button))showroom.suspend();
  stop();
  const host=modal.querySelector('.grScene');
  const control=modal.querySelector('.paPlay');

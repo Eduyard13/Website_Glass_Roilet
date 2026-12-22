@@ -81,3 +81,22 @@ body:has(#grViewer[open]){overflow:hidden}
 .gr .grTile span,.gr .grTile strong,.gr .grTile b,.gr .grTile i,.gr .grTile em,#grViewer strong{color:white}
 .gr .grTile small{color:#f3d9b7}
 .gr .grTile:before{background:linear-gradient(0deg,#051d20fa,transparent 79%)}
+
+/* Video cards: warm metal edge and elevated surface, without changing the grid. */
+.cin .grTile:focus-visible{
+ outline:2px solid #f6dbac;outline-offset:3px;
+ box-shadow:0 0 0 1px #e6bf83,0 0 22px #e6bf8340;
+ z-index:2;
+}
+@media (hover:hover) and (pointer:fine){
+ .cin .grTile:hover{
+  z-index:2;
+  box-shadow:0 0 0 2px #e7c38c,0 0 22px #e7c38c55,0 16px 30px #06282b66;
+ }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .cin .grTile:hover{transform:translateY(-8px)}
+}
+@media (hover:none){
+ .cin .grTile:active{box-shadow:0 0 0 2px #e7c38c}
+}

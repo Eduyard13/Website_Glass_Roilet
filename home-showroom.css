@@ -92,3 +92,11 @@
 .homeProfilesPanel .homeProfilesNote{font-size:14px;line-height:1.5;color:#516462;margin:12px 0}
 .homeProfilesPanel .homeShowcaseActions a:last-child{background:#103c3d;color:#fff9ed}
 @media(max-width:760px){.homeStudioSteps a:last-child{grid-column:1/-1}.homeProfilesPanel #profile-architecture{grid-template-columns:1fr}}
+
+/* Only the homepage comparison has sequential automatic playback. */
+.homeProfilesHint{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.homeProfilesHint>div{flex:1 1 420px;min-width:0}
+.homeProfileAuto{flex:none;min-height:44px;padding:10px 15px;border:1px solid #b69a76;border-radius:8px;background:#fff9ee;color:#103c3d;font:650 13px/1.35 Inter,sans-serif;cursor:pointer}
+.homeProfileAuto:is(:hover,:focus-visible){background:#103c3d;color:#fff9ed}
+.homeProfilesPanel .catalogPassportProfile:has([data-profile-playing]){border-color:#ad8b59;box-shadow:0 0 0 1px #ad8b59,0 8px 22px #103c3d26}
+@media(max-width:620px){.homeProfilesHint{gap:10px}.homeProfileAuto{width:100%;text-align:center}}

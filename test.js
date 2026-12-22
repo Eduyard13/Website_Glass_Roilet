@@ -266,9 +266,9 @@ assert.equal((homepage.match(/data-am="[1-6]"/g)||[]).length,12);
 assert.equal((homepage.match(/data-finish="[0-4]"/g)||[]).length,5);
 assert.equal((homepage.match(/class="qStudio"/g)||[]).length,2);
 assert.deepEqual([...homepage.matchAll(/data-profile-film="([^"]+)"/g)].map(m=>m[1]),['engineering/pa-gate55.mp4','engineering/pa-gate77.mp4']);
-assert(homepage.includes('55 × 11 мм')&&homepage.includes('77 × 19 мм')&&homepage.includes('engineering/profiles.js')&&homepage.includes('engineering/detail.js'));
+assert(homepage.includes('55 × 11 мм')&&homepage.includes('77 × 19 мм')&&homepage.includes('engineering/profiles.js?v=2')&&homepage.includes('engineering/detail.js')&&homepage.includes('data-profile-autoplay'));
 
-assert(homepage.includes('home-showroom.css?v=2')&&homepage.includes('data-home-visual-quote'));
+assert(homepage.includes('home-showroom.css?v=3')&&homepage.includes('data-home-visual-quote'));
 assert(homepage.includes('engineering/anatomy.js?v=2')&&homepage.includes('engineering/finish.js')&&homepage.includes('engineering/controls.css'));
 for(const config of [...homepage.matchAll(/data-calc-config>(.*?)<\/script>/gs)].map(m=>JSON.parse(m[1])))assert.equal(config.priced,pagesPreview||referencePreview);
 assert(homepage.includes('data-home-studio-loading')&&homepage.includes('data-home-studio-live hidden')&&homepage.includes('data-mode="mini"'));

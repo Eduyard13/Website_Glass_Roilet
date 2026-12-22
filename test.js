@@ -123,10 +123,11 @@ for(const file of pages){
  assert(!/href="(?:production|warranty|reviews)\.html"/.test(html),file);
  assert(html.includes('href="contacts.html#details"')&&html.includes('href="privacy.html"')&&html.includes('href="consent.html"'),file);
  assert(html.includes("772603659249")&&html.includes("322774600268892"),file);
+ assert(html.includes('class="legalIdentity"')&&html.includes('<dt>ИНН</dt><dd>772603659249</dd>')&&html.includes('<dt>ОГРНИП</dt><dd>322774600268892</dd>'),file);
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=67')&&svc.includes('app.js?v=44'));
+assert(svc.includes('style.css?v=68')&&svc.includes('app.js?v=44'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");

@@ -106,7 +106,7 @@ function structuralCard([key,file,category,title,benefit,copy,use,alt],mixed=fal
  <p>${copy}</p><div class="siUse"><small>Применение</small><p>${use}</p></div>
  </article>`;
 }
-function profileGrid(keys){
+export function profileGrid(keys){
  return `<div class="catalogPassportProfileGrid"${keys.includes('gate55')?' id="profile-architecture"':keys.includes('print')?' id="surface-art"':''}${!keys.includes('print')&&keys.every(hasPartView)?' data-part-grid="all"':''}>${keys.map(key=>{if(structuralViews.some(v=>v[0]===key))return structuralCard(structuralViews.find(v=>v[0]===key),true);const [t,d,use]=parts[key];return `<div class="catalogPassportProfile" data-passport-profile="${key}"${key==='motor'?' id="electric-drive"':key==='spring'?' id="spring-drive"':''}>${hasPartView(key)?partView(key)+partCopy(key,t,d,{usage:use,index:key==='foam'?0:key==='extruded'?1:undefined,heading:"h4"}):cross(key)+`<div><h4>${t}</h4><p>${d}</p><small>Где применяем</small><p>${use}</p></div>`}</div>`;}).join('')}</div>`;
 }
 function grilleChoice(){

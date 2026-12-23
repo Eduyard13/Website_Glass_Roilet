@@ -1,0 +1,56 @@
+/* Touch layout. Keep the desktop cascade unchanged. */
+@media (max-width:1024px){
+ body>header #menu,body .social button,#map .geoReset,.amAssembly .amExpand,
+ .showroomFilters button,.catalogBenefitRequest,.catalogCalc .qStudio :is(.qModes,.qAngles,.qLift) button,
+ .catalogCalc .qLift input,.showroom .homeShowcaseTabs .bsTabs button,
+ .amAssembly :is(.amControls,.amIndex) button,.gift .ribbon button.lightControl{
+  min-width:44px;min-height:44px
+ }
+ body>header #menu{padding:4px}
+ #map .geoReset{padding:0 6px}
+ #signature :is(.directory,.credits,.legalLinks) a,#home-hero #home-offer .ribbon>a{min-height:44px;display:inline-flex;align-items:center}
+ body :is(.legalConsent,.permission,.showroomUnknown){min-height:44px}
+ body :is(form,.catalogCalc,.showroomQuoteFields) :is(input:not([type=checkbox],[type=range],[type=radio]),select,textarea){font-size:max(16px,1em)}
+ .catalogPriceScroll{min-width:0;max-width:100%;overscroll-behavior-x:contain;overscroll-behavior-y:auto}
+ body summary>i{flex-shrink:0;min-width:1em;text-align:center}
+ #signature :is(.credits,.legalIdentity) small,#signature dt,.catalogProductBody .catalogProductIndex,
+ .catalogPriceScroll th,body .showroomEyebrow,.homeStudioSteps a small,.amAssembly .amHeading small,
+ .showroomStudioHints span,.qWait small,.siPlay>span,.geoLegend{font-size:12px}
+ .amAssembly .amMarks button::after{content:"";position:absolute;inset:50% auto auto 50%;width:min(44px,17cqw);height:44px;transform:translate(-50%,-50%);border-radius:50%}
+ .amAssembly .amRail input{width:min(44px,15cqw)}
+ #home-design .bsRail{width:46px}
+ #scene[data-mode] :is(#tools,.camera) button{min-width:44px;min-height:44px}
+}
+@media(min-width:701px) and (max-width:900px){
+ #scene:not([data-mode="part"]) .studio{grid-template-columns:94px minmax(0,1fr) 92px}
+ .serviceProjectGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .homeStudioSteps a{padding:10px 6px;gap:3px}
+ .homeStudioSteps strong{hyphens:auto;overflow-wrap:anywhere}
+}
+@media(max-width:700px){
+ .catalogCalc .qStudio :is(.qModes,.qAngles,.qLift) button{font-size:14px}
+ .amAssembly .amHeading small{letter-spacing:.04em}
+ .amAssembly .amHeading h2{font-size:clamp(23px,7vw,28px);text-wrap:balance}
+ .amAssembly .amStage .amRail{right:1%}
+ .catalogCalc .qLift b{font-size:18px}
+ .catalogCalc .qDescription,.legalConsent span,.permission span{line-height:1.5}
+}
+@media(max-width:360px){
+ .amAssembly .amIndex{grid-template-columns:1fr}
+ #scene[data-mode] .remote{column-gap:5px}
+}
+@media(max-width:700px){
+ #map .geoResetText{width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+ #map .geoReset{padding:0}
+}
+@media(max-width:1024px){
+ #scene[data-mode] #view canvas{touch-action:pan-y}
+}
+@media(max-width:1024px){
+ .catalogCover small>a,.catalogBenefits li a{display:inline-flex;align-items:center;min-height:44px}
+ .mobileCatalogNav a{min-width:0}
+ .mobileCatalogNav a span{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+ .mobileCatalogNav a{padding-inline:4px;gap:2px}
+}

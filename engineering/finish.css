@@ -47,3 +47,46 @@
  .fsZoom{aspect-ratio:1.45}
 }
 @media(prefers-reduced-motion:reduce){.finishStudio .fsChoices button{transition:none}}
+#home-design .fsFacade canvas{display:block;width:100%;height:100%}
+#home-design .bsOld{position:absolute;inset:0;pointer-events:none}
+#home-design .bsTabs{display:flex;gap:4px;padding:4px;border:1px solid #a4835940;border-radius:12px;background:#eee8dd;width:min(100%,560px)}
+#home-design .bsTabs button{flex:1;min-width:0;min-height:44px;font-size:clamp(12px,1.3vw,16px);font-weight:650;border-radius:9px;margin:0}
+#home-design .bsTabs button[aria-pressed=true],#home-design .bsApply{background:#103c3d;color:#fff9ed}
+#home-design .bsApply{padding:16px 21px;border-radius:10px;font-weight:650;margin:24px 0 12px;border:1px solid #a48359}
+#home-design .fsSample{grid-area:1/2/3/3}
+#home-design .finishStudio h4{font-size:clamp(17px,1.6vw,22px);margin:22px 0 12px}
+#home-design .bsGlass[hidden]{display:none}
+#home-design .bsStatus{color:#894920}
+#home-design .bsTabs button:hover,#home-design .bsApply:hover{box-shadow:0 0 0 1px #b58b51}
+@media(max-width:850px){#home-design .fsSample{grid-area:3/1}}
+@media(max-width:560px){#home-design .bsApply{width:100%}}
+#home-design .fsFacade{touch-action:pan-y pinch-zoom;cursor:grab;user-select:none}
+#home-design .fsFacade:active{cursor:grabbing}
+#home-design .bsStage{position:relative;min-width:0;align-self:center}
+#home-design .bsRail{position:absolute;inset:10% 3% 10% auto;display:flex;flex-direction:column;align-items:center;width:44px;background:#0b3536e8;border:1px solid #e6c691;border-radius:26px;box-shadow:0 4px 16px #281c1436;color:#ffdfac;padding:12px 0 6px;gap:4px;box-sizing:border-box}
+#home-design .bsRail b{font:600 12px/1.2 system-ui}
+#home-design .bsRail input{writing-mode:vertical-lr;direction:rtl;appearance:none;width:42px;min-height:0;flex:1;margin:0;padding:0;cursor:ns-resize;background:linear-gradient(to top,#ffdb98 var(--open,0%),#f7ecd05c 0) center/3px calc(100% - 25px) no-repeat;touch-action:none}
+#home-design .bsRail input::-webkit-slider-thumb{appearance:none;width:27px;height:27px;border:1px solid #ffefce;border-radius:50%;background:linear-gradient(#fff0cc,#c89e62);box-shadow:0 3px 8px #0005}
+#home-design .bsRail input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#ffdfac;border:1px solid ivory}
+#home-design .bsTools{grid-area:2/1;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:5%;align-items:center;padding:15px 5%;background:linear-gradient(115deg,#15494a,#092c2e 54%,#113d3e);border-top:1px solid #dfbd88;color:#fff9ed}
+#home-design .bsTools button{margin:0;padding:10px 4px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-size:clamp(13px,1.3vw,16px);font-weight:600;background:linear-gradient(145deg,#235252,#103637);border:1px solid #d5b57f;border-radius:11px;color:#fff6e3}
+#home-design .bsTools button svg{color:#f1ce95}
+#home-design [data-pad=down] svg{transform:rotate(180deg)}
+#home-design .bsTools button:is(:hover,:focus-visible,.bsLit){background:#285959;box-shadow:0 0 0 3px #ffd29520}
+#home-design .bsTools .bsLit svg{display:none}
+#home-design .bsLit::before{content:"";width:11px;height:11px;border-radius:2px;background:#ffdea6}
+#home-design .bsOrbit{position:relative;height:80px;display:block;margin:0;user-select:none}
+#home-design .bsArc{width:100%;height:48px;display:block}
+#home-design .bsCamera{position:absolute;top:32px;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;display:grid;place-items:center;border:1px solid #ffedc8;border-radius:50%;background:linear-gradient(140deg,#fff1ce,#d9af72);color:#103c3d;box-shadow:0 4px 9px #0004}
+#home-design .bsOrbit input{position:absolute;inset:0;width:100%;height:58px;opacity:0;cursor:ew-resize;touch-action:none;margin:0;padding:0;appearance:none}
+#home-design .bsOrbit input::-webkit-slider-thumb{appearance:none;width:40px;height:40px}
+#home-design .bsOrbit input::-moz-range-thumb{width:40px;height:40px}
+#home-design .bsOrbit:focus-within .bsCamera{outline:2px solid ivory;outline-offset:3px}
+#home-design .bsCaption{position:absolute;bottom:0;left:0;width:100%;text-align:center;white-space:nowrap;font-size:13px;font-weight:500}
+#home-design .bsCaption b{color:#f5d399;font-variant-numeric:tabular-nums}
+@media(max-width:620px){
+ #home-design .bsTools{padding:10px 2%;gap:2%;grid-template-columns:1fr 1.32fr 1fr}
+ #home-design .bsTools button{flex-direction:column;font-size:12px}
+ #home-design .bsCaption{font-size:11px}
+ #home-design .bsRail{right:1%;width:36px;padding-top:9px}
+}

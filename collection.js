@@ -65,7 +65,7 @@ function move(d,album=false){
 }
 function render(){
  stage.replaceChildren();actions.replaceChildren();links.replaceChildren();stage.classList.remove('zoom')
- $('.grBar strong').textContent=item.name+(hero?'':'　'+(frame+1)+' / '+item.urls.length)
+ $('.grBar strong').textContent=item.name+(hero?'':'　'+(frame+1)+'\u00a0/\u00a0'+item.urls.length)
  if(hero){
  const v=document.createElement('video');v.src=item.src;v.poster=item.cover;v.playsInline=true;stage.append(v);rotation=0
  const pause=add(actions,'Пауза',()=>v.paused?play(v):v.pause())

@@ -29,7 +29,7 @@ export function gallery(albums,categories,kinds,projects){
  <em>${time||urls.length+' фото'}</em><i aria-hidden="true">${film?'▷':'↗'}</i>
  <span><small>${kind}</small><strong>${name}</strong>${info?'<b>'+info+'</b>':''}</span></button>`
  }
- return `<link rel="stylesheet" href="collection.css?v=5"><div class="gr ${film?'cin':'art'}">
+ return `<link rel="stylesheet" href="collection.css?v=6"><div class="gr ${film?'cin':'art'}">
  <div class="grHero">${film?'<video playsinline muted autoplay loop poster="cinema/2.webp" src="cinema/2.mp4"></video>':'<img src="v3.1/06-1.webp" alt="Панорамная терраса в сумерках">'}
  <div><small>GLASS ROLLET　 /　 ${film?'Видеогалерея':'Фотогалерея'}</small>
  <h1>${film?'Архитектура<br>в движении':'Пространства, в которых хочется жить'}</h1>
@@ -44,6 +44,6 @@ export function gallery(albums,categories,kinds,projects){
  <div class="grGrid">${list.map(x=>card(x)).join('')}</div></div>
  <div class="grFoot grWrap"><small>Glass Rollet　 /　 Ваш проект</small><h2>Вдохновились одним из проектов?</h2><p>Подберём конструкцию, цвет и комплектацию специально для вашего пространства.</p><button class="grBtn" data-request="Обсудить проект">Обсудить проект ↗</button><a href="configurator.html">Настроить в 3D ↗</a></div>
  <dialog id="grViewer"><div class="grBar"><button data-back aria-label="Назад">←</button><strong></strong><button data-forward aria-label="Вперёд">→</button><button data-exit aria-label="Закрыть">×</button></div><div class="grStage"></div><div class="grBar grActions"></div><div class="grBar grLinks"></div></dialog>
- <script type="application/json" id="grData">${JSON.stringify(list)}</script></div><script type="module" src="collection.js"></script>`
+ <script type="application/json" id="grData">${JSON.stringify(list)}</script></div><script type="module" src="collection.js?v=2"></script>`
  }
 }

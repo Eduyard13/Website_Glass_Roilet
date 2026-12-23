@@ -92,9 +92,17 @@ body:has(#grViewer[open]){overflow:hidden}
 }
 #grViewer :is(button,a):focus-visible{outline:2px solid #fff4d9;outline-offset:2px}
 .grStage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#grViewer .grStage>*{object-fit:contain;max-height:none;max-width:none;height:100%;width:100%}
-#grViewer .grStage.zoom{display:block;overflow:auto}
-#grViewer .grStage.zoom img{width:200%;height:200%}
+#grViewer .grStage>:is(img,video){object-fit:contain;max-height:none;max-width:none;height:100%;width:100%;flex:none}
+#grViewer .grStage img{cursor:zoom-in;user-select:none;-webkit-user-drag:none}
+#grViewer .grStage.zoom{overflow:hidden;touch-action:none;cursor:grab}
+#grViewer .grStage.zoom img{transform:translate(var(--pan-x,0px),var(--pan-y,0px)) scale(2);transform-origin:center;cursor:grab}
+#grViewer .grStage.zoom.dragging img{cursor:grabbing}
+#grViewer.grFullscreen{padding:0;gap:0;background:#071e20}
+#grViewer.grFullscreen>.grBar{display:none}
+#grViewer.grFullscreen .grStage{position:relative;min-height:0;width:100%;height:100%;background:#071e20}
+#grViewer .grStage:fullscreen{background:#071e20}
+#grViewer .grStage .grFullExit{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:2;max-width:calc(100% - 24px)}
+#grViewer .grStage .grFullExit[hidden]{display:none}
 #grViewer .grActions button:has(img){padding:3px;background:#224b4c;border-color:#b49a74}
 #grViewer .grActions button[aria-pressed=true]:has(img){background:#e5c69a;border-color:#fff4d9;box-shadow:0 0 0 2px #e5c69a}
 #grViewer .grActions img{width:66px;height:46px;object-fit:cover;border-radius:5px}

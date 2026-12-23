@@ -1,37 +1,7 @@
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 for(const root of document.querySelectorAll('[data-finish-studio]')){
- const find=s=>root.querySelector(s), face=find('.fsFacade'), zoom=find('.fsZoom');
- const label=find('.fsSample strong'), buttons=[...root.querySelectorAll('[data-finish]')];
- const suffix=face.firstElementChild.alt.split(' · ')[1];
- let revision=0;
- function swap(parent,img){
-  parent.querySelectorAll('.fsFade').forEach(el=>el.remove());
-  const old=parent.querySelector('img');
-  old.replaceWith(img);
-  if(!reduced.matches){
-   const fade=old.cloneNode();
-   fade.alt='';fade.className='fsFade';parent.append(fade);
-   const transition=fade.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-out'});
-   transition.onfinish=()=>fade.remove();
-  }
- }
- if(root.closest("#home-design"))boutique(root);else
- for(const button of buttons){
-  button.onclick=async()=>{
-   const request=++revision;
-   const name=button.textContent,index=button.dataset.finish;
-   if(button.getAttribute('aria-pressed')==='true')return;
-   const img=new Image(),sample=new Image();
-   img.alt=name+' · '+suffix;sample.alt='';
-   img.src='engineering/finish/'+root.dataset.finishStudio+index+'.webp';
-   sample.src=button.querySelector('img').src;
-   try{await Promise.all([img.decode(),sample.decode()])}
-   catch{if(request===revision)find('.fsNote').textContent='Не удалось загрузить образец. Повторите выбор. На экране оттенок может отличаться от реального образца.';return}
-   if(request!==revision)return;
-   for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
-   label.textContent=name;swap(face,img);swap(zoom,sample);
-  };
- }
+ const find=s=>root.querySelector(s), zoom=find('.fsZoom'), label=find('.fsSample strong');
+ boutique(root);
  const dialog=document.createElement('dialog');
  dialog.className='fsModal';dialog.setAttribute('aria-label','Покрытие алюминия');
  dialog.innerHTML='<form method="dialog"><strong></strong><button aria-label="Закрыть">×</button></form><img alt="">';
@@ -51,10 +21,11 @@ for(const root of document.querySelectorAll('[data-finish-studio]')){
 }
 function boutique(root){
  const q=s=>root.querySelector(s), face=q('.fsFacade'), zoom=q('.fsZoom'), note=q('.fsNote');
+ const initialKind=root.dataset.finishStudio==='wall'?1:0;
  const colors=['#f3f1e9','#d6c1a6','#747d80','#865638','#c6cbcd'];
  const names=['Прозрачный','Бронзовый','Серый'];
  const buttons=[...root.querySelectorAll('[data-finish]')];
- const choices=(key,items)=>'<div class="bsTabs" role="group" aria-label="'+(key==='kind'?'Тип рольставней':'Оттенок полотна')+'">'+items.map((s,i)=>'<button type="button" data-'+key+'="'+i+'" aria-pressed="'+(i===0)+'">'+s+'</button>').join('')+'</div>';
+ const choices=(key,items)=>'<div class="bsTabs" role="group" aria-label="'+(key==='kind'?'Тип рольставней':'Оттенок полотна')+'">'+items.map((s,i)=>'<button type="button" data-'+key+'="'+i+'" aria-pressed="'+(i===(key==='kind'?initialKind:0))+'">'+s+'</button>').join('')+'</div>';
  q('h3').textContent='Архитектура в вашем цвете';
  q('p').textContent='Выберите рольставни и примерьте отделку к витрине бутика.';
  q('.fsViews').insertAdjacentHTML('beforebegin',choices('kind',['Прозрачные','Классические']));
@@ -77,7 +48,8 @@ function boutique(root){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  canvas.width=1440;canvas.height=960;canvas.setAttribute('role','img');
  const angle={value:0},lift={value:0},status=q('.bsStatus');
- let wanted=[0,3,0],kind=0,shade=0,index=3,base,room,revision=0;
+ let wanted=[initialKind,3,0],kind=initialKind,shade=0,index=3,base,room,revision=0;
+ q('.bsGlass').hidden=!!initialKind;
  const cache=new Map();
  function asset(key){
   if(!cache.has(key))cache.set(key,new Promise((resolve,reject)=>{
@@ -224,21 +196,33 @@ function boutique(root){
  root.querySelectorAll('[data-kind],[data-shade],[data-finish]').forEach(b=>b.onclick=()=>select(+(b.dataset.kind??wanted[0]),+(b.dataset.finish??wanted[1]),+(b.dataset.shade??wanted[2])));
  q('.bsApply').onclick=()=>{
   const key=kind?'metal':'glass';
-  document.getElementById('home-calc-tab-'+key).click();
-  const panel=document.getElementById('home-calc-panel-'+key);
-  function set(field,value){
-   const el=panel.querySelector('[data-calc-field="'+field+'"]');
-   el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));
+  const homeTab=document.getElementById('home-calc-tab-'+key);
+  const panel=homeTab?document.getElementById('home-calc-panel-'+key):document.getElementById('catalog-calculator');
+  const figure=panel?.querySelector('[data-calc-figure]')?.dataset.calcFigure;
+  const finish=panel?.querySelector('[data-calc-field="finish"]'), tint=panel?.querySelector('[data-calc-field="tint"]');
+  const metal=['white','beige','grey','brown','silver'][index];
+  const russian=['Белый','Бежевый','Серый','Коричневый','Серебристый'][index];
+  const option=(el,values)=>values.find(v=>el&&[...el.options].some(o=>o.value===v));
+  const value=option(finish,[metal,russian]), tone=option(tint,[names[shade]]);
+  // Keep the visitor in the current category whenever the chosen material is supported.
+  if(panel&&value&&(kind?figure!=='glass':figure==='glass'&&tone)){
+   homeTab?.click();
+   finish.value=value;finish.dispatchEvent(new Event('change',{bubbles:true}));
+   if(!kind){tint.value=tone;tint.dispatchEvent(new Event('change',{bubbles:true}))}
+   panel.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+  }else{
+   // A category-specific calculator may not offer this type/colour. Open the
+   // appropriate calculator, preserving the selected finish rather than dropping it.
+   const params=new URLSearchParams({fromHome:'1',finish:kind?metal:russian});
+   if(!kind)params.set('tint',names[shade]);
+   location.href=(kind?'standard':'shutters')+'.html?'+params+'#catalog-calculator';
   }
-  set('finish',kind?['white','beige','grey','brown','silver'][index]:['Белый','Бежевый','Серый','Коричневый','Серебристый'][index]);
-  if(!kind)set('tint',names[shade]);
-  panel.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
  };
  const near=new IntersectionObserver(entries=>{
   if(!entries.some(e=>e.isIntersecting))return;
   near.disconnect();
   for(const key of ['wall3','clear3','boutique',...buttons.map((_,i)=>'macro'+i)])asset(key).catch(()=>{});
-  if(!revision)select(0,3,0);
+  if(!revision)select(initialKind,3,0);
  },{rootMargin:'800px'});
  q('.bsApply').disabled=true;
  root.querySelectorAll('[data-pad],.bsOrbit input,.bsRail input').forEach(el=>el.disabled=true);

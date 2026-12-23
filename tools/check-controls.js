@@ -10,7 +10,7 @@ export function checkControls(page){
  const setup=app.slice(start,app.indexOf('\n});',start)+4);
  const fixture='dist/check-controls.html';
  try{
- writeFileSync(fixture,`<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="engineering/controls.css"><main>${guide}</main>
+ writeFileSync(fixture,`<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="engineering/controls.css"><link rel="stylesheet" href="engineering/play.css"><link rel="stylesheet" media="(max-width:1024px)" href="mobile-touch.css"><main>${guide}</main>
  <script>
  const all=q=>[...document.querySelectorAll(q)];
  ${setup}
@@ -28,8 +28,9 @@ export function checkControls(page){
   if(innerWidth>980 && cards.some(c=>c.offsetHeight!==cards[0].offsetHeight))return;
  }
  for(const demo of all('.ciDemo')){
+  if(demo.querySelector('span').textContent||getComputedStyle(demo.querySelector('span')).fontSize!=='0px')return;
   demo.click();
-  if(!demo.getAttribute('aria-label').startsWith('Остановить'))return;
+  if(!demo.getAttribute('aria-label').startsWith('Остановить')||getComputedStyle(demo.querySelector('span')).display!=='none')return;
   demo.click();
   if(!demo.getAttribute('aria-label').startsWith('Показать'))return;
  }

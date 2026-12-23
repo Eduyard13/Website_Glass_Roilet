@@ -502,7 +502,7 @@ all("[data-catalog-education]").forEach(section=>{
   const {video,button}=active;
   active=null;
   video.pause();video.remove();video.removeAttribute('src');video.load();
-  button.querySelector('span').textContent='▶　В движении';
+  button.querySelector('span').textContent='';
   button.setAttribute('aria-label',button.dataset.playLabel);
  }
  function playDemo(button){
@@ -515,13 +515,13 @@ all("[data-catalog-education]").forEach(section=>{
   video.onended=()=>{if(current===active)stopDemo()};
   const fail=()=>{
    if(current!==active)return;
-   stopDemo();label.textContent='↻ Повторить';
+   stopDemo();button.setAttribute('aria-label','Повторить — '+button.querySelector('img').alt);
   };
   video.onerror=fail;
   video.onplaying=()=>{if(current===active&&!video.isConnected)button.insertBefore(video,label)};
   button.insertBefore(video,label);
   video.src=button.dataset.demo;
-  label.textContent='Ⅱ　Остановить';
+  label.textContent='';
   button.setAttribute('aria-label','Остановить — '+button.querySelector('img').alt);
   video.play().catch(fail);
  }

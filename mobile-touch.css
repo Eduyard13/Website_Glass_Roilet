@@ -2,7 +2,7 @@
 @media (max-width:1024px){
  body>header #menu,body .social button,#map .geoReset,.amAssembly .amExpand,
  .showroomFilters button,.catalogBenefitRequest,.catalogCalc .qStudio :is(.qModes,.qAngles,.qLift) button,
- .catalogCalc .qLift input,.showroom .homeShowcaseTabs .bsTabs button,
+ .catalogCalc .qLift input,.finishStudio .bsTabs button,
  .amAssembly :is(.amControls,.amIndex) button,.gift .ribbon button.lightControl{
   min-width:44px;min-height:44px
  }
@@ -15,10 +15,10 @@
  body summary>i{flex-shrink:0;min-width:1em;text-align:center}
  #signature :is(.credits,.legalIdentity) small,#signature dt,.catalogProductBody .catalogProductIndex,
  .catalogPriceScroll th,body .showroomEyebrow,.homeStudioSteps a small,.amAssembly .amHeading small,
- .showroomStudioHints span,.qWait small,.siPlay>span,.geoLegend{font-size:12px}
+ .showroomStudioHints span,.qWait small,.geoLegend{font-size:12px}
  .amAssembly .amMarks button::after{content:"";position:absolute;inset:50% auto auto 50%;width:min(44px,17cqw);height:44px;transform:translate(-50%,-50%);border-radius:50%}
  .amAssembly .amRail input{width:min(44px,15cqw)}
- #home-design .bsRail{width:46px}
+ :is(#home-design,#catalog-education) .bsRail{width:46px}
  #scene[data-mode] :is(#tools,.camera) button{min-width:44px;min-height:44px}
 }
 @media(min-width:701px) and (max-width:900px){

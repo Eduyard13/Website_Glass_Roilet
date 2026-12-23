@@ -41,7 +41,7 @@ export function partView(key){
  if(key==='motor'||key==='spring'){
  const manual=key==='spring';
  const alt=manual?'Пружина внутри вала и ручка на нижней планке рольставни':'Трубчатый электропривод внутри вала рольставни в разрезе';
- return `<button type="button" class="grPart" aria-haspopup="dialog" aria-label="Показать работу — ${title}" data-large="engineering/${key}-hd.webp" data-motor="engineering/${key}.mp4"><img src="engineering/${key}.webp" width="1280" height="720" loading="lazy" decoding="async" alt="${alt}"><span>▶　В движении</span></button>
+ return `<button type="button" class="grPart" aria-haspopup="dialog" aria-label="Показать работу — ${title}" data-large="engineering/${key}-hd.webp" data-motor="engineering/${key}.mp4"><img src="engineering/${key}.webp" width="1280" height="720" loading="lazy" decoding="async" alt="${alt}"><span aria-hidden="true"></span></button>
  <template><dialog class="grDetail motorDetail${manual?' springDetail':''}" aria-label="${title}"><div class="grBar"><strong>${title}</strong><button type="button" aria-label="Закрыть разрез">×</button></div>
  <div class="grScene"><svg viewBox="0 0 1200 675" aria-hidden="true">${labels.map(marker).join('')}</svg></div>
  <button type="button" class="motorToggle">▶　Показать движение</button>

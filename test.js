@@ -46,8 +46,10 @@ let playPages=0,playCards=0;
 for(const file of pages){
  const html=read('dist/'+file);
  const cards=[...html.matchAll(/<button[^>]*(?:data-profile-film=|data-demo=|data-motor=|class="siPlay"|class="saView")[^>]*>/g)];
- if(cards.length){playPages++;playCards+=cards.length;assert(html.includes('engineering/play.css?v=1'),file);}
- else assert(!html.includes('engineering/play.css?v=1'),file);
+ if(cards.length){playPages++;playCards+=cards.length;assert(html.includes('engineering/play.css?v=2'),file);}
+ else assert(!html.includes('engineering/play.css?v=2'),file);
+ if(html.includes('data-finish-studio=')){assert(html.includes('Архитектура в вашем цвете')&&html.includes('engineering/finish.css?v=4')&&html.includes('engineering/finish.js?v=3'),file);assert(!html.includes('Палитра, которая работает с архитектурой'),file);}
+ for(const demo of html.matchAll(/<button[^>]*class="ciDemo"[^>]*>.*?<\/button>/gs))assert(demo[0].includes('<span aria-hidden="true"></span>'),file);
 }
 console.log('Play controls shared across '+playPages+' pages, '+playCards+' animated cards');
 
@@ -193,7 +195,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=52"));
+assert(read("dist/index.html").includes("app.js?v=53"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -323,7 +325,7 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   const calc = html.match(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs);
   assert.equal(calc?.length, 1, route);
   assert.equal(calc[0].split('data-mode-index="').length,5,route);
-  assert(html.includes('engineering/quote.css')&&html.includes('app.js?v=52'),route);
+  assert(html.includes('engineering/quote.css')&&html.includes('app.js?v=53'),route);
   assert(calc[0].includes('class="qWait"')&&calc[0].includes('data-diagram-frame')&&calc[0].includes('data-lift'),route);
   assert.equal(html.slice(html.indexOf(block)+block.length, html.indexOf(calc[0])).trim(),"",route+" calculator right after follow-up");
   assert(calc[0].includes(`data-catalog-calculator="${route}"`),route);
@@ -374,7 +376,7 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   assert.equal(studio.split('data-finish="').length,6,route);
   const kind=['shutters','terrace','veranda','gazebo','cafe'].includes(route)?'clear':'wall';
   assert(studio.includes('data-finish-studio="'+kind+'"'),route);
-  for(const name of ['ral','print',...[0,1,2,3,4].flatMap(i=>[kind+i,'macro'+i])])
+  for(const name of ['ral','print','boutique',...[0,1,2,3,4].flatMap(i=>['wall'+i,'clear'+i,'macro'+i])])
     assert(fs.statSync('dist/engineering/finish/'+name+'.webp').size>1000,name);
   if(route==='standard'){
     for(const key of ['spring','belt','crank','switch','remote']){

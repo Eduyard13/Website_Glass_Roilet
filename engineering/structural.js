@@ -8,19 +8,20 @@ function stop(retry=false){
  video.remove();
  video.removeAttribute('src');
  video.load();
- button.querySelector('span').textContent=retry?'↻　Повторить':'▶　Принцип работы';
- button.setAttribute('aria-label',label);
+ button.querySelector('span').textContent='';
+ button.setAttribute('aria-label',retry?label.replace('Принцип работы','Повторить'):label);
 }
 const observer=new IntersectionObserver(entries=>{
  if(entries.some(entry=>entry.target===current?.button&&!entry.isIntersecting))stop();
 });
 for(const button of buttons){
+ button.dataset.playLabel=button.getAttribute('aria-label');
  observer.observe(button);
  button.addEventListener('click',()=>{
   if(current?.button===button)return stop();
   stop();
   const video=document.createElement('video');
-  const label=button.getAttribute('aria-label');
+  const label=button.dataset.playLabel;
   const session=current={button,video,label};
   const badge=button.querySelector('span');
   const fail=()=>{if(current===session)stop(true)};
@@ -33,7 +34,7 @@ for(const button of buttons){
   video.onerror=fail;
   button.insertBefore(video,badge);
   video.src=button.dataset.film;
-  badge.textContent='Ⅱ　Остановить';
+  badge.textContent='';
   button.setAttribute('aria-label',label.replace('Принцип работы','Остановить'));
   video.play().catch(fail);
  });

@@ -40,7 +40,7 @@ function controlCard([key,title,benefit,copy],i){
  return `<div class="ciCard">
  <button type="button" class="ciDemo" data-demo="${file}.mp4?v=2" aria-label="Показать в движении — ${title}">
  <img src="${file}.webp?v=2" srcset="${file}-sm.webp?v=2 800w, ${file}.webp?v=2 1440w" sizes="(max-width:980px) 90vw, ${i<3?'33vw':'50vw'}" width="1440" height="1080" loading="lazy" decoding="async" alt="${title}">
- <span>▶　В движении</span></button>
+ <span aria-hidden="true"></span></button>
  <div class="ciCopy"><small>0${i+1}　/　${i<3?'МЕХАНИКА':'АВТОМАТИКА'}</small><h5>${title}</h5><strong>${benefit}</strong><p>${copy}</p></div></div>`;
 }
 function controlGuide(id){
@@ -72,10 +72,9 @@ export function renderMountCards(clear=false,{catalog=false}={}){
 }
 const tabs=[['colour','Палитра'],['drive','Управление'],['mount','Монтаж'],['docs','Документы'],['delivery','Доставка и оплата']];
 export function finishStudio(transparent){
- const intro=transparent?'Выберите цвет алюминиевых направляющих и короба. Для прозрачного полотна отдельно доступны согласованные оттенки: бесцветный, бронзовый и серый.':'Пять базовых отделок алюминиевого полотна и профилей. Подберите оттенок в тон фасада, оконных рам или интерьера.';
  return `<div class="finishStudio" data-finish-studio="${transparent?'clear':'wall'}">
  <div class="fsLabel">GLASS ROLLET　/　MATERIAL STUDIO</div>
- <h3>Палитра, которая работает с архитектурой</h3><p>${intro}</p>
+ <h3>Архитектура в вашем цвете</h3><p>Выберите рольставни и примерьте отделку к витрине бутика.</p>
  <div class="fsViews">
   <div class="fsFacade"><img src="engineering/finish/${transparent?'clear':'wall'}3.webp" alt="Коричневый · ${transparent?'профили прозрачной рольставни':'рольставня на фасаде'}" width="1440" height="960" loading="lazy"></div>
   <div class="fsSample"><div aria-live="polite"><small>Отделка алюминия</small><strong>Коричневый</strong></div>

@@ -101,7 +101,7 @@ function structuralCard([key,file,category,title,benefit,copy,use,alt],mixed=fal
  return ` <article class="siCard${mixed?' siMixed':''}" data-passport-profile="${key}">
  <button type="button" class="siPlay" data-film="engineering/si-${file}.mp4" aria-label="Принцип работы — ${title}">
  <img src="engineering/si-${file}.webp" srcset="engineering/si-${file}-sm.webp 960w, engineering/si-${file}.webp 2560w" sizes="${mixed?'(max-width:760px) 90vw, (max-width:1500px) 30vw, 660px':'(max-width:740px) 90vw, (max-width:1500px) 44vw, 660px'}" width="2560" height="1440" loading="lazy" decoding="async" alt="${alt}">
- <span>▶　Принцип работы</span></button>
+ <span aria-hidden="true"></span></button>
  <small>${category}</small><h4>${title}</h4><strong>${benefit}</strong>
  <p>${copy}</p><div class="siUse"><small>Применение</small><p>${use}</p></div>
  </article>`;

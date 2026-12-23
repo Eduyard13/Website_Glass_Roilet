@@ -50,7 +50,9 @@ body:has(.amFull[open]){overflow:hidden}
 .amStage[data-detail="4"]::after{content:"Алюминиевый профиль";top:74%}
 .amStage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .amStage .amRail{position:absolute;right:2%;top:6%;height:88%;display:flex;flex-direction:column;align-items:center;background:#fffcf1e8;border:1px solid #b69a76;border-radius:26px;box-shadow:0 3px 14px #49301518;padding:6px 0;z-index:2}
-.amAssembly .amRail span{color:#103c3d;font:600 16px/1.2 sans-serif}
+.amAssembly .amRail span{display:grid;place-items:center;flex:0 0 22px;width:100%;margin:0;padding:0;font-size:0;line-height:0}
+.amAssembly .amRail span::before{content:"";grid-area:1/1;width:16px;height:18px;background:#103c3d;clip-path:polygon(50% 0,95% 40%,59% 40%,59% 100%,41% 100%,41% 40%,5% 40%)}
+.amAssembly .amRail span:last-child::before{transform:rotate(180deg)}
 .amAssembly .amRail input{writing-mode:vertical-lr;direction:rtl;appearance:none;flex:1;min-height:0;width:clamp(32px,4cqw,44px);margin:2px 0;border:0;border-radius:5px;padding:0;cursor:ns-resize;touch-action:none;background:linear-gradient(to top,#103c3d var(--level,0%),#bca588 var(--level,0%)) center/4px 100% no-repeat}
 .amRail input::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid #e1be87;background:#103c3d;box-shadow:0 2px 6px #103c3d44}
 .amRail input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:2px solid #e1be87;background:#103c3d}

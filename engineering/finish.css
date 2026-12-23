@@ -65,11 +65,11 @@
 #home-design .bsStage{position:relative;min-width:0;align-self:center}
 #home-design .bsRail{position:absolute;inset:10% 3% 10% auto;display:flex;flex-direction:column;align-items:center;width:44px;background:#0b3536e8;border:1px solid #e6c691;border-radius:26px;box-shadow:0 4px 16px #281c1436;color:#ffdfac;padding:12px 0 6px;gap:4px;box-sizing:border-box}
 #home-design .bsRail b{font:600 12px/1.2 system-ui}
-#home-design .bsRail input{writing-mode:vertical-lr;direction:rtl;appearance:none;width:42px;min-height:0;flex:1;margin:0;padding:0;cursor:ns-resize;background:linear-gradient(to top,#ffdb98 var(--open,0%),#f7ecd05c 0) center/3px calc(100% - 25px) no-repeat;touch-action:none}
+#home-design .bsRail input{writing-mode:vertical-lr;direction:rtl;appearance:none;width:100%;min-width:0;border:0;outline:none;box-shadow:none;min-height:0;flex:1;margin:0;padding:0;cursor:ns-resize;background:linear-gradient(to top,#ffdb98 var(--open,0%),#f7ecd05c 0) center/3px calc(100% - 25px) no-repeat;touch-action:none}
 #home-design .bsRail input::-webkit-slider-thumb{appearance:none;width:27px;height:27px;border:1px solid #ffefce;border-radius:50%;background:linear-gradient(#fff0cc,#c89e62);box-shadow:0 3px 8px #0005}
 #home-design .bsRail input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#ffdfac;border:1px solid ivory}
 #home-design .bsTools{grid-area:2/1;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:5%;align-items:center;padding:15px 5%;background:linear-gradient(115deg,#15494a,#092c2e 54%,#113d3e);border-top:1px solid #dfbd88;color:#fff9ed}
-#home-design .bsTools button{margin:0;padding:10px 4px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-size:clamp(13px,1.3vw,16px);font-weight:600;background:linear-gradient(145deg,#235252,#103637);border:1px solid #d5b57f;border-radius:11px;color:#fff6e3}
+#home-design .bsTools button{margin:0;padding:10px 4px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-size:clamp(16px,1.5vw,19px);font-weight:600;background:linear-gradient(145deg,#235252,#103637);border:1px solid #d5b57f;border-radius:11px;color:#fff6e3}
 #home-design .bsTools button svg{color:#f1ce95}
 #home-design [data-pad=down] svg{transform:rotate(180deg)}
 #home-design .bsTools button:is(:hover,:focus-visible,.bsLit){background:#285959;box-shadow:0 0 0 3px #ffd29520}
@@ -82,11 +82,18 @@
 #home-design .bsOrbit input::-webkit-slider-thumb{appearance:none;width:40px;height:40px}
 #home-design .bsOrbit input::-moz-range-thumb{width:40px;height:40px}
 #home-design .bsOrbit:focus-within .bsCamera{outline:2px solid ivory;outline-offset:3px}
-#home-design .bsCaption{position:absolute;bottom:0;left:0;width:100%;text-align:center;white-space:nowrap;font-size:13px;font-weight:500}
+#home-design .bsCaption{position:absolute;bottom:0;left:0;width:100%;text-align:center;white-space:nowrap;font-size:17px;font-weight:600}
 #home-design .bsCaption b{color:#f5d399;font-variant-numeric:tabular-nums}
 @media(max-width:620px){
  #home-design .bsTools{padding:10px 2%;gap:2%;grid-template-columns:1fr 1.32fr 1fr}
- #home-design .bsTools button{flex-direction:column;font-size:12px}
- #home-design .bsCaption{font-size:11px}
+ #home-design .bsTools button{flex-direction:column;font-size:clamp(13px,3.8vw,16px)}
+ #home-design .bsCaption{font-size:clamp(12px,3.6vw,15px)}
  #home-design .bsRail{right:1%;width:36px;padding-top:9px}
 }
+
+#home-design .bsRail:focus-within{box-shadow:inset 0 0 0 2px #f5d399,0 4px 16px #281c1436}
+#home-design .bsTools button>span,#home-design .bsTools .bsCaption,#home-design .bsTools .bsCaption b{color:#f5d399;line-height:1.2}
+#home-design .bsTools button>span,#home-design .bsTools .bsCaption b{font-size:inherit}
+
+#home-design .bsTools button>span,#home-design .bsTools .bsCaption b{margin:0;padding:0;min-width:0;text-align:center;letter-spacing:normal}
+#home-design .bsTools .bsCaption b{font-size:1.2em}

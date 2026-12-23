@@ -137,7 +137,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=69')&&svc.includes('app.js?v=46'));
+assert(svc.includes('style.css?v=70')&&svc.includes('app.js?v=46'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -295,7 +295,7 @@ const followupHeadings = new Set(), followupDescriptions = new Set();
 for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo", "business", "cafe", "manual", "equipment"]) {
   const html = read(`dist/${route}.html`);
   const {title, intro} = catalogCopy[route] || source.pages.find(x => x.id === route);
-  assert(html.includes(`<h1>${title}</h1><p>${intro}</p>`), route);
+  assert(html.replace(/<h1>([\s\S]*?)<\/h1>/,(_,heading)=>`<h1>${heading.replaceAll("&nbsp;"," ").replace(/<span class="mastheadPhrase">|<\/span>/g,"")}</h1>`).includes(`<h1>${title}</h1><p>${intro}</p>`), route);
   assert.match(html, /class="catalogBackdrop" aria-hidden="true"><img src="[^"]+"/, route + " full-bleed catalogue photo");
   const benefits = html.split('class="catalogBenefits">')[1].split("</ul>")[0];
   assert.equal(benefits.match(/<li>/g).length, 5, route);

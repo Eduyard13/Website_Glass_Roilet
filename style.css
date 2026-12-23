@@ -3732,3 +3732,42 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 .showroomSearchEnd{margin:20px 0 0;max-width:980px}
 .showroomSearchEnd a{font-weight:650;color:#10383b;text-underline-offset:3px}
 @media(max-width:760px){#home-hero .showroomHeroInner h1{font-size:clamp(30px,7.8vw,42px);line-height:1.1}.showroomSearchGrid{grid-template-columns:1fr;gap:12px}}
+
+
+/* Glass Rollet: approved homepage typography, restricted to page mastheads. */
+main h1:not(#home-hero h1),
+main #scene[data-mode="full"] h1 {
+  font-family: Manrope, Arial, sans-serif;
+  font-weight: 650;
+  font-size: clamp(34px,4.14vw,64px);
+  line-height: 1.07;
+  letter-spacing: -.043em;
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+main h1 .mastheadPhrase {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  vertical-align: baseline;
+  text-wrap: balance;
+}
+main .grHero h1:not(#home-hero h1) {
+  max-width: min(100%,22ch);
+}
+main .panorama h1:not(#home-hero h1) {
+  max-width: min(100%,22ch,62vw);
+}
+@media (max-width:760px) {
+  main h1:not(#home-hero h1),
+  main #scene[data-mode="full"] h1 {
+    font-size: clamp(30px,7.8vw,42px);
+    line-height: 1.1;
+  }
+  main .grHero h1:not(#home-hero h1),
+  main .panorama h1:not(#home-hero h1) { max-width: 100%; }
+}

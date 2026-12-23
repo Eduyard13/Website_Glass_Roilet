@@ -20,13 +20,15 @@ for (const x of source){
  for(const [i,c] of x.cards.entries()){
   if(c.id!==x.slug+'-'+(i+1)||seen.has(c.id)||!c.title||!c.specs||!Object.keys(c.specs).length||!(c.price===null||(Number.isSafeInteger(c.price)&&c.price>0)))throw Error('Invalid card '+c.id);
   if(c.glassPrice!=null&&(!Number.isSafeInteger(c.glassPrice)||c.glassPrice<=0))throw Error('Invalid approved Glass Rollet price: '+c.id);
+  if(c.price!=null&&(!Number.isSafeInteger(c.cardPreviewPrice)||c.cardPreviewPrice<=0))throw Error('Invalid card preview price: '+c.id);
   if(!fs.existsSync('assets/catalog/'+c.id+'.webp'))throw Error('Missing product illustration: '+c.id);
   seen.add(c.id);
  }
 }
 if(bySlug.size!==Object.keys(catalogRoutes).length)throw Error('Incomplete catalog categories');
 const rub=new Intl.NumberFormat('ru-RU');
-const displayAmount=c=>c.glassPrice??((referencePreview||pagesPreview)?c.price:null);
+// Card-only preview pricing is independent of the source amounts used by calculators.
+const displayAmount=c=>c.glassPrice??(pagesPreview?c.cardPreviewPrice:referencePreview?c.price:null);
 const price=c=>{
  const amount=displayAmount(c);
  return amount==null?'<strong>По запросу</strong><small>Индивидуальный расчёт</small>':'<strong>'+rub.format(amount)+' ₽</strong>'+(c.glassPrice!=null?'<small>Для указанной комплектации</small>':referencePreview?'<small>Ориентир конкурента</small>':'');

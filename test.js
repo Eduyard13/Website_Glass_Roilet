@@ -223,7 +223,8 @@ for(const [slug,route] of Object.entries(catalogRoutes)){
   assert(product.includes('class="catalogProductRequest" aria-label="Запросить расчёт: '),c.id);
   assert(product.includes('data-request="Расчёт комплектации&#10;'),c.id);
 
-  const amount=c.glassPrice??((referencePreview||pagesPreview)?c.price:null);
+  assert([100,200].includes(c.price-c.cardPreviewPrice),c.id+' card-only price reduction');
+  const amount=c.glassPrice??(pagesPreview?c.cardPreviewPrice:referencePreview?c.price:null);
   assert.equal(product.includes(' ₽'),amount!=null,c.id);
   if(amount!=null) assert(product.includes(new Intl.NumberFormat('ru-RU').format(amount)+' ₽'),c.id);
   const meta=await sharp('dist/images/catalog/'+c.id+'.webp').metadata();

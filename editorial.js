@@ -222,13 +222,13 @@ const banner = (x,detail) => `<div class="ribbon" data-banner="${x.id}" data-sea
 <small>${!detail&&x.id==="new-year"?"НОВОГОДНЯЯ АКЦИЯ":x.label}</small><strong>${!detail&&x.id==="new-year"?'<span class="holidayDiscountLabel">Скидка</span> <span class="holidayDiscountValue">30%</span>':x.title}</strong>
 ${detail?anchor("offers","Все акции ↗"):anchor(x.id,x.id==="new-year"?"Посмотреть условия акции ↗":"Условия акции ↗")+'<a class="otherOffers" href="offers.html" '+(live.length<2?'hidden':'')+'>Все акции ↗</a>'}
 ${x.season==="new-year"?'<span class="festiveSky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>':""}</div>`;
-const promo = x=>`<form class="gift" data-detail="${x?.id||''}">
+const promo = x=>`<form class="gift" data-lead method="post" action="https://glass-rollet.ru/api/request.php" data-detail="${x?.id||''}">
 ${x?banner(x,true):published.map(item=>banner(item,false)).join("")+`<div data-banner="" ${selected?"hidden":""}><small>Индивидуальный расчёт</small><strong>Узнайте стоимость вашего проекта</strong><a href="catalog.html">Выбрать рольставни ↗</a></div>`}
 <label>${x?"ФИО":"Имя"}<input name="name" autocomplete="name" required maxlength="100" placeholder="${x?"Как к вам обращаться":"Введите ваше имя"}"></label>
 <label>${x?"Телефон":"Номер телефона"}<input type="tel" autocomplete="tel" name="tel" required maxlength="25" placeholder="+7 (___) ___-__-__"></label>
 <button>${x?"Оставить заявку ↗︎":published.map(item=>`<span data-banner="${item.id}"${item.id==="new-year"?' style="color:inherit"':""} ${item!==selected?"hidden":""}>${item.id==="new-year"?"Заказать со скидкой ↗":"Оставить заявку ↗︎"}</span>`).join("")+`<span data-banner="" ${selected?"hidden":""}>Оставить заявку ↗︎</span>`}</button>
 <label class="permission"><input type="checkbox" required>${consentLabel}</label>
-${x?"<span>Откроется почта. Отправьте готовое письмо.</span>":'<span aria-hidden="true"></span>'}</form>`;
+${x?"<span>Заявка поступит напрямую специалисту.</span>":'<span aria-hidden="true"></span>'}</form>`;
 export const extraCatalog = () =>
   cards(home, "Для дома") +
   cards(business, "Для бизнеса") +
@@ -273,7 +273,7 @@ export function publish({ page, card, p, faq, facts, cta, measure, diagram }) {
     }
     const detail =
       id === "reviews"
-        ? '<a class="btn" href="mailto:vdomrol@yandex.ru?subject=Отзыв">Написать отзыв</a>'
+        ? '<a class="btn" href="mailto:info@glass-rollet.ru?subject=Отзыв">Написать отзыв</a>'
         : '<button data-request="' + x.title + '">Связаться с нами</button>';
     const more = related(id);
     const examples = {

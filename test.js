@@ -136,7 +136,7 @@ const companyMenu=["company.html#about","company.html#production","company.html#
 for(const file of pages){
  const html=read("dist/"+file);
  assert.equal((html.match(/id="grConcierge"/g)||[]).length,1,file);
- assert(html.includes('aria-controls="grConsult"')&&html.includes('<form data-concierge>'),file);
+ assert(html.includes('aria-controls="grConsult"')&&html.includes('<form data-concierge data-lead method="post" action="https://glass-rollet.ru/api/request.php">'),file);
  const menu=html.split('menu-company">')[1].split('</details>')[0];
  assert.deepEqual([...menu.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),companyMenu,file);
  assert(!/href="(?:production|warranty|reviews)\.html"/.test(html),file);
@@ -144,9 +144,25 @@ for(const file of pages){
  assert(html.includes("772603659249")&&html.includes("322774600268892"),file);
  assert(html.includes('class="legalIdentity"')&&html.includes('<dt>ИНН</dt><dd>772603659249</dd>')&&html.includes('<dt>ОГРНИП</dt><dd>322774600268892</dd>'),file);
 }
+// Every request entry point shares the production-only JSON submission handler.
+let forms=0;
+for(const file of pages){
+ const h=read("dist/"+file);
+ const matches=[...h.matchAll(/<form[^>]*data-lead[^>]*>([\s\S]*?)<\/form>/g)];
+ forms+=matches.length;
+ assert(matches.length>=2,file);
+ for(const form of matches){
+  assert(form[0].includes('method="post" action="https://glass-rollet.ru/api/request.php"'),file);
+  for(const field of ['name="name"','name="tel"','type="checkbox" required'])assert(form[0].includes(field),file+field);
+ }
+ assert(h.includes('mailto:info@glass-rollet.ru')&&!h.includes('vdomrol@yandex.ru'),file);
+}
+assert.equal(forms,123);
+assert(read("dist/contacts.html").includes('Номер телефона')||read("dist/contacts.html").includes('Телефон'));
+assert(read("dist/app.js").includes('api/request.php')&&!read("dist/app.js").includes('vdomrol@yandex.ru'));
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=71')&&svc.includes('app.js?v=46'));
+assert(svc.includes('style.css?v=71')&&svc.includes('app.js?v=47'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -202,7 +218,7 @@ for (const file of ["oak.webp", "lawn.webp", "swatch.webp"])
   await sharp("dist/v3.1/" + file)
     .resize(32)
     .toBuffer();
-assert(read("dist/index.html").includes("app.js?v=53"));
+assert(read("dist/index.html").includes("app.js?v=54"));
 console.log("Decoded four GLBs, verified geometry and local maps");
 for(const file of ['index','standard','shutters','company']){
  const text=read('dist/'+file+'.html').replace(/<[^>]+>/g,' ')
@@ -332,7 +348,7 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   const calc = html.match(/<section class="catalogCalc"[^>]*>.*?<\/section>/gs);
   assert.equal(calc?.length, 1, route);
   assert.equal(calc[0].split('data-mode-index="').length,5,route);
-  assert(html.includes('engineering/quote.css')&&html.includes('app.js?v=53'),route);
+  assert(html.includes('engineering/quote.css')&&html.includes('app.js?v=54'),route);
   assert(calc[0].includes('class="qWait"')&&calc[0].includes('data-diagram-frame')&&calc[0].includes('data-lift'),route);
   assert.equal(html.slice(html.indexOf(block)+block.length, html.indexOf(calc[0])).trim(),"",route+" calculator right after follow-up");
   assert(calc[0].includes(`data-catalog-calculator="${route}"`),route);

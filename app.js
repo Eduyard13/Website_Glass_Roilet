@@ -207,34 +207,54 @@ function ask(text) {
   request.querySelector("h2").textContent = text.split("\n")[0];
   request.showModal();
 }
-all("form:not(.gift)").forEach(
-  (f) =>
-    (f.onsubmit = (e) => {
-      e.preventDefault();
-      const compact=f.hasAttribute("data-concierge");
-      const [name, tel, city] = [...f.querySelectorAll("input:not([type=checkbox])")].map((i) =>
-        i.value.trim(),
-      );
-      if (!name || (!compact && !city) || /[^+0-9 ()-]/.test(tel) || tel.replace(/\D/g, "").length < 7) {
-        show(compact?"Проверьте имя и телефон.":"Проверьте имя, телефон и населённый пункт.");
-        return;
-      }
-      const text =
-        (compact ? "Консультация по проекту" : f.closest("dialog") ? subject : "Обратный звонок") +
-        "\n" +
-        [name, tel, city, f.elements.solution?.value, "Согласие на обработку персональных данных для ответа на заявку (ред. 20.12.2026): дано."].filter(Boolean).join("\n");
-      show(
-        '<h2>Ваша заявка</h2><pre></pre><p>Чтобы мы получили заявку, отправьте письмо на vdomrol@yandex.ru.</p><a class="btn">Открыть письмо</a> <button id="copy">Скопировать заявку</button> <a href="tel:+74952335855">Позвонить</a>',
-      );
-      popup.querySelector("pre").textContent = text;
-      popup.querySelector("a").href =
-        "mailto:vdomrol@yandex.ru?subject=" +
-        encodeURIComponent("Заявка Glass Rollet") +
-        "&body=" +
-        encodeURIComponent(text);
-      copy(text);
-    }),
-);
+// Production accepts requests via the domain-local backend. Static previews never send requests.
+const inboxDomain = ["glass-rollet.ru","www.glass-rollet.ru"].includes(location.hostname);
+const sendLead = async (form, fields) => {
+  if(form.dataset.sending==="1" || !form.reportValidity())return;
+  if(!form.querySelector('input[type="checkbox"][required]')?.checked)return show("Подтвердите согласие на обработку персональных данных.");
+  if(!inboxDomain || location.protocol!=="https:"){
+    show('<h2>Защищённая отправка заявки</h2><p>Оставить заявку можно на основном сайте после подключения HTTPS. Вы также можете позвонить нам.</p><a class="btn" href="https://glass-rollet.ru/contacts.html">Основной сайт ↗</a> <a href="tel:+74952335855">Позвонить</a>');
+    return;
+  }
+  const buttons=[...form.querySelectorAll('button:not([type]),button[type="submit"]')];
+  const disabled=buttons.map(b=>b.disabled);
+  form.dataset.sending="1";
+  form.setAttribute("aria-busy","true");
+  buttons.forEach(b=>b.disabled=true);
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),20000);
+  try{
+    const response=await fetch(new URL("api/request.php",document.baseURI),{
+      method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+      credentials:"same-origin",cache:"no-store",
+      body:JSON.stringify({...fields,page:location.pathname,consent:true,revision:"2026-12-24"}),
+      signal:controller.signal
+    });
+    if(!response.ok)throw Error("request rejected");
+    const result=await response.json();
+    if(result.ok!==true)throw Error("request not accepted");
+    form.reset();
+    if(form.closest("dialog")?.open)form.closest("dialog").close();
+    if(form.querySelector("dialog[open]"))form.querySelector("dialog[open]").close();
+    show('<h2>Заявка отправлена</h2><p>Спасибо! Специалист Glass Rollet свяжется с вами по указанному номеру.</p><button class="btn" data-lead-close type="button">Готово</button>');
+    popup.querySelector('[data-lead-close]').onclick=()=>popup.close();
+  }catch{
+    show('<h2>Не удалось подтвердить отправку</h2><p>Ваши данные сохранены в форме. Попробуйте ещё раз или позвоните нам.</p><a class="btn" href="tel:+74952335855">Позвонить</a>');
+  }finally{
+    clearTimeout(timeout);
+    delete form.dataset.sending;form.removeAttribute("aria-busy");
+    buttons.forEach((b,i)=>b.disabled=disabled[i]);
+  }
+};
+for(const f of all('form[data-lead]:not(.gift)')){
+  f.addEventListener("submit",e=>{
+    e.preventDefault();
+    const compact=f.hasAttribute("data-concierge");
+    const name=f.elements.name?.value.trim()||"",tel=f.elements.tel?.value.trim()||"",city=f.elements.city?.value.trim()||"";
+    if(!name||(!compact&&!city)||!/^[+0-9 ()-]+$/.test(tel)||!/^\d{7,15}$/.test(tel.replace(/\D/g,"")))return show(compact?"Проверьте имя и телефон.":"Проверьте имя, телефон и населённый пункт.");
+    sendLead(f,{kind:compact?"concierge":f.closest("dialog")?"request":"contact",name,tel,city,topic:compact?"Консультация по проекту":f.closest("dialog")?subject:"Обратный звонок",solution:f.elements.solution?.value||""});
+  });
+}
 const scene = $("#scene");
 if (scene?.dataset.mode && !scene.hasAttribute("data-home-studio")) {
   const observer = new IntersectionObserver(
@@ -366,24 +386,16 @@ document.addEventListener("visibilitychange",refreshOffers)
 setInterval(refreshOffers,60000)
 
 if(location.pathname.endsWith('/projects.html')&&['#photos','#video'].includes(location.hash))location.replace(location.hash==='#photos'?'photos.html':'videos.html')
-const gift=$('.gift')
-if(gift)gift.onsubmit=e=>{
+for(const gift of all('form.gift[data-lead]'))gift.addEventListener("submit",e=>{
  e.preventDefault()
  const current=gift.querySelector('[data-banner]:not([hidden])')
  refreshOffers()
  if(!current||current.hidden||gift.closest('[hidden]'))return show("Предложение изменилось. Проверьте условия перед отправкой.")
- const topic=current.querySelector("strong").textContent
- const form=new FormData(gift),name=form.get('name').trim(),tel=form.get('tel').trim()
+ const topic=current.querySelector("strong")?.textContent?.trim()||"Индивидуальный расчёт";
+ const form=new FormData(gift),name=String(form.get('name')||'').trim(),tel=String(form.get('tel')||'').trim()
  if(!name||!/^[+0-9 ()-]+$/.test(tel)||!/^([78]?\d{10})$/.test(tel.replace(/\D/g,'')))return show("Проверьте ФИО и номер телефона с кодом города или оператора.")
- const body=[topic,name,tel,'Прошу связаться со мной для расчёта.','Согласие на обработку персональных данных для ответа на заявку (ред. 20.12.2026): дано.'].join('\n')
- const href='mailto:vdomrol@yandex.ru?subject='+encodeURIComponent('Заявка — '+topic)+'&body='+encodeURIComponent(body)
- show('<h2>Подтвердите отправку в почте</h2><p>Если приложение не открылось, скопируйте заявку и отправьте её на vdomrol@yandex.ru.</p><pre></pre><a class="btn">Открыть почту</a> <button id="copy">Скопировать заявку</button>')
- popup.querySelector('pre').textContent=body
- popup.querySelector('a').href=href
- copy(body)
- location.href=href
-}
-
+ sendLead(gift,{kind:"offer",name,tel,city:"",topic,solution:""});
+});
 for(const panel of all('.gift .ribbon[data-season="new-year"]')){
  const control=document.createElement('button')
  control.type='button'

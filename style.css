@@ -3522,7 +3522,8 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 /* Fixed project consultation */
 #grConcierge{--gold:#e7c995;--edge:max(30px,env(safe-area-inset-bottom));position:fixed;inset:auto max(30px,env(safe-area-inset-right)) var(--edge) auto;z-index:950;color:#fffaf0;font:400 15px/1.45 Inter,Arial,sans-serif;text-align:left;width:auto;margin:0;padding:0;background:none}
 #grConcierge [hidden]{display:none!important}
-#grConcierge :is(button,a[data-messenger]){display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0;min-height:0;border:0;background:none;padding:0;color:inherit;font:inherit;letter-spacing:normal}
+/* Keep the control reset less specific than the branded launcher and send button. */
+#grConcierge :where(button,a[data-messenger]){display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0;min-height:0;border:0;background:none;padding:0;color:inherit;font:inherit;letter-spacing:normal}
 #grConcierge :focus-visible{outline:2px solid #ffdc99;outline-offset:3px}
 #grConcierge .grLaunch{gap:12px;padding:8px 18px 8px 9px;border-radius:99px;background:linear-gradient(125deg,#205253,#0c3032 76%);border:1px solid var(--gold);box-shadow:0 6px 24px #051f2340,0 0 12px #dbb77a32,inset 0 1px 0 #ffffff20;color:#fff1d2;font:700 16px/1.25 Manrope,Arial,sans-serif;text-align:left;transition:box-shadow .3s,transform .3s}
 #grConcierge .grLaunch:hover{box-shadow:0 10px 28px #051f2350,0 0 14px #dbb77a66;transform:translateY(-2px)}

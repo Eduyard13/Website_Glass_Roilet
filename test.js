@@ -162,7 +162,7 @@ assert(read("dist/contacts.html").includes('Номер телефона')||read(
 assert(read("dist/app.js").includes('api/request.php')&&!read("dist/app.js").includes('vdomrol@yandex.ru'));
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=71')&&svc.includes('app.js?v=47'));
+assert(svc.includes('style.css?v=72')&&svc.includes('app.js?v=47'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");
@@ -721,3 +721,6 @@ assert(!read("dist/index.html").includes('data-steel-calculator'));
 for(const route of ["grille-shutters","rolling-doors"])assert(read("dist/"+route+".html").includes('href="standard.html#steel-profiles"'),route);
 for(const file of pages.filter(f=>f!=="standard.html"))assert(!read("dist/"+file).includes('data-steel-calculator'),file);
 console.log("Steel and aluminium catalogue separation verified");
+
+assert(read("dist/style.css").includes("#grConcierge :where(button,a[data-messenger])"));
+for(const file of pages)assert(read("dist/"+file).includes("style.css?v=72"),file);

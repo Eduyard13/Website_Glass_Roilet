@@ -15,6 +15,13 @@ const titles = new Set();
 for (const file of pages) {
   const html = read("dist/" + file);
   assert(html.includes('<footer id="signature">') && html.includes('data-request="Обсудить ваш проект"'));
+  assert(!html.includes('data-chat='),file+" obsolete messenger placeholder");
+  const chatLinks = [...html.matchAll(/<a data-messenger="([^"]+)" href="([^"]+)" target="_blank" rel="noopener noreferrer"/g)];
+  const chats = {Telegram:"https://t.me/Mirrolstaven", WhatsApp:"https://wa.me/message/GG4JV55YB6LVD1", MAX:"https://max.ru/u/f9LHodD0cOKVwQBy-JlZt8nR3w_S_mE2yrm_lQ-ub2G_34NiC8bUxdfhdUY"};
+  for(const [name,url] of Object.entries(chats)){
+    assert.equal(chatLinks.filter(m=>m[1]===name&&m[2]===url).length,file==="contacts.html"?5:4,file+" "+name);
+  }
+
   assert.equal(html.match(/<h1>/g)?.length, 1);
   assert.equal(html.match(/<summary[^>]*><i><\/i>/g)?.length,4);
   assert.equal(html.includes('data-mode="full"'),file==="configurator.html");
@@ -139,7 +146,7 @@ for(const file of pages){
 }
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));
 
-assert(svc.includes('style.css?v=70')&&svc.includes('app.js?v=46'));
+assert(svc.includes('style.css?v=71')&&svc.includes('app.js?v=46'));
 let photos = 0;
 for (const [i, p] of data("projects").entries()) {
   const html = read("dist/project-" + i + ".html");

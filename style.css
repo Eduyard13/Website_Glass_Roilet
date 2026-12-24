@@ -1408,8 +1408,8 @@ button:disabled {
 header nav{gap:1.2vw;font-size:14px}
 .direct{font-weight:600;white-space:nowrap}
 .social{gap:0}
-.social button{padding:0;background:none;border:0;width:40px;margin:0;transition:.25s}
-.social button:hover{transform:translateY(-3px)}
+.social :is(button,a[data-messenger]){display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0;background:none;border:0;width:40px;margin:0;transition:.25s}
+.social :is(button,a[data-messenger]):hover{text-decoration:none;transform:translateY(-3px)}
 header nav aside{min-width:236px;left:-12px;padding:9px;border:1px solid #103d401a;border-radius:12px;box-shadow:0 15px 44px #103d4026;animation:drop .24s ease}
 @keyframes drop{from{opacity:0;transform:translateY(-7px)}}
 header nav aside a{padding:0 16px;border-radius:6px;transition:.24s}
@@ -1499,7 +1499,7 @@ footer .brand{color:#fffaf3}
 footer .brand path[fill]{fill:#efa97f}
 @media(max-width:780px){header nav.open .social{display:flex}}
 .project.card:is(:hover,:focus-visible) span{color:white}
-.social button img{width:32px;height:32px;display:block}
+.social :is(button,a[data-messenger]) img{width:32px;height:32px;display:block}
 .film a{display:flex;align-items:center;justify-content:space-between;padding:15px 19px;font-size:14px;text-decoration:none}
 .film span{font-weight:700}
 .film:is(:hover,:focus-within) a,.film:is(:hover,:focus-within) span{color:white}
@@ -1523,7 +1523,7 @@ header a:hover,.brand:hover,.phone:hover{text-decoration:none}
 .phone{transition:background .22s;border-radius:8px}
 .phone:hover{background:#e5eae4;color:var(--pine)}
 header .phone{padding:0 9px;position:relative}
-.social button:hover{transform:translateY(-2px)}
+.social :is(button,a[data-messenger]):hover{text-decoration:none;transform:translateY(-2px)}
 #primary{position:relative;padding:5px;border-radius:12px;background:#eceee9;gap:2px;white-space:nowrap}
 #primary details{position:static}
 #primary>a,#primary summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 clamp(10px,.95vw,17px);border-radius:8px;position:relative;transition:.22s}
@@ -1585,7 +1585,7 @@ header .phone{padding:0 9px;position:relative}
 #signature :is(.directory,.credits) a:after{content:"";width:14px;height:14px;opacity:0;transform:translate(-5px,3px);transition:.23s;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23dfbf98' stroke-width='1.5'%3E%3Cpath d='M2 14 14 2M4 2h10v10'/%3E%3C/svg%3E")}
 #signature :is(.directory,.credits) a:is(:hover,:focus-visible){transform:translateX(4px);color:var(--metal)}
 #signature :is(.directory,.credits) a:is(:hover,:focus-visible):after{opacity:1;transform:none}
-.channels a{padding:0 9px;margin-left:-9px;border-radius:6px}
+.channels a:not([data-messenger]){padding:0 9px;margin-left:-9px;border-radius:6px}
 #signature :is(.channels,.documents) a:is(:hover,:focus-visible){background:#ffffff12;color:var(--metal)}
 .channels .social{margin:10px 0 0 -4px;gap:4px}
 #signature .credits,#signature .documents{color:#bed0ce;padding-block:14px;font-size:13px;display:flex;flex-wrap:wrap;gap:10px 20px}
@@ -1975,7 +1975,7 @@ section.invitation+section{padding-top:64px}
  #primary .menu-catalog{left:6%;right:auto;width:94%}
  header .brand{font-size:clamp(19px,1.5vw,25px)}
  header .direct{font-size:clamp(13px,.99vw,16px);gap:3px}
- header .social button{width:35px}
+ header .social :is(button,a[data-messenger]){width:35px}
 }
 @media(min-width:1301px) and (max-width:1450px){body>header{padding-inline:3%}}
 .collection>div>a:not([hidden]){display:flex;flex-direction:column;align-items:stretch;justify-content:start;min-width:0;gap:0;transition:background .28s,transform .28s,box-shadow .28s}
@@ -3522,7 +3522,7 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 /* Fixed project consultation */
 #grConcierge{--gold:#e7c995;--edge:max(30px,env(safe-area-inset-bottom));position:fixed;inset:auto max(30px,env(safe-area-inset-right)) var(--edge) auto;z-index:950;color:#fffaf0;font:400 15px/1.45 Inter,Arial,sans-serif;text-align:left;width:auto;margin:0;padding:0;background:none}
 #grConcierge [hidden]{display:none!important}
-#grConcierge button{display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0;min-height:0;border:0;background:none;padding:0;color:inherit;font:inherit;letter-spacing:normal}
+#grConcierge :is(button,a[data-messenger]){display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0;min-height:0;border:0;background:none;padding:0;color:inherit;font:inherit;letter-spacing:normal}
 #grConcierge :focus-visible{outline:2px solid #ffdc99;outline-offset:3px}
 #grConcierge .grLaunch{gap:12px;padding:8px 18px 8px 9px;border-radius:99px;background:linear-gradient(125deg,#205253,#0c3032 76%);border:1px solid var(--gold);box-shadow:0 6px 24px #051f2340,0 0 12px #dbb77a32,inset 0 1px 0 #ffffff20;color:#fff1d2;font:700 16px/1.25 Manrope,Arial,sans-serif;text-align:left;transition:box-shadow .3s,transform .3s}
 #grConcierge .grLaunch:hover{box-shadow:0 10px 28px #051f2350,0 0 14px #dbb77a66;transform:translateY(-2px)}
@@ -3548,8 +3548,8 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
 #grConsult .grDirect>div:first-child{letter-spacing:.1em;font-size:10px}
 #grConsult .phone{display:inline-block;margin:7px 0 13px;font:650 22px/1.3 Manrope,Arial,sans-serif;color:#fff9ed;text-decoration:none}
 #grConsult .grChats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#grConcierge .grChats button{flex-direction:column;gap:5px;border:1px solid #fff3;border-radius:11px;padding:9px 0;font-size:12px}
-#grConcierge .grChats button:hover{border-color:var(--gold);background:#ffffff0b}
+#grConcierge .grChats :is(button,a[data-messenger]){text-decoration:none;flex-direction:column;gap:5px;border:1px solid #fff3;border-radius:11px;padding:9px 0;font-size:12px}
+#grConcierge .grChats :is(button,a[data-messenger]):hover{border-color:var(--gold);background:#ffffff0b}
 #grConsult .grChats img{width:27px;height:27px;object-fit:contain}
 @media(max-width:760px){
  #grConcierge{--edge:max(14px,env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right))}
@@ -3579,7 +3579,7 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
  #primary .flyout{max-height:none;overflow:visible}
  #primary .flyout a{min-height:44px;display:flex;align-items:center;white-space:normal;padding:11px 9px;border-bottom:1px solid #d6bea035}
  #primary .flyout small{padding:10px 8px;font-size:12px}
- #primary .social button{min-width:44px;min-height:44px}
+ #primary .social :is(button,a[data-messenger]){min-width:44px;min-height:44px}
  body:has(#primary.open) #grConcierge{visibility:hidden}
  #grConcierge{right:max(12px,env(safe-area-inset-right,0px));--edge:max(12px,env(safe-area-inset-bottom,0px))}
  #grConcierge .grLaunch{min-height:50px;max-width:calc(100vw - 24px)}
@@ -3587,7 +3587,7 @@ section.nextStep{padding:0 0 clamp(36px,5vw,82px);grid-template-columns:repeat(a
  body #grConcierge:not(:has(#grConsult:not([hidden]))) .grLaunch>span:not(.grMedal){display:none}
  #grConcierge #grConsult{width:min(390px,calc(100vw - 24px));padding:20px;max-height:calc(100dvh - 90px - env(safe-area-inset-bottom,0px))}
  #grConcierge .grDismiss{width:44px;height:44px;min-height:44px}
- #grConcierge .grChats button{min-height:54px}
+ #grConcierge .grChats :is(button,a[data-messenger]){min-height:54px}
  #grConcierge .grSend{min-height:48px}
  #grConsult .legalConsent input{width:22px;height:22px}
  #request,#popup,.seasonRequest{max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:16px;padding:18px}

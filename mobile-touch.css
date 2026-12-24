@@ -1,6 +1,6 @@
 /* Touch layout. Keep the desktop cascade unchanged. */
 @media (max-width:1024px){
- body>header #menu,body .social button,#map .geoReset,.amAssembly .amExpand,
+ body>header #menu,body .social :is(button,a[data-messenger]),#map .geoReset,.amAssembly .amExpand,
  .showroomFilters button,.catalogBenefitRequest,.catalogCalc .qStudio :is(.qModes,.qAngles,.qLift) button,
  .catalogCalc .qLift input,.finishStudio .bsTabs button,
  .amAssembly :is(.amControls,.amIndex) button,.gift .ribbon button.lightControl{

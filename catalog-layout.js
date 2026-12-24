@@ -94,6 +94,7 @@ export function catalogLayout(
   const priceBlock = renderCatalogPrice(id,title,pricePreview);
   const mobileSections = [
     [products ? "configurations" : "categories","Комплектации"],
+    ...(id==="standard"?[["steel-profiles","Стальные профили"]]:[]),
     ["catalog-calculator","Калькулятор"],
     ["catalog-works","Наши работы"],
     ...(priceBlock ? [["catalog-price","Таблица цен"]] : []),
@@ -105,7 +106,7 @@ export function catalogLayout(
  <div class="catalogCover"><div>
  <small>${id === "catalog" ? "GLASS ROLLET" : '<a href="catalog.html">Каталог</a>　/　Glass Rollet'}</small>
  <h1>${title}</h1><p>${intro}</p>
- <div class="catalogActions">${request("Рассчитать стоимость", "Расчёт стоимости")}<a href="${target}">К комплектациям ↓</a></div>
+ <div class="catalogActions">${request("Рассчитать стоимость", "Расчёт стоимости")}<a href="${target}">К комплектациям ↓</a>${id==="standard"?'<a href="standard.html#steel-profiles">Стальные профили ↓</a>':""}</div>
  </div></div>
  <ul class="catalogBenefits">${benefits.map(([label, text, path], i) => `<li>${icon(path)}<div><strong>${label}</strong>${i !== 4 ? text : requestOnly ? request("Уточнить стоимость", "Расчёт стоимости", "catalogBenefitRequest") : `<a href="${studio}">${text}</a>`}</div></li>`).join("")}</ul>
  </section></div>

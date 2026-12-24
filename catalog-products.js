@@ -1,3 +1,4 @@
+import {renderProfiles,renderSteelLink} from "./metal-profiles.js";
 import {catalogQuoteConfig,renderCatalogCalculator,specialtyCatalog} from "./catalog-calculator.js";
 import {catalogLayout} from "./catalog-layout.js";
 import fs from 'node:fs';
@@ -47,7 +48,7 @@ function productCatalog(route){
    "rolling-doors":"Популярные размеры и цены рулонных ворот",
  }[route] || "Популярные размеры и цены";
  const product={"parking-cabinets":"роллетные шкафы","rolling-doors":"рулонные ворота"}[route]||"рольставни";
- return `<section id="configurations" class="catalogProducts" aria-labelledby="catalog-products-title"><div class="catalogProductsIntro"><h2 id="catalog-products-title">${heading}</h2><p>Изготавливаем ${product} по размерам вашего проёма. Ниже — распространённые комплектации для сравнения. Размеры, профиль, управление и стоимость вашего заказа согласуем после замера.</p>${referencePreview?'<p class="catalogDraftNote">Предпросмотр. Цены показаны для сверки с источником и не являются ценами Glass Rollet.</p>':''}</div><ul role="list">${x.cards.map((c,i)=>card(x,c,i)).join('')}</ul></section>`;
+ return `<section id="configurations" class="catalogProducts" aria-labelledby="catalog-products-title"><div class="catalogProductsIntro"><h2 id="catalog-products-title">${heading}</h2><p>Изготавливаем ${product} по размерам вашего проёма. Ниже — распространённые комплектации для сравнения. Размеры, профиль, управление и стоимость вашего заказа согласуем после замера.</p>${referencePreview?'<p class="catalogDraftNote">Предпросмотр. Цены показаны для сверки с источником и не являются ценами Glass Rollet.</p>':''}</div>${route==='standard'?'<h3 class="mpCatalogLabel">Алюминиевые рольставни</h3>':''}<ul role="list">${x.cards.map((c,i)=>card(x,c,i)).join('')}</ul>${route==='standard'?renderProfiles():renderSteelLink(route)}</section>`;
 }
 const groups=[
  ['По назначению',['na-okna','na-dveri','na-dachu','v-magazin','v-tualet','rolletnye-shkafy']],

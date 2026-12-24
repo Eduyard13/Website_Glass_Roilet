@@ -1,0 +1,88 @@
+/* Scoped architecture for the metal-product catalogue. */
+.mpCatalogLabel{font-size:clamp(23px,2.4vw,36px);margin:28px 0 16px}
+.mpShowcase{padding-top:clamp(24px,4vw,54px);color:var(--pine)}
+.mpIntro{background:linear-gradient(130deg,#10383b,#245652 70%,#315f58);border:1px solid #b78c5d;border-radius:20px;padding:clamp(24px,4.2vw,60px);color:#fffaf0;position:relative;overflow:hidden}
+.mpIntro:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(130deg,transparent 0 110px,#efd7ad0f 111px 112px,transparent 113px 220px)}
+.mpIntro>*{position:relative;z-index:1}
+.mpIntro small,.mpSteel small,.mpCalcTotal small{color:#e5c396}
+.mpIntro h2{color:inherit;margin:0 0 12px;max-width:19ch;display:block}
+.mpIntro h2:after{display:none}
+.mpIntro p{max-width:62ch;margin:0 0 20px;line-height:1.55;color:#f6eee1}
+.mpJump{display:flex;gap:12px;flex-wrap:wrap}
+.mpJump a{border:1px solid #d5b289a0;background:#ffffff0b;padding:12px 18px;border-radius:8px;min-height:44px;font-weight:650}
+.mpJump a:hover{background:#e2c29c;color:#10383b;text-decoration:none}
+.mpAluminium,.mpSteel{margin-top:22px;border-radius:18px;padding:clamp(18px,3vw,40px);border:1px solid #d3b99a;background:linear-gradient(142deg,#fffdf8,#f0e9dd)}
+.mpSubhead{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:end;margin-bottom:24px}
+.mpSubhead h3{font-size:clamp(24px,2.6vw,40px);margin:0;line-height:1.13}
+.mpSubhead small{margin:0 0 8px;letter-spacing:.13em}
+.mpSubhead p{font-size:clamp(15px,1.3vw,18px);line-height:1.55;margin:0}
+.mpAluGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.mpAluCard{display:grid;grid-template-columns: minmax(90px, .75fr) 1fr;gap:6px;align-items:center;padding:13px;border-radius:12px;border:1px solid #d4c2aa;background:#fffdf6;min-width:0}
+.mpAluCard .mpAluDiagram{width:100%;height:auto;display:block}
+.mpAluCard small{font-size:11px;margin:0 0 4px;line-height:1.35;color:#84623e;letter-spacing:0}
+.mpAluCard h4{font:750 clamp(17px,1.65vw,24px)/1.2 Manrope;margin:0 0 4px}
+.mpAluCard strong{font:600 14px Inter;color:var(--pine)}
+.mpAluCard a{font-size:12px;min-height:42px;gap:4px;font-weight:600;display:flex}
+.mpAluCard a svg,.mpSteelAction svg,.mpCrosslink svg{width:17px;height:17px;flex-shrink:0}
+.mpFine{font:400 13px/1.55 Inter,sans-serif;margin:16px 0 0;max-width:none;color:#655f53}
+.mpSteel{background:linear-gradient(130deg,#154045,#315e56 100%);color:#f9f3e7;border-color:#ae895d}
+.mpSteelCard{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:#fffcf5;color:#10383b;border:1px solid #c5ac8b;border-radius:15px;transition:box-shadow .22s,transform .22s,border-color .22s}
+.mpSteelCard:hover,.mpSteelCard:focus-within{border-color:#e4c59a;box-shadow:0 13px 28px #051f2099;transform:translateY(-3px)}
+.mpSteelGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mpSteelVisual{background:radial-gradient(ellipse at 42% 42%,#fffdf5,#ebe2d3);padding:16px 20px 6px;border-bottom:1px solid #d3b99a}
+.mpSteelVisual small{color:#89633d;margin:0;letter-spacing:.12em}
+.mpDiagram{width:100%;height:auto;display:block}
+.mpSteelVisual .mpDiagram{max-height:300px}
+.mpSteelBody{padding:clamp(14px,2.4vw,26px);display:flex;flex:1;flex-direction:column;min-width:0}
+.mpSteelBody h3{font-size:clamp(21px,2.25vw,30px);margin:0 0 10px}
+.mpSteelBody p{font-size:15px;line-height:1.55;margin:0 0 12px}
+.mpSteelBody dl{margin:0 0 12px}
+.mpSteelBody dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid #d8c8b3}
+.mpSteelBody dt,.mpSteelBody dd{font:400 14px/1.4 Inter}
+.mpSteelBody dd{font-weight:650;text-align:right;margin:0}
+.mpSteelAction{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:auto}
+.mpSteelAction small{color:#89633d;margin:0;font:500 12px Inter;letter-spacing:.06em}
+.mpSteelAction strong{display:block;font:750 22px Manrope}
+.mpSteelAction a{gap:8px;border-radius:7px;min-height:48px}
+.mpSteel>.mpFine{color:#f7ecdb}
+.mpCrosslink{width:100%;margin:24px auto 0;background:linear-gradient(115deg,#10383b,#2a5852);color:#fffaf0;border:1px solid #b78c5d;border-radius:15px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px;padding:clamp(20px,3.3vw,40px)}
+.mpCrosslink small{color:#e3c296;margin:0 0 8px}
+.mpCrosslink h3{margin:0 0 10px;font:700 clamp(23px,2.5vw,36px)/1.17 Manrope}
+.mpCrosslink p{margin:0;font:400 16px/1.55 Inter}
+.mpCrosslink a{min-height:48px;display:flex;gap:10px;padding:12px 18px;border-radius:8px;background:#f2e3c9;color:#10383b;font-weight:650}
+.mpCrosslink a:hover{background:#fffaf1;text-decoration:none}
+.mpMaterialSwitch{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.mpMaterialSwitch button{flex:1;max-width:280px;min-height:48px;background:#f8f2e7;border:1px solid #cbb396;color:#10383b;font:650 16px Manrope;border-radius:8px}
+.mpMaterialSwitch button[aria-pressed=true]{background:#10383b;color:#fff4e3;border-color:#10383b}
+.mpMaterialSwitch button:hover{background:#285b58;color:white}
+.mpSteelCalculator{display:grid;grid-template-columns: minmax(0,1.12fr) minmax(0,1fr) minmax(0,.67fr);gap:14px;align-items:start}
+.mpSteelCalculator[hidden],#catalog-calculator>.catalogCalcGrid[hidden],.mpSteelCalculator [hidden]{display:none!important}
+.mpSteelCalculator>div{border:1px solid #d6bea0;border-radius:10px;padding:clamp(15px,1.65vw,24px);background:#fffcf6;min-width:0}
+.mpCalcVisual{background:linear-gradient(140deg,#f9f4e9,#e9e1d3)!important}
+.mpCalcVisual h3{margin:6px 0;font-size:23px}
+.mpCalcVisual p{font:550 15px/1.5 Inter;margin:0 0 12px}
+.mpCalcVisual p.mpFine{font:400 12px/1.5 Inter;margin:6px 0 0}
+.mpCalcOptions{display:grid;gap:10px}
+.mpCalcOptions small{margin:0 0 6px}
+.mpCalcOptions label{display:grid;gap:6px;font:550 14px/1.4 Inter}
+.mpCalcOptions :is(input,select){width:100%;font-size:15px;background:#fffcf5;color:#10383b;min-height:46px;border:1px solid #c4b197;border-radius:7px;padding:9px 10px}
+.mpCalcSizes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mpCalcTotal{background:linear-gradient(135deg,#10383b,#28534d)!important;color:#fff4e2;display:grid;gap:12px}
+.mpCalcTotal small{margin:0}
+.mpCalcTotal output{font:750 clamp(25px,2.6vw,39px)/1.12 Manrope;color:#f3d9b2}
+.mpCalcTotal p{margin:0;font:400 14px/1.6 Inter}
+.mpCalcTotal button{height:auto;min-height:48px;border-radius:8px;background:#f1ddbc;color:#10383b;font:650 15px/1.3 Manrope;border-color:#f1ddbc}
+.mpCalcTotal .phone{font-weight:650}
+@media(max-width:980px){.mpAluGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mpSteelCalculator{grid-template-columns:repeat(2,minmax(0,1fr))}.mpCalcTotal{grid-column:1/-1}}
+@media(max-width:650px){.mpSubhead{grid-template-columns:1fr;gap:9px;margin-bottom:17px}.mpAluGrid,.mpSteelGrid,.mpSteelCalculator,.mpCrosslink{grid-template-columns:1fr}.mpAluCard{grid-template-columns:110px 1fr;gap:12px}.mpSteelBody dl div{font-size:14px}.mpSteelAction a{flex:1;justify-content:center}.mpSteelVisual{padding:12px 10px 0}.mpJump a{flex:1;justify-content:center;font-size:14px;padding:11px 8px;text-align:center}.mpMaterialSwitch button{max-width:none;font-size:15px}.mpCalcOptions :is(input,select){font-size:16px}.mpCrosslink a{justify-content:center}.mpCalcTotal{grid-column:auto}.mpIntro h2{max-width:none}}
+@media(prefers-reduced-motion:reduce){.mpSteelCard{transition:none}.mpSteelCard:hover,.mpSteelCard:focus-within{transform:none}}
+/* Override general article alignment only inside the new profile cards. */
+.mpAluCard>div{display:block;width:100%;margin:0;padding:0}
+.mpAluCard strong{display:block}
+.mpSteelCard{padding:0}
+.mpSteelCard>div{width:100%;margin:0}
+.mpSteelCard>.mpSteelVisual{display:block}
+.mpSteelCard>.mpSteelBody{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:0}
+.mpSteelBody dl,.mpSteelAction{width:100%}
+.mpMaterialSwitch button{margin:0}
+@media(min-width:651px){.mpSteelBody h3{min-height:2.26em}.mpSteelBody>p{min-height:3.1em}}

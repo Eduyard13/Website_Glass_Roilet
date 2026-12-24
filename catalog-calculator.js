@@ -1,3 +1,4 @@
+import {renderMaterialSwitch,renderSteelCalculator} from "./metal-profiles.js";
 import {metalQuote, metalRange, previewDeduction} from "./catalog-rates.js";
 
 const routeCopy = {
@@ -110,6 +111,7 @@ export function renderCatalogCalculator(id,title,config,domId="catalog-calculato
   const svg=domId==="catalog-calculator"?rulerSvg:rulerSvg.replaceAll("quote-lamellas",domId+"-lamellas").replaceAll("quote-grid",domId+"-grid");
   const [heading,summary] = routeCopy[id];
   const base=config.base, amount=catalogQuoteResult(config,base);
+  const steelEnabled=id==="standard" && domId==="catalog-calculator";
   const dimensions = [[id==='parking-cabinets'?'Ширина ниши, мм':'Ширина проёма, мм','width'],[id==='parking-cabinets'?'Высота ниши, мм':'Высота проёма, мм','height'],...(config.depth?[['Глубина ниши, мм','depth']]:[])];
   const configJson = JSON.stringify({...config,title}).replaceAll('<','\\u003c');
   const specialtyExample = config.type==='examples' ? `<label class="catalogCalcPreset">Комплектация из каталога<select data-calc-preset><option value="">Свои размеры и опции</option>${config.rows.map((r,i)=>{
@@ -118,7 +120,7 @@ export function renderCatalogCalculator(id,title,config,domId="catalog-calculato
   }).join('')}</select></label>` : '';
   const compare = id==='catalog' || id==='shops' ? `<div class="catalogCalcLinks"><a href="shutters.html#catalog-calculator">Прозрачные</a><a href="grille-shutters.html#catalog-calculator">Решётчатые</a>${id==='catalog'?'<a href="rolling-doors.html#catalog-calculator">Рулонные ворота</a><a href="parking-cabinets.html#catalog-calculator">Шкафы</a>':''}</div>` : '';
   return `<section class="catalogCalc" id="${domId}" data-catalog-calculator="${id}" aria-labelledby="${domId}-title">
-  <div class="catalogCalcIntro"><small>GLASS ROLLET · КАЛЬКУЛЯТОР</small><h2 id="${domId}-title">${heading}</h2><p>${summary}</p>${compare}</div>
+  <div class="catalogCalcIntro"><small>GLASS ROLLET · КАЛЬКУЛЯТОР</small><h2 id="${domId}-title">${heading}</h2><p>${steelEnabled?"Сравните алюминиевые варианты по размерам или выберите сталь для индивидуального расчёта.":summary}</p>${compare}${steelEnabled?renderMaterialSwitch():""}</div>
   <div class="catalogCalcGrid">
    <div class="catalogCalcDrawing" data-calc-figure="${config.figure}">
     <small>01 / ВАША КОНСТРУКЦИЯ</small>
@@ -159,6 +161,7 @@ export function renderCatalogCalculator(id,title,config,domId="catalog-calculato
    </div>
    <button type="button" class="qMini" hidden></button>
   </div>
+  ${steelEnabled?renderSteelCalculator():""}
   <script type="application/json" data-calc-config>${configJson}</script>
  </section>`;
 }

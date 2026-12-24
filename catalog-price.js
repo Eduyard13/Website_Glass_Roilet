@@ -12,7 +12,7 @@ export const pricePages={
   doors:[1.14,'PD/45N'],
   cottage:[1.18,'PD/39N'],
   shops:[1.13,'PD/39N'],
-  standard:[1.19,'PD/39N'],
+  standard:[1.19,'PD/39N','Таблица относится к базовым алюминиевым рольставням. Стальные конструкции рассчитываются индивидуально.'],
   'bathroom-shutters':[1.11,'PD/39N'],
   'alutech-shutters':[1.19,'PD/39N'],
   automatic:[1.17,'PD/39N'],
@@ -30,7 +30,7 @@ export function renderCatalogPrice(id,title,withPrices) {
   if(!withPrices || !Object.hasOwn(pricePages,id))return '';
   const [multiplier,profile,context]=pricePages[id];
   const data=catalogPriceGrid(id);
-  const heading=id==='rolling-doors'?'Стоимость рулонных ворот по размерам':context?'Стоимость базовых металлических рольставней':'Стоимость рольставней по размерам';
+  const heading=id==='rolling-doors'?'Стоимость рулонных ворот по размерам':context&&id!=='standard'?'Стоимость базовых металлических рольставней':'Стоимость рольставней по размерам';
   const mode=id==='automatic'?'motor':'manual';
   const w=data[mode].widths[0],h=data[mode].rows[0][0];
   const amount=gridAmount(data[mode].rows[0][1],multiplier);

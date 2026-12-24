@@ -377,7 +377,7 @@ for (const route of [...Object.keys(catalogCopy), "terrace", "veranda", "gazebo"
   const wantsGrid = (pagesPreview||referencePreview) && Object.hasOwn(pricePages,route);
   const mobileNav=html.match(/<nav class="mobileCatalogNav"[^>]*>.*?<\/nav>/s);
   assert(mobileNav,route+" mobile jump links");
-  const targets=[gridId,"catalog-calculator","catalog-works",...(wantsGrid?["catalog-price"]:[]),"catalog-education","catalog-contact"];
+  const targets=[gridId,...(route==="standard"?["steel-profiles"]:[]),"catalog-calculator","catalog-works",...(wantsGrid?["catalog-price"]:[]),"catalog-education","catalog-contact"];
   assert.deepEqual([...mobileNav[0].matchAll(/href="([^"]+)"/g)].map(m=>m[1]),targets.map(t=>route+".html#"+t),route+" mobile jump targets");
   const contact=html.match(/<section class="nextStep catalogContactPair"[^>]*>.*?<\/section>/gs);
   assert.equal(contact?.length,2,route);
@@ -709,3 +709,15 @@ if(process.env.GITHUB_ACTIONS==='true'&&fs.existsSync('/usr/bin/google-chrome'))
  checkControls(read('dist/standard.html'));
  console.log('Chrome controls verified at 375, 820 and 1440');
 }
+
+// The customer-supplied steel options are separate from all existing priced aluminium cards.
+const standardPage=read("dist/standard.html");
+assert.equal((standardPage.match(/data-steel-profile=/g)||[]).length,2);
+assert.equal((standardPage.match(/class="mpAluCard"/g)||[]).length,6);
+assert(standardPage.includes('73 мм')&&standardPage.includes('0,8 мм')&&standardPage.includes('1 мм'));
+assert(standardPage.includes('data-steel-calculator hidden')&&standardPage.includes('data-material="aluminium"')&&standardPage.includes('data-material="steel"'));
+assert(standardPage.includes('Таблица относится к базовым алюминиевым рольставням')||!pagesPreview&&!referencePreview);
+assert(!read("dist/index.html").includes('data-steel-calculator'));
+for(const route of ["grille-shutters","rolling-doors"])assert(read("dist/"+route+".html").includes('href="standard.html#steel-profiles"'),route);
+for(const file of pages.filter(f=>f!=="standard.html"))assert(!read("dist/"+file).includes('data-steel-calculator'),file);
+console.log("Steel and aluminium catalogue separation verified");

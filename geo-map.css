@@ -90,3 +90,6 @@
  #map .geoTown.geoCluster.geoFeatured .geoClusterCount,
  #map .geoTown.geoCluster.geoFeatured.capital-pin .geoClusterCount{min-width:28px;height:20px;padding:0 5px;font-size:10px;}
 }
+
+/* Cancel the inherited generic #map span margin on dedicated controls and badges. */
+#map #region .leaflet-control-zoom a>span,#map .geoReset>span,#map .geoTown .geoClusterCount{margin:0;}

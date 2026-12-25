@@ -157,7 +157,12 @@ for(const file of pages){
  }
  assert(h.includes('mailto:info@glass-rollet.ru')&&!h.includes('vdomrol@yandex.ru'),file);
 }
-assert.equal(forms,123);
+// Two added legal pages include the standard consultation and request forms.
+for (const route of ['cookies','terms']) {
+ const h=read('dist/'+route+'.html');
+ assert.equal([...h.matchAll(/<form[^>]*data-lead[^>]*>/g)].length,2,route);
+}
+assert.equal(forms,127);
 assert(read("dist/contacts.html").includes('Номер телефона')||read("dist/contacts.html").includes('Телефон'));
 assert(read("dist/app.js").includes('api/request.php')&&!read("dist/app.js").includes('vdomrol@yandex.ru'));
 for(const route of ["privacy","consent"])assert(read("dist/"+route+".html").includes('Индивидуальный предприниматель Романова Екатерина Александровна'));

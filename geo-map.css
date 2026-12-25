@@ -93,3 +93,8 @@
 
 /* Cancel the inherited generic #map span margin on dedicated controls and badges. */
 #map #region .leaflet-control-zoom a>span,#map .geoReset>span,#map .geoTown .geoClusterCount{margin:0;}
+
+/* Keep the label legible on the dark emerald hover/focus state despite the generic #map span colour. */
+#map .geoReset:is(:hover,:focus-visible){background:#10383b;color:#ffdc94;}
+#map .geoReset:is(:hover,:focus-visible) .geoResetText,
+#map .geoReset:is(:hover,:focus-visible) .geoResetIcon{color:#ffdc94!important;}

@@ -143,10 +143,12 @@ for(const [name,label,lat,lon,pop,tier] of GEO_CITIES){
  assert(pop>=20000&&((tier==="capital"||tier==="large")?pop>=100000:tier==="medium"?pop>=50000&&pop<100000:pop<50000),name);
 }
 assert.deepEqual(clusterCities([{i:0,x:0,y:0},{i:1,x:12,y:10},{i:2,x:100,y:100}],42).map(g=>g.ids),[[0,1],[2]]);
-assert(contacts.includes('geo-map.css?v=3')&&contacts.includes('id="geoCitySearch"')&&contacts.includes('id="geoCityList"'));
+assert(contacts.includes('geo-map.css?v=4')&&contacts.includes('id="geoCitySearch"')&&contacts.includes('id="geoCityList"'));
 assert.equal((contacts.match(/data-featured="true"/g)||[]).length,6);
 assert(contacts.includes('Все 88 городов'));
 
+assert(contacts.includes('geo-map-runtime.js?v=1')&&contacts.includes('data-expanded-map'));
+for(const file of pages.filter(f=>f!=="contacts.html"))assert(!read("dist/"+file).includes("geo-map-runtime.js"));
 assert(contacts.includes('data-geo-request')&&contacts.includes('geoReset')&&contacts.includes('geoLegend'));
 assert(contacts.includes('id="details"')&&contacts.includes('data-copy-requisites'));
 assert(contacts.includes("Романова Екатерина Александровна")&&contacts.includes("772603659249")&&contacts.includes("322774600268892"));

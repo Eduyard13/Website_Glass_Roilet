@@ -10,7 +10,7 @@ const read = (n) => fs.readFileSync(n, "utf8");
 const data = (n) => JSON.parse(read("data/" + n + ".json"));
 const pages = fs.readdirSync("dist").filter((n) => n.endsWith(".html"));
 const source = JSON.parse(read(process.env.CONTENT_FILE || 'data/editorial.json'));
-assert.equal(pages.length, 22 + extraProductPages.length + Object.keys(retiredCatalogTargets).length + source.pages.length + source.posts.length + JSON.parse(read(process.env.PROMOTIONS_FILE || 'data/promotions.json')).filter(x=>x.status==='published').length);
+assert.equal(pages.length, 24 + extraProductPages.length + Object.keys(retiredCatalogTargets).length + source.pages.length + source.posts.length + JSON.parse(read(process.env.PROMOTIONS_FILE || 'data/promotions.json')).filter(x=>x.status==='published').length);
 const titles = new Set();
 for (const file of pages) {
   const html = read("dist/" + file);
@@ -724,3 +724,7 @@ console.log("Steel and aluminium catalogue separation verified");
 
 assert(read("dist/style.css").includes("#grConcierge :where(button,a[data-messenger])"));
 for(const file of pages)assert(read("dist/"+file).includes("style.css?v=72"),file);
+
+for(const file of pages){const html=read("dist/"+file);for(const token of ['href="cookies.html"','href="terms.html"','data-gr-cookie-settings','cookie-preferences.css?v=1','cookie-preferences.js?v=1'])assert(html.includes(token),file+" "+token);}
+assert(read("dist/cookie-preferences.js").includes("glassrollet-cookie-choice-v1"));
+for(const route of ["privacy","consent","cookies","terms"])assert(read("dist/"+route+".html").includes("Индивидуальный предприниматель Романова Екатерина Александровна")||read("dist/"+route+".html").includes("ИП Романова Екатерина Александровна"));

@@ -318,7 +318,13 @@ if ($("#region")) {
     });
     tiles.on("load",()=>note.hidden=!!$("#region .leaflet-tile-loaded"));
     tiles.on("tileerror",()=>{if(!$("#region .leaflet-tile-loaded"))note.hidden=false;});
-    tiles.addTo(map);
+    const fallback=note.innerHTML;
+    function syncMap(){
+      if(window.grCookieChoice?.()==="allow"){note.innerHTML=fallback;note.hidden=true;if(!map.hasLayer(tiles))tiles.addTo(map);}
+      else{if(map.hasLayer(tiles))map.removeLayer(tiles);note.innerHTML='<span>Подложка выключена. </span><button type="button" class="grCookieSettings" data-gr-cookie-settings>Настройки cookies</button>';note.hidden=false;}
+    }
+    window.addEventListener("gr-cookie-choice",syncMap);
+    syncMap();
     const svg=zone.getElement()?.ownerSVGElement;
     if(svg){
       const ns="http://www.w3.org/2000/svg",defs=document.createElementNS(ns,"defs"),gradient=document.createElementNS(ns,"radialGradient");

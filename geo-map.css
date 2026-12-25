@@ -47,3 +47,46 @@
  #map .places.geoListExpanded{max-height:250px;}
 }
 @media(max-width:360px){#map .geoSearchRow{grid-template-columns:1fr}#map .geoExpand{width:100%}}
+
+/* Shared centre line for the map controls; cluster counters size to their contents. */
+#map .atlas{--geo-control-inset:16px;--geo-control-size:44px;--geo-controls-width:164px;}
+#map #region .leaflet-control-zoom{
+ width:var(--geo-control-size);box-sizing:border-box;
+ margin:var(--geo-control-inset) calc(var(--geo-control-inset) + (var(--geo-controls-width) - var(--geo-control-size)) / 2) 0 0;
+ border:1px solid #b69a76;border-radius:9px;background:#fffcf6;box-shadow:0 4px 16px #10383b1c;
+}
+#map #region .leaflet-control-zoom a{
+ display:grid;place-items:center;box-sizing:border-box;width:100%;height:calc(var(--geo-control-size) - 2px);
+ padding:0;margin:0;font:600 24px/1 Inter,Arial,sans-serif;color:#10383b;background:#fffcf6;text-align:center;
+}
+#map #region .leaflet-control-zoom a:first-child{border-bottom:1px solid #d5c6ae;}
+#map #region .leaflet-control-zoom a:hover{background:#e2ebe4;color:#10383b;}
+#map #region .leaflet-control-zoom a.leaflet-disabled{color:#aba79a;background:#f5f2ea;}
+#map .geoReset{
+ display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;
+ width:var(--geo-controls-width);height:44px;min-height:44px;top:calc(var(--geo-control-inset) + 2 * var(--geo-control-size) + 8px);right:var(--geo-control-inset);
+ padding:0 9px;border:1px solid #b69a76;border-radius:9px;background:#fffcf6;color:#10383b;
+ font:650 12px/1 Inter,Arial,sans-serif;white-space:nowrap;box-shadow:0 4px 16px #10383b1c;
+}
+#map .geoResetIcon{display:grid;place-items:center;flex:none;width:17px;height:17px;color:#a58356;font:700 17px/1 Inter,Arial,sans-serif;}
+#map .geoReset:hover{background:#10383b;color:#fff;}
+#map .geoReset:hover .geoResetIcon{color:#f5ce92;}
+#map .geoTown{overflow:visible;}
+#map .geoTown .geoClusterCount{
+ display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ width:max-content;max-width:none;min-width:30px;height:28px;padding:0 7px;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+#map .geoTown.geoCluster.geoFeatured .geoClusterCount,
+#map .geoTown.geoCluster.geoFeatured.capital-pin .geoClusterCount{
+ left:50%;top:7px;transform:translate(-50%,-100%);width:max-content;max-width:none;min-width:30px;height:22px;padding:0 6px;
+ font-size:11px;line-height:1;white-space:nowrap;border-radius:999px;
+}
+#map .geoTown.geoCluster.geoFeatured.capital-pin .geoClusterCount{top:3px;}
+@media(max-width:760px){
+ #map .atlas{--geo-control-inset:8px;--geo-control-size:40px;--geo-controls-width:40px;}
+ #map .geoReset{height:40px;min-height:40px;padding:0;gap:0;top:calc(var(--geo-control-inset) + 2 * var(--geo-control-size) + 8px);}
+ #map .geoResetIcon{width:24px;height:24px;font-size:23px;}
+ #map .geoTown .geoClusterCount{min-width:26px;height:25px;padding:0 5px;}
+ #map .geoTown.geoCluster.geoFeatured .geoClusterCount,
+ #map .geoTown.geoCluster.geoFeatured.capital-pin .geoClusterCount{min-width:28px;height:20px;padding:0 5px;font-size:10px;}
+}

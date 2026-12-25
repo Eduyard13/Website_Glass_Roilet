@@ -17,7 +17,7 @@ for (const file of pages) {
   assert(html.includes('<footer id="signature">') && html.includes('data-request="Обсудить ваш проект"'));
   assert(!html.includes('data-chat='),file+" obsolete messenger placeholder");
   const chatLinks = [...html.matchAll(/<a data-messenger="([^"]+)" href="([^"]+)" target="_blank" rel="noopener noreferrer"/g)];
-  const chats = {Telegram:"https://t.me/Mirrolstaven", WhatsApp:"https://wa.me/message/GG4JV55YB6LVD1", MAX:"https://max.ru/u/f9LHodD0cOKVwQBy-JlZt8nR3w_S_mE2yrm_lQ-ub2G_34NiC8bUxdfhdUY"};
+  const chats = {Telegram:"https://t.me/glasssrollet", WhatsApp:"https://wa.me/79164259777", MAX:"https://max.ru/u/f9LHodD0cOJDeeNgCfSu2YSgLH57P-ZJk_jSyR7zNR41sjA42rsT_OR5SKU"};
   for(const [name,url] of Object.entries(chats)){
     assert.equal(chatLinks.filter(m=>m[1]===name&&m[2]===url).length,file==="contacts.html"?5:4,file+" "+name);
   }

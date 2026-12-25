@@ -72,9 +72,9 @@ const logo = '<a class="brand" href="index.html"><svg viewBox="0 0 184 180" fill
     `<a class="phone" href="tel:+7${n}2335855">+7 (${n}) 233-58-55</a>`,
   mail = '<a href="mailto:info@glass-rollet.ru">info@glass-rollet.ru</a>';
 const messengerUrls = {
-  Telegram: "https://t.me/Mirrolstaven",
-  WhatsApp: "https://wa.me/message/GG4JV55YB6LVD1",
-  MAX: "https://max.ru/u/f9LHodD0cOKVwQBy-JlZt8nR3w_S_mE2yrm_lQ-ub2G_34NiC8bUxdfhdUY"
+  Telegram: "https://t.me/glasssrollet",
+  WhatsApp: "https://wa.me/79164259777",
+  MAX: "https://max.ru/u/f9LHodD0cOJDeeNgCfSu2YSgLH57P-ZJk_jSyR7zNR41sjA42rsT_OR5SKU"
 };
 const messengerLink = (n, labelled=false) => `<a data-messenger="${n}" href="${messengerUrls[n]}" target="_blank" rel="noopener noreferrer" title="Написать в ${n}" aria-label="Написать в ${n}"><img src="v3.1/${n.toLowerCase()}.svg" width="${labelled?27:32}" height="${labelled?27:32}" alt="">${labelled?n:''}</a>`;
 const messengers=`<div class="social">${Object.keys(messengerUrls).map(n=>messengerLink(n)).join("")}</div>`;

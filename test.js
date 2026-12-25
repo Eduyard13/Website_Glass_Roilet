@@ -1,3 +1,4 @@
+import {GEO_RADIUS,GEO_CITIES,clusterCities} from "./geo-cities.js";
 import {serviceRates,servicePriceAmount} from "./services-layout.js";
 import {pricePages,gridAmount,catalogPriceGrid} from "./catalog-price.js";
 import {catalogQuoteResult,specialtyCatalog} from "./catalog-calculator.js";
@@ -128,7 +129,24 @@ for(const id of [130128,18367,134830,136529,84525,2959])assert(company.includes(
 assert(!company.includes("<blockquote>")&&company.includes("Оставить отзыв"));
 const contacts=read("dist/contacts.html");
 assert(contacts.includes('Ваш объект.<br>В нашей географии.'));
-assert.deepEqual([...contacts.matchAll(/data-city="[^"]+" data-label="([^"]+)"/g)].map(m=>m[1]),["Москва","Тверь","Тула","Калуга","Рязань","Владимир"]);
+assert.equal(GEO_RADIUS,210000);
+assert.equal(GEO_CITIES.length,88);
+assert.deepEqual(GEO_CITIES.slice(0,6).map(c=>c[1]),["Москва","Тверь","Тула","Калуга","Рязань","Владимир"]);
+assert.deepEqual([...contacts.matchAll(/data-city="[^"]+" data-label="([^"]+)"/g)].map(m=>m[1]),GEO_CITIES.map(c=>c[1]));
+assert.equal(new Set(GEO_CITIES.map(c=>c[1])).size,88);
+assert.deepEqual(Object.fromEntries(["capital","large","medium","small"].map(t=>[t,GEO_CITIES.filter(c=>c[5]===t).length])),{capital:1,large:29,medium:20,small:38});
+const rad=x=>x*Math.PI/180;
+for(const [name,label,lat,lon,pop,tier] of GEO_CITIES){
+ const dlat=rad(lat-55.752),dlon=rad(lon-37.617);
+ const a=Math.sin(dlat/2)**2+Math.cos(rad(55.752))*Math.cos(rad(lat))*Math.sin(dlon/2)**2;
+ assert(6371000*2*Math.asin(Math.sqrt(a))<=GEO_RADIUS,name);
+ assert(pop>=20000&&((tier==="capital"||tier==="large")?pop>=100000:tier==="medium"?pop>=50000&&pop<100000:pop<50000),name);
+}
+assert.deepEqual(clusterCities([{i:0,x:0,y:0},{i:1,x:12,y:10},{i:2,x:100,y:100}],42).map(g=>g.ids),[[0,1],[2]]);
+assert(contacts.includes('geo-map.css?v=1')&&contacts.includes('id="geoCitySearch"')&&contacts.includes('id="geoCityList"'));
+assert.equal((contacts.match(/data-featured="true"/g)||[]).length,6);
+assert(contacts.includes('Все 88 городов'));
+
 assert(contacts.includes('data-geo-request')&&contacts.includes('geoReset')&&contacts.includes('geoLegend'));
 assert(contacts.includes('id="details"')&&contacts.includes('data-copy-requisites'));
 assert(contacts.includes("Романова Екатерина Александровна")&&contacts.includes("772603659249")&&contacts.includes("322774600268892"));
